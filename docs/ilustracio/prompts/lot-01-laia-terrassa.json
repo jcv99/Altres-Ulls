@@ -1,0 +1,18 @@
+{
+  "requests": [
+    {
+      "prompt": "Original illustration for a Catalan costumbrista story set in present-day Lleida. Hand-drawn with sepia ink pen: fine line that thickens at the turns, transparent watercolour wash, and a discreet paper grain inside the painted shapes. Warm soft colours. Honey-coloured stone (#D9B780), terracotta (#BD735D) and paper cream (#F5E8CD) as the base, with olive green (#879268) and muted Prussian blue (#54778A) for contrast. Ink lines in sepia (#513B32). Light coming from the left, short mauve shadows. Gentle humour in the gestures and in the small everyday details. Flat drawing with volume suggested by overlapping washes. No plastic finish, no photography, no text, no signatures, no watermarks.\n\nA single full-body figure, centred in the frame, in a soft three-quarter view toward the left of the image. Relatively large head, body about four head-heights tall, round face, cheeks marked with pink wash, small bright eyes, readable eyebrows. Affectionate caricature that keeps her age. Natural walking posture, calm and attentive. Hands, footwear and accessories fully drawn, generous margin all around. Camera at chest height, both feet on the same baseline, no scenery, no cast shadow. Plain flat off-white background so the figure can be cut out.\n\nLaia: short grey hair with a single wave over the forehead, terracotta jacket with big buttons, dark blue trousers. She walks on her own with a green four-wheeled rollator. Fists resting on the handles, gaze forward, one foot advancing between the rear wheels of the walker. Leave clear air between the walker's tubes, her hands and her body so the gesture still reads at small size.",
+      "aspect_ratio": "2:3",
+      "area": "2K",
+      "output_format": "png",
+      "output_file": "laia-figura"
+    },
+    {
+      "prompt": "Original illustration for a Catalan costumbrista story set in present-day Lleida. Hand-drawn with sepia ink pen: fine line that thickens at the turns, transparent watercolour wash, and a discreet paper grain inside the painted shapes. Warm soft colours. Honey-coloured stone (#D9B780), terracotta (#BD735D) and paper cream (#F5E8CD) as the base, with olive green (#879268) and muted Prussian blue (#54778A) for contrast. Ink lines in sepia (#513B32). Light coming from the left, short mauve shadows. Gentle humour in the small everyday details. Flat drawing with volume suggested by overlapping washes. No plastic finish, no photography, no text, no signatures, no watermarks.\n\nHorizontal 16:9 stage seen from the other side of the street, like a small paper theatre. Fixed camera at the height of a standing person, general view slightly oblique. The ground, the sides of the furniture and the relation between the accesses are visible. Keep the central lower band of the ground free for figures. Concentrate the small details at the edges. Depth in three planes with painted contours: distant background paler, foreground more defined. Completely empty of people and animals, also in the windows, balconies and glass. No silhouettes, no human reflections, no readable signage, no interface.\n\nSquare of Sant Joan in Lleida, seen from the side opposite the café terrace. Behind, pale stone façades and tall buildings. In the middle distance, a row of café tables and chairs seen obliquely, with one chair pushed out so that the gap between the chairs reads as a narrow passage. In the foreground, the joints of the paving slabs that let the eye follow the path across the square. Afternoon light.",
+      "aspect_ratio": "16:9",
+      "area": "4K",
+      "output_format": "jpeg",
+      "output_file": "placa-terrassa-mestra"
+    }
+  ]
+}
