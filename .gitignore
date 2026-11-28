@@ -4,3 +4,16 @@ Archive.tar.gz
 .env
 .env.*
 !.env.example
+
+# Non-runtime project material
+/AGENTS.md
+/CLAUDE.md
+/HANDOFF.md
+/PROJECT.md
+/README.md
+/TASKS.md
+/TOOLS.md
+/.github/
+/content/OLD NO USE/
+/*.eml
+/repte hackEPS 2026.pdf
