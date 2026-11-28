@@ -34,6 +34,13 @@ const sceneSchema = z.strictObject({
   actionIds: z.array(z.string()),
 });
 
+const memorySchema = z.strictObject({
+  sceneId: z.string(),
+  ifFact: z.string(),
+  intro: localized,
+  laia: localized,
+});
+
 // Si ifFact és present i ja s'ha produït, s'aplica deltaIfFact en lloc de delta.
 const effectSchema = z.strictObject({
   characterId: z.string(),
@@ -69,6 +76,7 @@ export const catalogSchema = z.strictObject({
   characters: z.array(characterSchema),
   facts: z.array(factSchema),
   scenes: z.array(sceneSchema),
+  memory: z.array(memorySchema),
   actions: z.array(actionSchema),
   endings: z.array(endingSchema),
 });
@@ -76,11 +84,19 @@ export const catalogSchema = z.strictObject({
 export type Catalog = z.infer<typeof catalogSchema>;
 export type CharacterDef = Catalog['characters'][number];
 export type SceneDef = Catalog['scenes'][number];
+export type SceneMemory = Catalog['memory'][number];
 export type ActionDef = Catalog['actions'][number];
 export type EndingDef = Catalog['endings'][number];
 
 export const findScene = (catalog: Catalog, id: string): SceneDef | undefined =>
   catalog.scenes.find((scene) => scene.id === id);
+
+export const findSceneMemory = (
+  catalog: Catalog,
+  sceneId: string,
+  facts: readonly string[],
+): SceneMemory | undefined =>
+  catalog.memory.find((variant) => variant.sceneId === sceneId && facts.includes(variant.ifFact));
 
 export const findAction = (catalog: Catalog, id: string): ActionDef | undefined =>
   catalog.actions.find((action) => action.id === id);

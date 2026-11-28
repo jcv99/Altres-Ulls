@@ -10,12 +10,13 @@ import {
   type Localized,
   type Verdict,
 } from '../src/content/catalog.ts';
+import { parseScriptLines } from '../src/content/scene-audio.ts';
 
 // Lectura i validació del contingut de content/*.csv. Format a docs/CONTRACTS.md («Contingut en CSV»).
 // Columnes extres (p. ex. notes) s'ignoren. Una cel·la buida a una columna obligatòria és un error.
 
 export const contentDir = fileURLToPath(new URL('../content/', import.meta.url));
-export const contentFiles = ['characters', 'facts', 'scenes', 'actions', 'effects', 'endings'] as const;
+export const contentFiles = ['characters', 'facts', 'scenes', 'actions', 'effects', 'endings', 'memory'] as const;
 export type ContentFile = (typeof contentFiles)[number];
 export type ContentSources = Record<ContentFile, string>;
 
@@ -205,6 +206,33 @@ export function buildCatalog(sources: ContentSources): Catalog {
     if (scene.id && scene.actionIds.length === 0) fail('actions.csv', `l'escena «${scene.id}» no té cap acció`);
   }
 
+  const memoryKeys = new Set<string>();
+  const memory = rows('memory', ['scene_id', 'if_fact', ...localizedColumns('intro', 'laia')]).map((row) => {
+    const sceneId = required(row, 'scene_id');
+    const ifFact = required(row, 'if_fact');
+    reference(row, sceneId, sceneIds, 'scene_id');
+    reference(row, ifFact, factIds, 'if_fact');
+    const key = `${sceneId}/${ifFact}`;
+    if (memoryKeys.has(key)) fail(row.where, `variant repetida per a ${key}`);
+    memoryKeys.add(key);
+
+    const sceneIndex = scenes.findIndex((scene) => scene.id === sceneId);
+    if (sceneIndex >= 0) {
+      const earlierSceneIds = scenes.slice(0, sceneIndex).map((scene) => scene.id);
+      if (factIds.has(ifFact) && !actions.some((action) =>
+        action.addsFact === ifFact && earlierSceneIds.includes(action.sceneId))) {
+        fail(row.where, `if_fact «${ifFact}» s'ha de poder confirmar en una escena anterior`);
+      }
+      for (const locale of locales) {
+        const lines = parseScriptLines(scenes[sceneIndex].script[locale]);
+        if (lines[0]?.speaker !== 'narrator' || !lines.some((line) => line.speaker === 'laia')) {
+          fail(row.where, `script_${locale} de «${sceneId}» necessita un narrador inicial i una rèplica de la Laia`);
+        }
+      }
+    }
+    return { sceneId, ifFact, intro: text(row, 'intro'), laia: text(row, 'laia') };
+  });
+
   const effectKeys = new Set<string>();
   for (const row of rows('effects', ['action_id', 'character_id', 'delta', 'if_fact', 'delta_if_fact'])) {
     const actionId = required(row, 'action_id');
@@ -257,6 +285,7 @@ export function buildCatalog(sources: ContentSources): Catalog {
     characters,
     facts,
     scenes,
+    memory,
     actions,
     endings,
   });
