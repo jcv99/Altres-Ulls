@@ -373,12 +373,12 @@ function Topbar({
   locale,
   onLocaleChange,
   onNewGame,
-  location = false,
+  location,
 }: {
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
   onNewGame?: () => void;
-  location?: boolean;
+  location?: string;
 }) {
   const copy = interfaceMessages[locale];
   return <header className="topbar">
@@ -386,7 +386,7 @@ function Topbar({
       <span className="brand-mark" aria-hidden="true">C</span><span>{copy.common.brandName} <i>{copy.common.brandSuffix}</i></span>
     </div>
     <div className="topbar-right">
-      {location && <span className="header-location"><span className="pin" aria-hidden="true">⌖</span> Lleida · Plaça de Sant Joan</span>}
+      {location && <span className="header-location"><span className="pin" aria-hidden="true">⌖</span> {location}</span>}
       <LanguageSwitch locale={locale} onChange={onLocaleChange} />
       <AccessibilityControls locale={locale} />
       {onNewGame && <button className="text-button" onClick={onNewGame}>{copy.common.newGame} <span aria-hidden="true">↺</span></button>}
@@ -444,7 +444,7 @@ function Game({
   const [proposalInvalid, setProposalInvalid] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [proposalReason, setProposalReason] = useState<string | null>(null);
-  // Comptador transitòri d'aclariments seguits a l'escena; no es desa a la partida.
+  // Els aclariments i les coincidències bloquejades sumen intents només a l’escena actual.
   const [clarifyStreak, setClarifyStreak] = useState(0);
   const [outcome, setOutcome] = useState(initial.outcome);
   const [expandedDialogue, setExpandedDialogue] = useState<string | null>(null);
@@ -493,6 +493,9 @@ function Game({
   const upcoming = nextScene(catalog, scene.id);
   const ending = save.phase === 'ended' ? selectEnding(catalog, world.facts, situation.id) : null;
   const blockedBy = proposalActionId ? blockingDecision(catalog, save.decisions, proposalActionId) : undefined;
+  const blockedReason = blockedBy === undefined ? undefined
+    : blockedBy === proposalActionId ? copy.matched.repeated
+    : copy.matched.blocked(actionOf(blockedBy).label[locale]);
   const moment = `${copy.common.day} ${scene.day}${scene.time ? ` · ${copy.time[scene.time]}` : ''}`;
   const { showOptions } = interpretationStage(clarifyStreak);
   const optionIds = showOptions && save.phase === 'decision'
@@ -550,11 +553,11 @@ function Game({
     const frame = requestAnimationFrame(() => {
       if (document.querySelector('dialog:modal') || !proposalHeadingRef.current) return;
       proposalFocusPending.current = false;
-      announce(copy.announcements.matched);
+      announce(blockedReason ?? copy.announcements.matched);
       proposalHeadingRef.current.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [visible, historyOpen, settingsOpen, proposalActionId, copy]);
+  }, [visible, historyOpen, settingsOpen, proposalActionId, blockedReason, copy]);
 
   useEffect(() => {
     if (retryAt === undefined) {
@@ -689,6 +692,7 @@ function Game({
     commit({ save: current.save, reading: current.reading, proposalActionId: null });
     setProposalReason(null);
     setMessage(null);
+    if (blockedReason && showOptions) announce(copy.story.optionsIntro);
     requestAnimationFrame(() => textareaRef.current?.focus());
   }
 
@@ -774,7 +778,11 @@ function Game({
         if (!isCurrent()) return;
         const interpretation = parseInterpretResponse(request, payload, catalog);
         if (interpretation.status === 'matched') {
-          setClarifyStreak(0);
+          if (blockingDecision(catalog, save.decisions, interpretation.actionId) === undefined) {
+            setClarifyStreak(0);
+          } else {
+            setClarifyStreak((streak) => streak + 1);
+          }
           commit({
             ...sessionRef.current,
             proposalActionId: interpretation.actionId,
@@ -820,7 +828,7 @@ function Game({
     const action = actionOf(outcome.event.actionId);
     return <>
       <SkipLink label={copy.common.skip} />
-      <Topbar locale={locale} onLocaleChange={setLocale} onNewGame={onNewGame} location />
+      <Topbar locale={locale} onLocaleChange={setLocale} onNewGame={onNewGame} location={situation.place[locale]} />
       <main id={visible ? 'main-content' : undefined} className="consequence-page" tabIndex={-1} hidden={!visible}>
         <div className="consequence-heading"><span className="day-pill">{moment} · {copy.consequences.label}</span><p className="eyebrow">{action.label[locale]}</p><h1 ref={headingRef} tabIndex={-1}>{copy.consequences.titleFirst}<br /><em>{copy.consequences.titleSecond}</em></h1><p className="consequence-lead">{action.observation[locale]}</p>{outcome.effects.fact && <p className="simulation-note">{copy.consequences.remembered}: {factLabel(catalog, outcome.effects.fact, locale)}</p>}</div>
         <div className="consequence-art"><img src={art.image} alt="" /><span className="art-caption"><span className="caption-number">✳</span><span><b>{situation.place[locale]}</b><small>{copy.consequences.artCaption}</small></span></span></div>
@@ -911,9 +919,7 @@ function Game({
               {approxInterpretation && <small>{copy.matched.approxInterpretation}</small>}
               {!fromOptions && <small><b>{verdictLabels[actionOf(proposalActionId).verdict][locale]}</b></small>}
               {!fromOptions && proposalReason !== null && <small>{copy.matched.reason}: {proposalReason}</small>}
-              {blockedBy && <p className="form-error">{blockedBy === proposalActionId
-                ? copy.matched.repeated
-                : copy.matched.blocked(actionOf(blockedBy).label[locale])}</p>}
+              {blockedReason && <p className="form-error">{blockedReason}</p>}
             </div>
             {!blockedBy && <button className="button button-primary" onClick={() => confirmProposal(proposalActionId)}>{copy.matched.confirm} <span>→</span></button>}
             <button className="text-button" onClick={writeSomethingElse}>{copy.matched.writeElse}</button>

@@ -38,7 +38,7 @@ export function placaFlow(catalog: Catalog): PlacaFlow {
 
 export async function mockInterpretations(
   page: Page,
-  flow: PlacaFlow,
+  flow: Pick<PlacaFlow, 'scenes' | 'actionIds'>,
   respond?: (route: Route, request: InterpretRequest, actionId: string) => Promise<void>,
 ): Promise<InterpretRequest[]> {
   const requests: InterpretRequest[] = [];

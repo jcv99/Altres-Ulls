@@ -78,7 +78,9 @@ test('welcome has a first-focusable skip link and one main heading', async ({ pa
 
 test('character articles expand independently from the detail dialog', async ({ page }, testInfo) => {
   await openWelcome(page);
-  await page.getByRole('button', { name: /Coneix els protagonistes/ }).click();
+  await page.getByRole('button', { name: 'Coneix els protagonistes de la plaça de Sant Joan' }).click();
+  await expect(mainHeading(page)).toContainText('plaça de Sant Joan');
+  await expect(page).toHaveTitle(/^Protagonistes de la plaça de Sant Joan ·/);
   const cards = page.locator('article.character-card');
   const expand = cards.first().getByRole('button', { name: /Obre per conèixer-la millor/ });
   await expect(cards).toHaveCount(3);
@@ -95,6 +97,12 @@ test('character articles expand independently from the detail dialog', async ({ 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(cards.first().getByRole('button', { name: 'Obre la fitxa de Laia' })).toBeVisible();
   await scanAccessibility(page, testInfo, 'characters-expanded');
+
+  await page.getByRole('button', { name: 'ES', exact: true }).click();
+  await expect(mainHeading(page)).toContainText('plaza de Sant Joan');
+  await expect(page).toHaveTitle(/^Protagonistas de la plaza de Sant Joan ·/);
+  await page.getByRole('button', { name: /Inicio/ }).click();
+  await expect(page.getByRole('button', { name: 'Conoce a los protagonistas de la plaza de Sant Joan' })).toBeVisible();
 });
 
 test('situation articles have separate start controls and deliberate focus', async ({ page }, testInfo) => {
@@ -300,6 +308,9 @@ test('two deterministic turns focus the next scene and ending', async ({ page },
   await expect(mainHeading(page)).toBeFocused();
   expect(requests.map((request) => request.sceneId)).toEqual(flow.scenes.map((scene) => scene.id));
   await scanAccessibility(page, testInfo, 'ending');
+  await expect(page.getByRole('button', { name: 'Coneix els protagonistes de la plaça de Sant Joan' })).toBeVisible();
+  await page.getByRole('button', { name: 'ES', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Conoce a los protagonistas de la plaza de Sant Joan' })).toBeVisible();
 });
 
 test('native character dialog traps focus, closes with Escape, and restores its opener', async ({ page }, testInfo) => {

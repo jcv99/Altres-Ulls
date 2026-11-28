@@ -93,7 +93,7 @@ test('no essential label is rendered below a readable size', async ({ page }) =>
 
   expect(await page.evaluate(readableText), 'welcome').toEqual([]);
   await page.locator('.cast-link').click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Abans de començar');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('plaça de Sant Joan');
   expect(await page.evaluate(readableText), 'characters').toEqual([]);
 
   await page.goto('/');

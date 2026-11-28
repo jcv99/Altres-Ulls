@@ -1,6 +1,6 @@
 # Estat · lot 1 (Laia + terrassa de Sant Joan)
 
-Data: 2026-11-28. Prompt en anglès a `prompts/`, imatges a `public/art/illust/`.
+Data: 2026-11-28. Prompts en anglès a `prompts/`. Els originals d'il·lustració es conserven a [`imatges/`](imatges/) com a material de producció.
 
 ## Fet
 

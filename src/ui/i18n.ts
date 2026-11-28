@@ -36,7 +36,7 @@ const ca = {
     continue: 'Continuar partida',
     incompatible: 'La partida desada no és compatible amb el contingut actual. Comença’n una de nova.',
     loadError: 'No s’ha pogut carregar el contingut. Pots comprovar la connexió i tornar-ho a provar.',
-    meetCast: 'Coneix els protagonistes',
+    meetCast: 'Coneix els protagonistes de la plaça de Sant Joan',
     note: 'Una experiència narrativa ambientada a Lleida',
     artLabel: 'Il·lustració de la Plaça de Sant Joan',
     artAlt: 'Il·lustració de la plaça amb terrassa, arbres i campanar',
@@ -46,8 +46,8 @@ const ca = {
   },
   characters: {
     eyebrow: 'LES VEUS DE LA PLAÇA',
-    titleFirst: 'Abans de començar,',
-    titleSecond: 'coneix-los.',
+    titleFirst: 'Els protagonistes de la',
+    titleSecond: 'plaça de Sant Joan',
     intro: 'Tres persones, tres necessitats legítimes. La plaça és prou gran per escoltar-les totes?',
     expand: 'Obre per conèixer-la millor',
     collapse: 'Tanca el resum',
@@ -56,7 +56,7 @@ const ca = {
     expectation: 'ESPERA',
     modalExpectation: 'ESPERA DE LA PLAÇA',
     footer: 'No hi ha una única resposta correcta.',
-    start: 'Ja els conec, comencem',
+    start: 'Tria una situació',
   },
   situations: {
     eyebrow: 'TRIA UNA SITUACIÓ',
@@ -158,7 +158,7 @@ const ca = {
     recap: 'EL QUE S’ENDUEN',
     facts: 'Fets de la partida',
     playAgain: 'Tornar a jugar',
-    meetAgain: 'Tornar a conèixer els protagonistes',
+    meetAgain: 'Coneix els protagonistes de la plaça de Sant Joan',
   },
   announcements: {
     interpreting: 'Enviant la proposta al servei d’interpretació.',
@@ -171,7 +171,7 @@ const ca = {
   storage: 'La partida continua en aquesta pestanya, però el navegador no permet reprendre-la més tard.',
   titles: {
     welcome: 'Inici',
-    characters: 'Protagonistes',
+    characters: 'Protagonistes de la plaça de Sant Joan',
     situations: 'Tria una situació',
     consequences: 'Conseqüències',
     ending: 'Final',
@@ -210,7 +210,7 @@ const es: InterfaceMessages = {
     continue: 'Continuar partida',
     incompatible: 'La partida guardada no es compatible con el contenido actual. Empieza una nueva.',
     loadError: 'No se ha podido cargar el contenido. Puedes comprobar la conexión e intentarlo de nuevo.',
-    meetCast: 'Conoce a los protagonistas',
+    meetCast: 'Conoce a los protagonistas de la plaza de Sant Joan',
     note: 'Una experiencia narrativa ambientada en Lleida',
     artLabel: 'Ilustración de la Plaza de Sant Joan',
     artAlt: 'Ilustración de la plaza con terraza, árboles y campanario',
@@ -220,8 +220,8 @@ const es: InterfaceMessages = {
   },
   characters: {
     eyebrow: 'LAS VOCES DE LA PLAZA',
-    titleFirst: 'Antes de empezar,',
-    titleSecond: 'conócelos.',
+    titleFirst: 'Los protagonistas de la',
+    titleSecond: 'plaza de Sant Joan',
     intro: 'Tres personas, tres necesidades legítimas. ¿La plaza es suficientemente grande para escucharlas a todas?',
     expand: 'Ábrelo para conocerla mejor',
     collapse: 'Cerrar el resumen',
@@ -230,7 +230,7 @@ const es: InterfaceMessages = {
     expectation: 'ESPERA',
     modalExpectation: 'ESPERA DE LA PLAZA',
     footer: 'No hay una única respuesta correcta.',
-    start: 'Ya los conozco, empecemos',
+    start: 'Elige una situación',
   },
   situations: {
     eyebrow: 'ELIGE UNA SITUACIÓN',
@@ -332,7 +332,7 @@ const es: InterfaceMessages = {
     recap: 'LO QUE SE LLEVAN',
     facts: 'Hechos de la partida',
     playAgain: 'Volver a jugar',
-    meetAgain: 'Volver a conocer a los protagonistas',
+    meetAgain: 'Conoce a los protagonistas de la plaza de Sant Joan',
   },
   announcements: {
     interpreting: 'Enviando la propuesta al servicio de interpretación.',
@@ -345,7 +345,7 @@ const es: InterfaceMessages = {
   storage: 'La partida continúa en esta pestaña, pero el navegador no permite reanudarla más tarde.',
   titles: {
     welcome: 'Inicio',
-    characters: 'Protagonistas',
+    characters: 'Protagonistas de la plaza de Sant Joan',
     situations: 'Elige una situación',
     consequences: 'Consecuencias',
     ending: 'Final',

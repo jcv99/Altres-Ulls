@@ -196,8 +196,8 @@ Aquest apartat no és un criteri WCAG: és un requisit de producte del projecte 
 
 ## 8. Riscos residuals
 
-1. **La via de text lliure depèn del servei.** Quan Gemini no entén la frase, el jugador ha d'esperar la
-   clarificació; la mitigació és la via d'opcions predefinides després de quatre aclariments. Aquesta via
+1. **La via de text lliure depèn del servei.** Després de quatre intents consecutius (respostes `clarify`
+   o coincidències bloquejades), el jugador també pot triar una de les opcions disponibles. Aquesta via
    encara no s'ha provat amb lector de pantalla.
 2. **Les gravacions són la narració per defecte del personatge.** Si un fitxer MP3 falta o falla, el joc
    ho informa i el text continua disponible: no hi ha informació que existeixi només en àudio.
