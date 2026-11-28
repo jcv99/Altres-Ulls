@@ -9,3 +9,7 @@
 - Use `/usage` to monitor limits and `/context` to inspect context when needed. The operator chooses model and effort; prefer economical models for routine work and stronger reasoning for difficult problems.
 - Use subagents only when their isolated work is worth the extra token cost.
 - If RTK or Context Mode hooks are enabled, let them intercept normal commands. Do not stack wrappers or duplicate tool calls; fall back to raw output when required.
+
+<!-- entire-agent:begin -->
+<!-- Entire agent instructions are inherited through AGENTS.md. -->
+<!-- entire-agent:end -->
