@@ -1,27 +1,71 @@
 # Altres Ulls
 
-Entorn provat amb Node.js 24.22.0 i npm 12.2.3. Per començar, instal·leu les dependències i engegueu el servidor de desenvolupament.
+Videojoc narratiu per al repte «Convivència en joc» (HackEPS 2026 · Paeria de Lleida): dues situacions a la plaça, tres perspectives, decisions en text lliure interpretades per Gemini i conseqüències que tornen l’endemà.
+
+[![CI](https://github.com/jcv99/Altres-Ulls/actions/workflows/ci.yml/badge.svg)](https://github.com/jcv99/Altres-Ulls/actions/workflows/ci.yml)
+
+| Document | Contingut |
+|---|---|
+| [PROJECT.md](PROJECT.md) | Abast MVP, decisions d’arquitectura i alternatives descartades |
+| [TASKS.md](TASKS.md) | Pla, rols A/B i estat de cada lliurable |
+| [docs/CONTRACTS.md](docs/CONTRACTS.md) | Contracte compartit (API, CSV, efectes) |
+| [docs/DEMO.md](docs/DEMO.md) | Guió de 3 min, riscos i reserva local |
+| [docs/HACKEPS.md](docs/HACKEPS.md) | Evidència dels criteris de hackató (tests, CI, aprenentatge, incidències) |
+| [HANDOFF.md](HANDOFF.md) | Com reproduir un torn a la pantalla |
+
+## Equip
+
+| Rol | Responsabilitat | GitHub |
+|---|---|---|
+| **A** · integració | Motor, servidor, contracte, proves, CI i tancament de branques | [jcv99](https://github.com/jcv99) |
+| **B** · experiència | Guió, CSV, UI del jugador, demo i revisió editorial | [Md915](https://github.com/Md915) |
+
+Només A integra canvis de contracte. B pot editar contingut i pantalla sobre el contracte congelat. Tasques i acceptació: [TASKS.md](TASKS.md).
+
+## Arrencada
+
+Entorn provat: **Node.js 24.22.0** i **npm 12.2.3**.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Obriu http://127.0.0.1:5173. El servidor també exposa `GET /api/health`.
+Obriu http://127.0.0.1:5173. El servidor exposa `GET /api/health`.
 
-Per provar la versió compilada, executeu `npm run build` i després `npm start`.
+Versió compilada:
+
+```sh
+npm run build
+npm start
+```
+
+Scripts: `dev`, `check`, `test`, `build`, `start`, `smoke`.
+
+## Arquitectura modular
+
+```
+content/*.csv          →  catàleg validat (personatges, escenes, accions, memòria, finals)
+src/contracts/         →  esquemes compartits client ↔ servidor (Zod)
+server/                →  Express: catàleg, /api/interpret (Gemini), límits, àudio estàtic
+src/engine/            →  torn, sessió localStorage, selecció de final (TS + prova Bend)
+src/ui/ + main.tsx     →  reproductor d’escena, entrada lliure, confirmació humana
+tests/                 →  API, motor, contingut i fallades d’IA (sense clau real)
+```
+
+La IA **interpreta**; el motor **confirma**. Les partides scriptades o amb proveïdor simulat es distingeixen de les crides en viu. Justificació de cada decisió: [PROJECT.md](PROJECT.md#decisions-darquitectura).
 
 ## Contingut del joc en CSV
 
-Personatges, escenes, accions, efectes, fets i finals són a `content/*.csv`. Es poden editar amb un full de càlcul (exportar en CSV UTF-8, amb `,` o `;`). Afegir una escena, una acció o un personatge només requereix afegir files; no cal tocar codi. Les columnes i les regles són a [docs/CONTRACTS.md](docs/CONTRACTS.md#contingut-en-csv).
+Personatges, escenes, accions, efectes, fets, memòria i finals són a `content/*.csv` (UTF-8, `,` o `;`). Afegir una escena o personatge és afegir files; no cal tocar codi. Columnes: [docs/CONTRACTS.md](docs/CONTRACTS.md#contingut-en-csv).
 
-En arrencar, el servidor valida tots els CSV i s'atura amb la llista d'errors (fitxer i línia) si n'hi ha. Amb `npm run dev`, desar un CSV el recarrega al moment; si el canvi és invàlid, es mostren els errors i es manté la versió anterior. La pantalla agafa el contingut nou amb «Nova partida» o recarregant la pàgina. La partida en curs continua amb la versió amb què va començar.
+En arrencar, el servidor valida els CSV i s’atura amb fitxer i línia si fallen. Amb `npm run dev`, desar un CSV el recarrega; si és invàlid, es manté la versió anterior. «Nova partida» o recarregar la pàgina agafa el catàleg nou; la partida en curs conserva la versió amb què va començar.
+
+«Nova partida» reinicia; «Reprendre» recupera el progrés al mateix navegador i origen. Si el catàleg ha canviat, el joc ofereix començar de nou. Si el navegador bloqueja l’emmagatzematge, es pot jugar en memòria fins a tancar o recarregar.
 
 ## Interpretació amb Gemini
 
-Per activar la interpretació, copieu `.env.example` a `.env`, ompliu `GEMINI_API_KEY` i `GEMINI_MODEL` amb la clau i el model habilitat al vostre compte, i reinicieu el servidor. `GET /api/health` indica si ambdues variables estan configurades. Sense aquestes variables es pot arrencar la demo i executar totes les proves locals.
-
-Amb el servidor configurat, aquesta petició envia una frase de prova al model i consumeix una crida del compte.
+Copieu `.env.example` a `.env`, ompliu `GEMINI_API_KEY` i `GEMINI_MODEL`, i reinicieu. `GET /api/health` indica si estan configurades. Sense clau es pot jugar la demo local i passar tots els tests.
 
 ```sh
 curl -i http://127.0.0.1:5173/api/interpret \
@@ -29,14 +73,27 @@ curl -i http://127.0.0.1:5173/api/interpret \
   -d '{"requestId":"demo-1","sceneId":"terrassa","locale":"ca","text":"Podem moure una taula?"}'
 ```
 
-Una proposta `matched` inclou l'acció que haurà de confirmar el jugador i un `reason` breu de Gemini. Abans de confirmar, la pantalla mostra què farà el joc, què passarà i la valoració de l'acció amb aquesta explicació. Una resposta `clarify` demana reformular la frase. El contracte de la ruta i els errors estan documentats a [docs/CONTRACTS.md](docs/CONTRACTS.md).
+`matched` proposa una acció i un `reason`; el jugador confirma abans dels efectes. `clarify` demana reformular. Contracte i errors: [docs/CONTRACTS.md](docs/CONTRACTS.md).
 
-Els valors inicials són 10 crides per IP i minut (`INTERPRET_PER_IP_PER_MINUTE`) i 100 per procés (`INTERPRET_SESSION_LIMIT`). Ajusteu-los a la quota de la demo. Admeten enters no negatius i el valor zero bloqueja les crides. Reiniciar el servidor renova els comptadors.
+Límits per defecte: 10 crides/IP/minut (`INTERPRET_PER_IP_PER_MINUTE`) i 100 per procés (`INTERPRET_SESSION_LIMIT`). `0` bloqueja. Reiniciar el servidor renova els comptadors.
 
-Executeu `npm test` per provar la ruta i l'adaptador amb respostes simulades. A és el responsable d'integració.
+## Proves i CI
 
-## Prova real i assaig a la xarxa de la seu
+```sh
+npm run check   # TypeScript
+npm test        # node --test (API, motor, catàleg, fallades)
+npm run build   # check + Vite
+```
 
-Amb el servidor engegat, `npm run smoke` consulta `/api/health` i envia una frase real (una crida). `npm run smoke -- --all` envia les sis frases d'acceptació del contracte i mostra resultat esperat, obtingut i latència. Per a un altre servidor, afegiu `--url http://host:port`. El codi de sortida és 1 si alguna frase falla. Executeu-lo a la xarxa de la seu abans de l'assaig.
+CI (GitHub Actions): instal·lació amb lockfile, `check`, `test` i `build` a cada push i pull request. [Workflow](.github/workflows/ci.yml).
 
-Si la ruta respon `503 AI_UNAVAILABLE`, el registre del servidor (`Gemini interpretation`) inclou `providerStatus`. Un `402` vol dir que el projecte d'AI Studio no té crèdit prepagat: cal recarregar-lo a https://ai.studio/projects.
+Prova real amb quota (servidor engegat):
+
+```sh
+npm run smoke              # una frase
+npm run smoke -- --all     # bateria de 12 (objectiu ≥7/8 paràfrasis, 4/4 controls, mediana <3 s)
+```
+
+Registre local 28/11: [docs/assaig-gemini.txt](docs/assaig-gemini.txt). Reserva executable i captura davant caiguda de Gemini: [DEMO.md](docs/DEMO.md#reserva-local) · [HANDOFF.md](HANDOFF.md).
+
+Si la ruta respon `503 AI_UNAVAILABLE`, el registre del servidor inclou `providerStatus`. Un `402` indica crèdit AI Studio esgotat: https://ai.studio/projects. Incidències i solucions: [docs/HACKEPS.md](docs/HACKEPS.md#incidències-i-solucions).
