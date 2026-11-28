@@ -24,12 +24,14 @@ import {
   type SaveV1,
 } from './engine/turn.ts';
 import { verdictLabels } from './provisional-text.ts';
+import { ScenePlayer } from './ui/ScenePlayer.tsx';
 
 // Pantalla de prova del torn complet: text lliure → interpretació → confirmació → efectes.
 // Només applyDecision confirma. Una resposta de Gemini mai consumeix el torn per si sola i
 // es descarta si arriba després d'una nova partida o d'una altra petició.
 // El contingut ve de content/*.csv via /api/catalog. Cada partida conserva el catàleg amb què
 // va començar; «Nova partida» en demana la versió actual.
+// El guió (script_*) es revela a mesura que sonen els clips a /audio/{escena}/{locale}/.
 
 type Proposal = { runId: string; sceneId: SceneId; actionId: ActionId; reason: string };
 type Outcome = { event: DecisionEvent; effects: DecisionEffects };
@@ -89,6 +91,7 @@ function Game({ catalog }: { catalog: Catalog }) {
   const [message, setMessage] = useState<string | null>(null);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [introDone, setIntroDone] = useState(false);
   const latestRequest = useRef(0);
   const controllerRef = useRef<AbortController | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -97,7 +100,12 @@ function Game({ catalog }: { catalog: Catalog }) {
 
   const { locale } = save;
   const scene = findScene(catalog, save.sceneId)!;
+  const sceneScript = scene.script[locale].trim();
   const actionOf = (id: ActionId) => findAction(catalog, id)!;
+
+  useEffect(() => {
+    setIntroDone(!sceneScript);
+  }, [save.sceneId, locale, sceneScript]);
 
   function commitSave(next: SaveV1) {
     saveRef.current = next;
@@ -137,8 +145,12 @@ function Game({ catalog }: { catalog: Catalog }) {
   }
 
   function continueGame() {
-    commitSave(continueAfterConsequences(catalog, saveRef.current));
+    const next = continueAfterConsequences(catalog, saveRef.current);
+    const nextScript = findScene(catalog, next.sceneId)?.script[locale].trim() ?? '';
+    commitSave(next);
     setOutcome(null);
+    // Synchronous: el dia 2 ha de tornar a l'intro (narrador) abans del formulari.
+    setIntroDone(!nextScript);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -206,9 +218,23 @@ function Game({ catalog }: { catalog: Catalog }) {
   return (
     <>
       <h2>{scene.title[locale]}</h2>
-      <p>{scene.description[locale]}</p>
 
-      {save.phase === 'decision' && (
+      {save.phase === 'decision' && sceneScript && (
+        <ScenePlayer
+          key={`${save.sceneId}-${locale}`}
+          sceneId={save.sceneId}
+          locale={locale}
+          script={sceneScript}
+          catalog={catalog}
+          onComplete={() => setIntroDone(true)}
+        />
+      )}
+
+      {save.phase === 'decision' && !sceneScript && (
+        <p style={{ whiteSpace: 'pre-wrap' }}>{scene.description[locale]}</p>
+      )}
+
+      {save.phase === 'decision' && introDone && (
         <>
           <p>
             Escriu què vols fer. Gemini triarà l’acció més propera i t’explicarà què passarà

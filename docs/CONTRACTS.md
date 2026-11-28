@@ -44,7 +44,7 @@ Font única de personatges, escenes, accions, efectes, fets i finals. El servido
 |---|---|---|
 | characters.csv | id, name, need_ca, need_es, portrait | L'ordre de les files és l'ordre de les columnes de satisfacció. |
 | facts.csv | id, label_ca, label_es | Fets que poden afegir les accions i que fan servir efectes i finals. |
-| scenes.csv | id, day, title_*, description_*, ai_context_* | L'ordre de les files és l'ordre de la partida. `description` es mostra; `ai_context` és la descripció breu per a Gemini. Cada escena necessita com a mínim una acció. |
+| scenes.csv | id, day, title_*, description_*, ai_context_*, script_* (opcional) | L'ordre de les files és l'ordre de la partida. `description` és el text de reserva; `script_*` és el guió per rèpliques (`[narrator]`, `[laia]`…) que la pantalla revela amb els clips; `ai_context` va a Gemini. Cada escena necessita com a mínim una acció. Clips a `content/{id}/{locale}/01_…mp3` servits a `/audio/{id}/{locale}/`. |
 | actions.csv | id, scene_id, verdict, adds_fact, label_*, observation_*, synonyms_*, outcome_* | `id` únic a tot el joc. `verdict`: good, mixed o bad. `adds_fact` pot quedar buit. `label` i `observation` es mostren; `synonyms` i `outcome` només van al prompt. |
 | effects.csv | action_id, character_id, delta, if_fact, delta_if_fact | Una fila per acció i personatge. Sense fila, el canvi és 0. Si `if_fact` ja s'ha produït, s'aplica `delta_if_fact`. El total queda entre −3 i +3. |
 | endings.csv | id, priority, requires_any, title_*, text_* | Guanya la prioritat més baixa amb algun fet de `requires_any` (separats per `\|`). Cal un final amb `requires_any` buit. |

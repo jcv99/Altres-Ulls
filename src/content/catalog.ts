@@ -23,12 +23,14 @@ const characterSchema = z.strictObject({
 const factSchema = z.strictObject({ id: z.string(), label: localized });
 
 // actionIds conserva l'ordre de actions.csv. L'ordre de les escenes és l'ordre de la partida.
+// script és el guió per parts ([narrator], [laia]…); buit si l'escena no en té.
 const sceneSchema = z.strictObject({
   id: z.string(),
   day: z.number().int(),
   title: localized,
   description: localized,
   aiContext: localized,
+  script: localized,
   actionIds: z.array(z.string()),
 });
 

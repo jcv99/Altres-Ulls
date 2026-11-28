@@ -161,6 +161,7 @@ export function buildCatalog(sources: ContentSources): Catalog {
   }));
 
   const sceneIds = new Set<string>();
+  // script_* és opcional: la pantalla el fa servir per revelar el text amb l'àudio.
   const scenes = rows('scenes', ['id', 'day', ...localizedColumns('title', 'description', 'ai_context')])
     .map((row) => ({
       id: id(row, 'id', sceneIds),
@@ -168,6 +169,7 @@ export function buildCatalog(sources: ContentSources): Catalog {
       title: text(row, 'title'),
       description: text(row, 'description'),
       aiContext: text(row, 'ai_context'),
+      script: { ca: row.get('script_ca'), es: row.get('script_es') },
       actionIds: [] as string[],
     }));
 
