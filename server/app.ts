@@ -58,8 +58,14 @@ export function createApp({ env = process.env, interpret, getCatalog }: AppOptio
   const app = express();
 
   // La consulta de salud solo lee la configuración local y no consume cuota.
-  app.get('/api/health', (_request, response) => {
-    response.json({ status: 'ok', aiConfigured: Boolean(configuredInterpreter) });
+  app.get('/api/health', (request, response) => {
+    const quota = reserve.check(request.ip ?? request.socket.remoteAddress ?? 'unknown');
+    response.set('Cache-Control', 'no-store').json({
+      status: 'ok',
+      aiConfigured: Boolean(configuredInterpreter),
+      model: configuredInterpreter ? model : undefined,
+      retryAfterSeconds: quota.allowed ? undefined : quota.retryAfterSeconds,
+    });
   });
 
   // La pantalla en demana una còpia en començar cada partida; no-store perquè vegi les edicions.

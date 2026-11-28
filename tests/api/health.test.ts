@@ -13,10 +13,11 @@ test('health requires both non-empty Gemini settings without calling the provide
       name: 'configured with zero quota',
       env: { GEMINI_API_KEY: ' test-key ', GEMINI_MODEL: ' demo-model ', INTERPRET_SESSION_LIMIT: '0' },
       aiConfigured: true,
+      model: 'demo-model',
     },
   ];
 
-  for (const { name, env, aiConfigured } of cases) {
+  for (const { name, env, aiConfigured, model } of cases) {
     await context.test(name, async (subtest) => {
       const interpret = subtest.mock.fn(async () => ({ status: 'clarify' }));
       const server = createApp({ env, interpret }).listen(0, '127.0.0.1');
@@ -27,7 +28,8 @@ test('health requires both non-empty Gemini settings without calling the provide
       assert.ok(address && typeof address !== 'string');
       const response = await fetch(`http://127.0.0.1:${address.port}/api/health`);
       assert.equal(response.status, 200);
-      assert.deepEqual(await response.json(), { status: 'ok', aiConfigured });
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.deepEqual(await response.json(), model ? { status: 'ok', aiConfigured, model } : { status: 'ok', aiConfigured });
       assert.equal(interpret.mock.callCount(), 0);
     });
   }
