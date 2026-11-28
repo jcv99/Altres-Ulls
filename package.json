@@ -12,6 +12,7 @@
     "test": "node --test",
     "build": "npm run check && vite build",
     "start": "node --env-file-if-exists=.env server/index.ts",
+    "smoke": "node scripts/smoke.ts",
     "bend:ending": "cd src/engine/ending && bend PROOF.bend && bend ending.bend -o ending.mjs"
   },
   "dependencies": {

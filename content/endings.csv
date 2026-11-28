@@ -1,0 +1,4 @@
+id,priority,requires_any,title_ca,title_es,text_ca,text_es
+placa_deixa_pas,1,pas_obert|public_lateral,La plaça deixa un pas,La plaza deja paso,,
+primera_fila,2,seient_cedit,Retrobar-se a primera fila,Reencontrarse en primera fila,,
+acaba_musica,3,,Quan s'acaba la música,Cuando se acaba la música,,

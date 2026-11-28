@@ -1,0 +1,13 @@
+action_id,character_id,delta,if_fact,delta_if_fact
+pactar_pas,laia,2,,
+pactar_pas,ferran,-1,,
+acompanyar,laia,1,,
+seguir,laia,-1,,
+seguir,ferran,1,,
+proposar_lateral,laia,1,,
+proposar_lateral,mar,-1,,
+cedir_seient,laia,1,,
+cedir_seient,mar,1,,
+escoltar,laia,-1,pas_obert,0
+escoltar,ferran,1,,
+escoltar,mar,1,,

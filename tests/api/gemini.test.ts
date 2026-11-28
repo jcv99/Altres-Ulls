@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { createGeminiInterpreter, ProviderError } from '../../server/gemini.ts';
 import type { InterpretRequest } from '../../src/contracts/interpret.ts';
+import { loadCatalog } from '../../server/content.ts';
 
+const catalog = loadCatalog();
 const model = 'gemini-test';
 const testCredential = 'simulated-test-value';
 const terraceRequest = {
@@ -39,14 +41,14 @@ function stallTransport(t: TestContext) {
 
 // Ejercitar el SDK con el transporte sustituido conserva el formato y la política reales de la llamada.
 test('sends one structured request with the player text separate from instructions', async (t) => {
-  const payload = { status: 'matched', actionId: 'pactar_pas' };
+  const payload = { status: 'matched', actionId: 'pactar_pas', reason: 'La Laia torna a passar sola, però en Ferran perd una taula.' };
   const raw = JSON.stringify(payload);
   const transport = t.mock.method(globalThis, 'fetch', async (_input: RequestInfo | URL, _init?: RequestInit) =>
     modelResponse(raw));
   const log = t.mock.method(console, 'info', () => {});
   const interpret = createGeminiInterpreter(testCredential, model);
 
-  assert.deepEqual(await interpret(terraceRequest, new AbortController().signal), payload);
+  assert.deepEqual(await interpret(terraceRequest, new AbortController().signal, catalog), payload);
   assert.equal(transport.mock.callCount(), 1);
   const [input, init] = transport.mock.calls[0].arguments;
   assert.match(String(input), /\/models\/gemini-test:generateContent$/);
@@ -65,7 +67,10 @@ test('sends one structured request with the player text separate from instructio
   assert.deepEqual(matchedSchema.properties.actionId.enum, [
     'pactar_pas', 'acompanyar', 'seguir',
   ]);
-  assert.deepEqual(matchedSchema.required, ['status', 'actionId']);
+  assert.deepEqual(matchedSchema.required, ['status', 'actionId', 'reason']);
+  assert.match(instructions, /pactar_pas \(valoración buena\)/);
+  assert.match(instructions, /seguir \(valoración mala\)/);
+  assert.match(instructions, /reason: una o dos frases en catalán/);
   assert.deepEqual(clarifySchema.properties, { status: { type: 'string', enum: ['clarify'] } });
   assert.equal(clarifySchema.additionalProperties, false);
 
@@ -79,7 +84,7 @@ test('sends one structured request with the player text separate from instructio
   assert.equal(details.thoughtTokens, 4);
   assert.equal(details.totalTokens, 139);
   const logged = JSON.stringify(log.mock.calls[0].arguments);
-  for (const privateValue of [testCredential, terraceRequest.requestId, terraceRequest.text, payload.actionId]) {
+  for (const privateValue of [testCredential, terraceRequest.requestId, terraceRequest.text, payload.actionId, payload.reason]) {
     assert.equal(logged.includes(privateValue), false);
   }
 });
@@ -95,11 +100,12 @@ test('uses the Spanish concert catalogue and accepts clarify without an action',
     sceneId: 'concert',
     locale: 'es',
     text: 'Que lo arregle alguien',
-  }, new AbortController().signal), { status: 'clarify' });
+  }, new AbortController().signal, catalog), { status: 'clarify' });
 
   const body = JSON.parse(String(transport.mock.calls[0].arguments[1]?.body));
   assert.match(body.systemInstruction.parts[0].text, /Concierto en la plaza/);
-  assert.match(body.systemInstruction.parts[0].text, /Ceder a Laia tu asiento/);
+  assert.match(body.systemInstruction.parts[0].text, /Ceder tu asiento a Laia/);
+  assert.match(body.systemInstruction.parts[0].text, /para Laia, Ferran y Mar/);
   assert.deepEqual(body.generationConfig.responseJsonSchema.anyOf[0].properties.actionId.enum, [
     'proposar_lateral', 'cedir_seient', 'escoltar',
   ]);
@@ -118,19 +124,22 @@ test('rejects invalid JSON, actions from other scenes, unexpected fields and tru
     '[]',
     '{"status":"unknown"}',
     '{"status":"matched"}',
-    '{"status":"matched","actionId":"cedir_seient"}',
-    '{"status":"matched","actionId":"pactar_pas","message":"extra"}',
+    '{"status":"matched","actionId":"pactar_pas"}',
+    '{"status":"matched","actionId":"pactar_pas","reason":"  "}',
+    `{"status":"matched","actionId":"pactar_pas","reason":"${'a'.repeat(301)}"}`,
+    '{"status":"matched","actionId":"cedir_seient","reason":"ok"}',
+    '{"status":"matched","actionId":"pactar_pas","reason":"ok","message":"extra"}',
     '{"status":"clarify","actionId":null}',
     '{"status":"clarify","actionId":"pactar_pas"}',
     '{"status":"clarify","requestId":"private-test-request-id"}',
   ];
   for (const value of invalid) {
     raw = value;
-    await assert.rejects(interpret(terraceRequest, signal), { name: 'ProviderError', status: 503 });
+    await assert.rejects(interpret(terraceRequest, signal, catalog), { name: 'ProviderError', status: 503 });
   }
   raw = '{"status":"clarify"}';
   finishReason = 'MAX_TOKENS';
-  await assert.rejects(interpret(terraceRequest, signal), { name: 'ProviderError', status: 503 });
+  await assert.rejects(interpret(terraceRequest, signal, catalog), { name: 'ProviderError', status: 503 });
   assert.equal(transport.mock.callCount(), invalid.length + 1);
 });
 
@@ -144,8 +153,8 @@ test('preserves the retry header or rounds a Google RetryInfo delay up without r
   t.mock.method(console, 'info', () => {});
   const interpret = createGeminiInterpreter(testCredential, model);
   const results = await Promise.allSettled([
-    interpret(terraceRequest, new AbortController().signal),
-    interpret(terraceRequest, new AbortController().signal),
+    interpret(terraceRequest, new AbortController().signal, catalog),
+    interpret(terraceRequest, new AbortController().signal, catalog),
   ]);
 
   assert.equal(transport.mock.callCount(), 2);
@@ -164,11 +173,26 @@ test('maps provider failure to 503 with one attempted request', async (t) => {
   const log = t.mock.method(console, 'info', () => {});
   const interpret = createGeminiInterpreter(testCredential, model);
 
-  await assert.rejects(interpret(terraceRequest, new AbortController().signal), {
+  await assert.rejects(interpret(terraceRequest, new AbortController().signal, catalog), {
     name: 'ProviderError', status: 503,
   });
   assert.equal(transport.mock.callCount(), 1);
   assert.equal(JSON.stringify(log.mock.calls[0].arguments).includes(terraceRequest.text), false);
+});
+
+test('maps depleted prepaid credit (402) to 503 and logs the provider status', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json(
+    { error: { code: 402, message: 'Your prepayment credits are depleted.', status: 'RESOURCE_EXHAUSTED' } },
+    { status: 402 },
+  ));
+  const log = t.mock.method(console, 'info', () => {});
+  const interpret = createGeminiInterpreter(testCredential, model);
+
+  await assert.rejects(interpret(terraceRequest, new AbortController().signal, catalog), {
+    name: 'ProviderError', status: 503,
+  });
+  assert.equal(log.mock.calls[0].arguments[1].providerStatus, 402);
+  assert.equal(log.mock.calls[0].arguments[1].outcome, 503);
 });
 
 test('sets a six-second deadline and aborts an unresponsive transport', async (t) => {
@@ -176,7 +200,7 @@ test('sets a six-second deadline and aborts an unresponsive transport', async (t
   t.mock.method(console, 'info', () => {});
   const { started, transport } = stallTransport(t);
   const interpret = createGeminiInterpreter(testCredential, model);
-  const result = interpret(terraceRequest, new AbortController().signal);
+  const result = interpret(terraceRequest, new AbortController().signal, catalog);
   const signal = await started;
 
   t.mock.timers.tick(5_999);
@@ -193,11 +217,11 @@ test('skips a cancelled request and aborts an in-flight request on client discon
   const interpret = createGeminiInterpreter(testCredential, model);
   const caller = new AbortController();
 
-  const result = interpret(terraceRequest, caller.signal);
+  const result = interpret(terraceRequest, caller.signal, catalog);
   const signal = await started;
   caller.abort();
   await assert.rejects(result, { name: 'ProviderError', status: 503 });
   assert.equal(signal?.aborted, true);
-  await assert.rejects(interpret(terraceRequest, caller.signal), { name: 'ProviderError', status: 503 });
+  await assert.rejects(interpret(terraceRequest, caller.signal, catalog), { name: 'ProviderError', status: 503 });
   assert.equal(transport.mock.callCount(), 1);
 });
