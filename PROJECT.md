@@ -24,6 +24,8 @@ Una ciutadana et demana que l'acompanyis a travessar una plaça. La pots ajudar 
 | Opcional | Tres veus amb ElevenLabs, nom del protagonista, variació d'una escena | Àudio voluntari amb text disponible. Variació dins d'una escena ja provada. Cada extra entra després de superar tots els criteris obligatoris. |
 | Ajornat per a la hackató | Generació oberta de campanyes, nous personatges en directe, avatar gràfic, comptes, partides al núvol, estadístiques globals | Reconsiderar quan hi hagi contingut i usuaris que ho justifiquin. |
 
+Evidència dels criteris de hackató (tests, CI, equip, incidències, aprenentatge): [docs/HACKEPS.md](docs/HACKEPS.md).
+
 ## Decisions d'arquitectura
 
 | Decisió proposada | Motiu per a aquest joc | Alternativa considerada |

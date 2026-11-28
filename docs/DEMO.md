@@ -24,6 +24,28 @@ Si el jurat proposa una altra acció vàlida, seguiu la branca corresponent i fe
 
 **Execució prevista.** Un sol procés Express serveix dist i /api al mateix origen. Scripts que ha de definir T02: npm ci per instal·lar a partir del lockfile existent, npm run dev en desenvolupament, npm run check i npm test per verificar, npm run build i npm start per a la demo. Port configurable amb PORT. El README del futur projecte ha de registrar les versions que realment s'hagin provat, les variables de servidor, els passos de reinici i les limitacions. El control «Nova partida» és la llavor reproduïble. Per a la presentació local, fixeu l'origen i el port per recuperar sempre el mateix desament. Si desplegueu, useu el mateix build en un servei Node amb HTTPS ja disponible; els secrets s'injecten al servidor i els fitxers d'art i àudio se serveixen localment. Reviseu que l'arxiu compilat del client no contingui claus. Pengeu una URL o feu un enviament només com a part del lliurament autoritzat per l'equip.
 
+## Reserva local
+
+Per preparar una carpeta executable des de l’arrel del projecte, feu el build i copieu els fitxers següents. El portàtil de la demo necessita Node 24. Les dependències de producció s’instal·len durant la preparació i es conserven amb la còpia per a l’assaig sense xarxa.
+
+```sh
+npm run build
+demo_dir=$(mktemp -d)
+mkdir -p "$demo_dir"/src "$demo_dir"/content "$demo_dir"/docs
+cp -R dist server package.json package-lock.json .env.example "$demo_dir"/
+cp -R src/content src/contracts "$demo_dir"/src/
+cp -R content/*.csv content/terrassa content/concert "$demo_dir"/content/
+cp docs/captura-gemini-real.png docs/assaig-gemini.txt "$demo_dir"/docs/
+(cd "$demo_dir" && npm ci --omit=dev --no-audit --no-fund)
+echo "$demo_dir"
+```
+
+Des de la carpeta preparada, `npm start` obre el servei a `http://127.0.0.1:5173`. Per interpretar en directe, configureu les dues variables de Gemini de `.env.example` al portàtil. El paquet conté els 20 MP3 dels dos dies i idiomes i els CSV amb les variants de memòria. Els vuit MP3 de `content/OLD NO USE/`, `content/Archive.tar.gz` i el document de referència `repte hackEPS 2026.pdf` a l’arrel queden fora de la còpia. La selecció de final utilitza el motor TypeScript compilat al client. Al repositori, `node --test tests/engine/ending-bend.test.ts` comprova la paritat amb el mòdul Bend ja compilat.
+
+Si falla una interpretació, mostreu que la frase segueix al camp de text i que encara sou a la mateixa escena. Si hi ha un temps d’espera, deixeu-lo passar. Quan torni la connexió, premeu «Torna-ho a provar» i confirmeu si la proposta encaixa. Mentre duri la fallada es pot llegir l’escena local i mostrar la captura com a evidència enregistrada.
+
+**Captura d’una interpretació real, 28/11.** Després d’un 503 simulat al navegador, s’ha reenviat la frase «Li demano al cambrer que enretiri una taula per poder passar.» al servidor local. Gemini (`gemini-3.5-flash-lite`) ha retornat `matched / pactar_pas`. La captura correspon al moment anterior a la confirmació. [Obrir la captura](captura-gemini-real.png)
+
 ## Patrocinadors
 
 Estimacions de temps addicional per al vostre equip; no són compromisos del proveïdor. Les nou categories i els mecanismes descrits provenen de la [fitxa oficial de MLH](https://www.mlh.com/events/hackeps) i del correu adjunt.

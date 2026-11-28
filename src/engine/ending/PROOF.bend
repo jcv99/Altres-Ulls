@@ -35,3 +35,15 @@ def Laws.otherwise_music(facts, p, l, s):
 
 def Laws.pactar_then_cedir():
   {==}
+
+def Laws.empty_music():
+  {==}
+
+def Laws.cedir_then_pactar():
+  {==}
+
+def Laws.repeated_seient():
+  {==}
+
+def Laws.irrelevant_facts_music():
+  {==}

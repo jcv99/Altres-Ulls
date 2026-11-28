@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { buildCatalog, contentDir, contentFiles, type ContentSources } from '../../server/content.ts';
+import { findSceneMemory, locales } from '../../src/content/catalog.ts';
 import {
   buildSceneBeats,
   parseScriptLines,
   unlockedParagraphs,
 } from '../../src/content/scene-audio.ts';
+import { applyDecision, deriveWorld, newGame } from '../../src/engine/turn.ts';
 
 const sources = (): ContentSources => Object.fromEntries(
   contentFiles.map((file) => [file, readFileSync(join(contentDir, `${file}.csv`), 'utf8')]),
@@ -45,9 +47,46 @@ test('terrassa i concert tenen 5 clips amb URLs d’àudio per locale', () => {
   }
 });
 
-test('el narrador inicial revela el 2n paràgraf a meitat del clip', () => {
-  assert.equal(unlockedParagraphs(2, 0, 20), 1);
-  assert.equal(unlockedParagraphs(2, 9, 20), 1);
-  assert.equal(unlockedParagraphs(2, 10, 20), 2);
+test('cada acció confirmada de la terrassa canvia dos fragments del concert en CA i ES', () => {
+  const catalog = buildCatalog(sources());
+  const scene = catalog.scenes.find(({ id }) => id === 'concert')!;
+  const cases = [
+    { action: 'pactar_pas', fact: 'pas_obert', ca: [/espai per passar/, /tota sola/], es: [/espacio para pasar/, /yo sola/] },
+    { action: 'acompanyar', fact: 'volta_compartida', ca: [/et saluda/, /volta que vam fer junts/], es: [/te saluda/, /rodeo que dimos juntos/] },
+    { action: 'seguir', fact: 'pas_pendent', ca: [/buscant per on pot entrar/, /Ahir em vaig esperar/], es: [/buscando por dónde entrar/, /Ayer esperé/] },
+  ] as const;
+
+  const beginning = newGame(catalog, 'memoria');
+  assert.equal(findSceneMemory(catalog, scene.id, deriveWorld(catalog, beginning.decisions).facts), undefined);
+  assert.equal(findSceneMemory(catalog, scene.id, ['concert_segueix']), undefined);
+
+  for (const entry of cases) {
+    const turn = applyDecision(catalog, beginning, 'terrassa', entry.action, 'preset');
+    assert.ok(turn.ok);
+    const { facts } = deriveWorld(catalog, turn.save.decisions);
+    assert.equal(findSceneMemory(catalog, 'terrassa', facts), undefined);
+    const memory = findSceneMemory(catalog, scene.id, facts);
+    assert.equal(memory?.ifFact, entry.fact);
+
+    for (const locale of locales) {
+      const original = buildSceneBeats(scene.id, locale, scene.script[locale]);
+      const beats = buildSceneBeats(scene.id, locale, scene.script[locale], memory);
+      assert.equal(beats.length, original.length);
+      assert.equal(beats[0]!.paragraphs.length, 2);
+      for (const [index, expected] of entry[locale].entries()) {
+        assert.equal(beats[index]!.speaker, original[index]!.speaker);
+        assert.match(beats[index]!.paragraphs.join(' '), expected);
+        // Clip base mentrestant: el text de variant no ha de deixar el concert mut.
+        assert.equal(beats[index]!.src, original[index]!.src);
+      }
+      assert.deepEqual(beats.slice(2), original.slice(2));
+    }
+  }
+});
+
+test('el narrador inicial mostra tots els paràgrafs de cop', () => {
+  assert.equal(unlockedParagraphs(2, 0, 20), 2);
+  assert.equal(unlockedParagraphs(2, 9, 20), 2);
   assert.equal(unlockedParagraphs(1, 5, 10), 1);
+  assert.equal(unlockedParagraphs(0), 0);
 });

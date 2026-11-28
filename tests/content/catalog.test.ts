@@ -31,11 +31,38 @@ test('parseCsv admet cometes, comes, salts de línia, BOM, CRLF i separador ;', 
 test('el contingut del repositori és vàlid i la versió depèn del text', () => {
   const catalog = buildCatalog(sources());
   assert.equal(catalog.characters.length, 3);
+  assert.equal(catalog.memory.length, 3);
   assert.deepEqual(catalog.scenes.map((scene) => scene.actionIds.length), [3, 3]);
   assert.equal(buildCatalog(sources()).version, catalog.version);
   const edited = sources();
   edited.facts = edited.facts.replace('Pas obert', 'Pas lliure');
   assert.notEqual(buildCatalog(edited).version, catalog.version);
+  edited.facts = sources().facts;
+  edited.memory = edited.memory.replace('tota sola', 'pel meu compte');
+  assert.notEqual(buildCatalog(edited).version, catalog.version);
+});
+
+test('valida les referències, el moment del fet i les traduccions de memory.csv', () => {
+  const broken = sources();
+  broken.memory = [
+    broken.memory.split('\n')[0],
+    'placa,pas_obert,Entrada,Entrada,Rèplica,Réplica',
+    'concert,no_existeix,Entrada,Entrada,Rèplica,Réplica',
+    'concert,concert_segueix,Entrada,Entrada,Rèplica,Réplica',
+    'concert,pas_obert,Entrada,Entrada,Rèplica,Réplica',
+    'concert,pas_obert,Entrada,Entrada,Rèplica,',
+  ].join('\n');
+
+  assert.throws(() => buildCatalog(broken), (error: unknown) => {
+    assert.ok(error instanceof CatalogError);
+    const all = error.problems.join('\n');
+    assert.match(all, /memory\.csv:2: scene_id «placa» no existeix/);
+    assert.match(all, /memory\.csv:3: if_fact «no_existeix» no existeix/);
+    assert.match(all, /memory\.csv:4: if_fact «concert_segueix» s'ha de poder confirmar en una escena anterior/);
+    assert.match(all, /memory\.csv:6: variant repetida per a concert\/pas_obert/);
+    assert.match(all, /memory\.csv:6: laia_es és obligatori/);
+    return true;
+  });
 });
 
 test('acumula errors amb fitxer i línia: referències, traduccions, valors i duplicats', () => {

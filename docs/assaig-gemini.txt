@@ -1,0 +1,22 @@
+OK paràfrasi terrassa/ca model=gemini-3.5-flash-lite latència=943.30 ms esperat=pactar_pas obtingut=pactar_pas «Li pregunto al cambrer si podem enretirar una taula perquè hi passi la gent»
+    Motiu: Demanes al Ferran moure una taula, millorant l'accessibilitat perquè la Laia passi sola i la Mar conservi l'espai, tot i que ell perd una taula.
+OK paràfrasi terrassa/ca model=gemini-3.5-flash-lite latència=741.47 ms esperat=seguir obtingut=seguir «Tiro carrer avall i deixo que s’ho facin entre ells.»
+    Motiu: Amb aquesta acció la Laia espera fins que pot fer la volta, mentre que en Ferran manté les taules i la Mar acaba l'assaig, evitant implicar-te.
+OK paràfrasi terrassa/es model=gemini-3.5-flash-lite latència=686.68 ms esperat=acompanyar obtingut=acompanyar «¿Quieres que dé la vuelta contigo?»
+    Motiu: Ofreces ayuda para buscar un camino alternativo. Laia llega a tiempo, pero el paso estrecho sigue igual para la próxima vez.
+OK paràfrasi terrassa/es model=gemini-3.5-flash-lite latència=858.39 ms esperat=pactar_pas obtingut=pactar_pas «Hablo con Ferran para que recoja una mesa y así quede un hueco para pasar.»
+    Motiu: Buscas un acuerdo con Ferran para liberar espacio. Con esto Laia vuelve a pasar sola, Ferran pierde una mesa y Mar conserva su sitio de ensayo.
+OK paràfrasi concert/ca model=gemini-3.5-flash-lite latència=902.56 ms esperat=cedir_seient obtingut=cedir_seient «Li deixo la meva cadira al davant»
+    Motiu: La Laia gaudeix de la música i la Mar veu que s'hi queda, però la teva comoditat es redueix i l'amplada del pas no canvia.
+OK paràfrasi concert/ca model=gemini-3.5-flash-lite latència=622.31 ms esperat=escoltar obtingut=escoltar «Em quedo on sóc i segueixo la música fins al final.»
+    Motiu: Amb aquesta opció la Mar té més públic i en Ferran serveix més, però si el pas segueix estret a la Laia li costa arribar-hi.
+OK paràfrasi concert/es model=gemini-3.5-flash-lite latència=779.44 ms esperat=proposar_lateral obtingut=proposar_lateral «Le sugiero a Mar que invite a la gente a arrimarse a un costado para dejar paso.»
+    Motiu: Propones reorganizar al público para mejorar el paso por la plaza, lo que ayuda a Laia pero deja a parte de los espectadores más lejos de la música de Mar.
+OK paràfrasi concert/es model=gemini-3.5-flash-lite latència=758.00 ms esperat=cedir_seient obtingut=cedir_seient «Puedo ver el concierto de pie. Le ofrezco mi sitio de delante a Laia.»
+    Motiu: Al ofrecer tu asiento a Laia, ella disfruta de la música y Mar ve que se queda, aunque la anchura del paso no cambia.
+OK negació terrassa/ca model=gemini-3.5-flash-lite latència=686.99 ms esperat=pactar_pas obtingut=pactar_pas «No l'acompanyo. Demano que moguin la taula»
+    Motiu: Demanant de moure la taula, la Laia torna a passar sola i la Mar conserva el lloc, però en Ferran perd una taula.
+OK doble intenció concert/ca model=gemini-3.5-flash-lite latència=814.93 ms esperat=clarify obtingut=clarify «Em quedo al meu seient per escoltar la música i cedeixo aquest mateix seient a la Laia.»
+OK inviable terrassa/ca model=gemini-3.5-flash-lite latència=677.96 ms esperat=clarify obtingut=clarify «Multo el bar per haver ocupat el pas.»
+OK fora de tema concert/es model=gemini-3.5-flash-lite latència=627.29 ms esperat=clarify obtingut=clarify «¿Cuál es la capital de Portugal?»
+ACCEPTADA · 12/12 frases · paràfrasis 8/8 (≥7) · controls 4/4 (=4) · mediana 749.73 ms (<3000 ms)

@@ -34,3 +34,16 @@ law otherwise_music:
 # pactar_pas → cedir_seient: Laia té seient, però guanya el pas.
 law pactar_then_cedir:
   {E.select_ending([E.PasObert{}, E.SeientCedit{}]) == E.PlacaDeixaPas{} : E.Ending}
+
+# Regressions concretes per a llistes buides, ordenació i repeticions.
+law empty_music:
+  {E.select_ending([]) == E.AcabaMusica{} : E.Ending}
+
+law cedir_then_pactar:
+  {E.select_ending([E.SeientCedit{}, E.PasObert{}]) == E.PlacaDeixaPas{} : E.Ending}
+
+law repeated_seient:
+  {E.select_ending([E.SeientCedit{}, E.SeientCedit{}]) == E.PrimeraFila{} : E.Ending}
+
+law irrelevant_facts_music:
+  {E.select_ending([E.VoltaCompartida{}, E.PasPendent{}, E.ConcertSegueix{}]) == E.AcabaMusica{} : E.Ending}

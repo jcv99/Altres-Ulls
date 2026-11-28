@@ -85,7 +85,18 @@ test('serves the CSV catalog and passes the same version to the interpreter', as
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const catalog = catalogSchema.parse(await response.json());
   assert.deepEqual(catalog.scenes.map((scene) => scene.id), ['terrassa', 'concert']);
+  assert.deepEqual(
+    catalog.memory.map((entry) => `${entry.sceneId}/${entry.ifFact}`),
+    ['concert/pas_obert', 'concert/volta_compartida', 'concert/pas_pendent'],
+  );
   assert.equal(interpret.mock.calls[0].arguments[2].version, catalog.version);
+
+  // Mimics a stale server that started before memory.csv was wired into the catalog.
+  const stale = { ...catalog } as Record<string, unknown>;
+  delete stale.memory;
+  const parsed = catalogSchema.safeParse(stale);
+  assert.equal(parsed.success, false);
+  assert.ok(!parsed.success && parsed.error.issues.some((issue) => issue.path[0] === 'memory'));
 });
 
 test('caps JSON at 16 KiB and accepts the maximum Unicode text', async (context) => {

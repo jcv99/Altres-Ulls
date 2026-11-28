@@ -1,14 +1,14 @@
-import type { Locale } from './catalog.ts';
+import type { Locale, SceneMemory } from './catalog.ts';
 
 // Guió de scenes.csv → clips a content/{escena}/{locale}/.
 // Els fitxers segueixen l'ordre del guió després d'ajuntar els narradors inicials:
 // 01_narrador_inici, 02_laia, 03_ferran, 04_mar, 05_narrador_final.
-// El clip 01 pot tenir diversos paràgrafs de narrador: es revelen amb el progrés de l'àudio.
+// Els paràgrafs d'un mateix clip es mostren tots de cop quan comença la rèplica.
 
 export type ScriptBeat = {
   speaker: string;
   paragraphs: string[];
-  src: string;
+  src: string | null;
 };
 
 const CLIP_FILES = [
@@ -54,12 +54,26 @@ export function buildSceneBeats(
   sceneId: string,
   locale: Locale,
   script: string,
+  memory?: SceneMemory,
 ): ScriptBeat[] {
   const merged = mergeIntroNarration(parseScriptLines(script));
-  return merged.map((beat, index) => ({
+  const beats: ScriptBeat[] = merged.map((beat, index) => ({
     ...beat,
     src: `/audio/${sceneId}/${locale}/${CLIP_FILES[index] ?? CLIP_FILES.at(-1)!}`,
   }));
+  if (memory) {
+    const laiaIndex = beats.findIndex((beat) => beat.speaker === 'laia');
+    const paragraphs = (text: string) => text.split(/\r?\n(?:[ \t]*\r?\n)+/);
+    // Text de variant; clip base mentrestant (encara no hi ha TTS per a cada record).
+    // src es conserva perquè el concert no quedi mut a l'entrada ni a la Laia.
+    const introSrc = beats[0]?.src ?? null;
+    const laiaSrc = laiaIndex >= 0 ? beats[laiaIndex]?.src ?? null : null;
+    beats[0] = { speaker: 'narrator', paragraphs: paragraphs(memory.intro[locale]), src: introSrc };
+    if (laiaIndex >= 0) {
+      beats[laiaIndex] = { speaker: 'laia', paragraphs: paragraphs(memory.laia[locale]), src: laiaSrc };
+    }
+  }
+  return beats;
 }
 
 export function speakerLabel(
@@ -71,14 +85,11 @@ export function speakerLabel(
   return characterName(speaker) ?? speaker;
 }
 
-// Quants paràgrafs del clip actiu cal mostrar segons el progrés de l'àudio.
+// Quants paràgrafs del clip actiu cal mostrar. Tots de cop (el 1r i el 2n junts).
 export function unlockedParagraphs(
   total: number,
-  currentTime: number,
-  duration: number,
+  _currentTime?: number,
+  _duration?: number,
 ): number {
-  if (total <= 1) return total;
-  if (!(duration > 0)) return 1;
-  const ratio = Math.min(1, Math.max(0, currentTime / duration));
-  return Math.min(total, Math.max(1, Math.floor(ratio * total) + 1));
+  return Math.max(0, total);
 }
