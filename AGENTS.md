@@ -7,7 +7,9 @@
 - Stay within the assigned task. Defer optional features, unrelated refactors, speculative abstractions and premature optimization.
 
 ## Implementation workflow
-- For trivial changes, edit directly. For larger tasks, make a brief plan with acceptance criteria and affected components.
+- GPT-6.2 Astra handles design and review. Before handing off a function, Astra writes a short implementation note in the relevant spec or a code comment describing its inputs, expected output and any non-obvious rule.
+- Astra delegates implementation to a GPT-6.2 Sol subagent (`gpt-6.2-sol`, medium reasoning). Give Sol a specific, testable function to write and verify. For larger tasks, Astra first identifies the affected components and breaks the work into simple functions.
+- Astra can edit documentation and comments directly.
 - Implement coherent functional batches: related UI, business logic, API and persistence changes may be done together. Avoid both one edit per turn and a single unverified rewrite of the entire project.
 - Get one complete end-to-end user flow working early, then extend it. Keep the application runnable at integration checkpoints.
 - Prefer existing dependencies, conventions and utilities. Add a dependency only when it materially simplifies delivery; keep lockfiles in sync.
@@ -27,7 +29,7 @@
 - Read only the files and sections needed for the current task. Use targeted search and diffs; avoid whole-repository dumps, generated files, dependency directories, full logs and repeated reads of unchanged context.
 - Batch related edits and independent tool operations where sensible. Do not rerun an unchanged check without a reason.
 - Use existing scripts and deterministic tools for mechanical work. Return concise findings instead of copying source files or verbose command output into chat.
-- Do not spawn subagents by default; delegate only genuinely independent work with a clear deliverable and bounded scope.
+- Follow the Astra–Sol workflow above for code. Run delegations in parallel only when their deliverables are independent.
 - If context is becoming unwieldy, persist a short handoff with completed work, decisions, failures and next steps, then resume in a fresh session if appropriate.
 
 ## Tooling and context efficiency
