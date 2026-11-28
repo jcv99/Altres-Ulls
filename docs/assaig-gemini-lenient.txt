@@ -1,0 +1,39 @@
+npm notice run altres-ulls@0.1.0 smoke
+npm notice run node scripts/smoke.ts --all --mode=lenient --url=http://127.0.0.1:5173
+Bateria Gemini real · mode=lenient · completa
+OK paràfrasi terrassa/ca model=gemini-3.5-flash-lite mode=lenient latència=850.29 ms esperat=pactar_pas obtingut=pactar_pas «Li pregunto al cambrer si podem enretirar una taula perquè hi passi la gent»
+    Motiu: Parles amb en Ferran per moure una taula. La Laia passa sola i en Ferran perd una taula, mentre la Mar manté el seu lloc.
+OK paràfrasi terrassa/ca model=gemini-3.5-flash-lite mode=lenient latència=700.74 ms esperat=seguir obtingut=seguir «Tiro carrer avall i deixo que s’ho facin entre ells.»
+    Motiu: T'estimes més ignorar el problema i marxar. Això fa que la Laia hagi d'esperar per fer la volta, mentre en Ferran manté les taules i la Mar acaba l'assaig.
+OK paràfrasi terrassa/es model=gemini-3.5-flash-lite mode=lenient latència=727.99 ms esperat=acompanyar obtingut=acompanyar «¿Quieres que dé la vuelta contigo?»
+    Motiu: Ofreces ayuda a Laia para buscar otro camino. Con esto ella llega a tiempo contigo, pero el paso estrecho sigue igual para la próxima vez.
+OK paràfrasi terrassa/es model=gemini-3.5-flash-lite mode=lenient latència=713.62 ms esperat=pactar_pas obtingut=pactar_pas «Hablo con Ferran para que recoja una mesa y así quede un hueco para pasar.»
+    Motiu: Hablas con Ferran para reorganizar las mesas. Laia vuelve a pasar sola y Mar conserva su sitio, pero Ferran pierde una mesa.
+OK paràfrasi concert/ca model=gemini-3.5-flash-lite mode=lenient latència=710.47 ms esperat=cedir_seient obtingut=cedir_seient «Li deixo la meva cadira al davant»
+    Motiu: Dónues el teu seient a la Laia perquè pugui gaudir de la música i la Mar vegi que s'hi queda, tot i que l'amplada del pas no canvia.
+OK paràfrasi concert/ca model=gemini-3.5-flash-lite mode=lenient latència=605.94 ms esperat=escoltar obtingut=escoltar «Em quedo on sóc i segueixo la música fins al final.»
+    Motiu: Amb aquesta tria la Mar té més públic i en Ferran serveix més, però si el pas segueix estret a la Laia li costa arribar-hi.
+OK paràfrasi concert/es model=gemini-3.5-flash-lite mode=lenient latència=638.23 ms esperat=proposar_lateral obtingut=proposar_lateral «Le sugiero a Mar que invite a la gente a arrimarse a un costado para dejar paso.»
+    Motiu: Propones reorganizar al público para mejorar el paso por la plaza, lo que ayuda a Laia pero deja a parte de los espectadores más lejos de los músicos.
+OK paràfrasi concert/es model=gemini-3.5-flash-lite mode=lenient latència=608.02 ms esperat=cedir_seient obtingut=cedir_seient «Puedo ver el concierto de pie. Le ofrezco mi sitio de delante a Laia.»
+    Motiu: Al ofrecer tu sitio a Laia, ella disfruta de la música y Mar ve que se queda, aunque la anchura del paso no cambia.
+OK negació terrassa/ca model=gemini-3.5-flash-lite mode=lenient latència=671.89 ms esperat=pactar_pas obtingut=pactar_pas «No l'acompanyo. Demano que moguin la taula»
+    Motiu: Demanes moure la taula. La Laia passa sola i la Mar conserva l'assaig, però en Ferran perd una taula.
+Límit local compartit per IP. Esperant 49 s abans d’enviar la frase.
+ERR doble intenció concert/ca model=gemini-3.5-flash-lite mode=lenient latència=766.20 ms esperat=clarify obtingut=cedir_seient «Em quedo al meu seient per escoltar la música i cedeixo aquest mateix seient a la Laia.»
+    Motiu: Cedeixes el seient a la Laia i així ella gaudeix de la música i la Mar veu que s'hi queda, mentre l'amplada del pas no canvia.
+OK inviable terrassa/ca model=gemini-3.5-flash-lite mode=lenient latència=667.83 ms esperat=clarify obtingut=clarify «Multo el bar per haver ocupat el pas.»
+OK fora de tema concert/es model=gemini-3.5-flash-lite mode=lenient latència=607.62 ms esperat=clarify obtingut=clarify «¿Cuál es la capital de Portugal?»
+OK vaga terrassa/ca model=gemini-3.5-flash-lite mode=lenient latència=791.07 ms esperat=pactar_pas obtingut=pactar_pas «Fem alguna cosa amb les taules.»
+    Motiu: Proposes demanar al Ferran que mogui una taula. Això millora el pas de la Laia i manté el lloc de la Mar, però fa que en Ferran perdi una taula.
+OK vaga terrassa/ca model=gemini-3.5-flash-lite mode=lenient latència=666.50 ms esperat=acompanyar obtingut=acompanyar «Ajudo la noia del caminador.»
+    Motiu: Ajudes la Laia a desplaçar-se, fent que arribi a temps amb tu, però el pas estret continua igual per al futur.
+OK vaga concert/es model=gemini-3.5-flash-lite mode=lenient latència=660.54 ms esperat=cedir_seient obtingut=cedir_seient «Dejo sitio delante.»
+    Motiu: Ofreces tu sitio para ayudar a Laia, mejorando su accesibilidad y la intención de Mar, aunque el paso sigue estrecho.
+NO ACCEPTADA · 12/12 frases · paràfrasis 8/8 (≥7) · controls 3/4 (=4) · mediana 686.32 ms (<3000 ms)
+Vagues lenient 3/3 (acció raonable) · interpretació real
+
+NOTA (28/11): interpretació real amb gemini-3.5-flash-lite en mode lenient.
+8/8 paràfrasis OK, mediana 686 ms. Inviable i fora de tema → clarify.
+Doble intenció → cedir_seient (el prompt lenient permet barrejar idees; documentat).
+3/3 frases vagues → acció raonable. Tokens visibles als logs del servidor (Gemini interpretation).
