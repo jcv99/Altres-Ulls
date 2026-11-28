@@ -1,4 +1,4 @@
 id,priority,requires_any,title_ca,title_es,text_ca,text_es
-placa_deixa_pas,1,pas_obert|public_lateral,La plaça deixa un pas,La plaza deja paso,,
-primera_fila,2,seient_cedit,Retrobar-se a primera fila,Reencontrarse en primera fila,,
-acaba_musica,3,,Quan s'acaba la música,Cuando se acaba la música,,
+placa_deixa_pas,1,pas_obert|public_lateral,La plaça deixa un pas,La plaza deja paso,"Un petit canvi en l’espai va obrir una possibilitat. La plaça continua sent un lloc de trobada perquè hi ha lloc per moure’s, treballar i compartir.","Un pequeño cambio en el espacio abrió una posibilidad. La plaza sigue siendo un lugar de encuentro porque hay sitio para moverse, trabajar y compartir."
+primera_fila,2,seient_cedit,Retrobar-se a primera fila,Reencontrarse en primera fila,"La música va trobar una manera d’arribar fins a la primera fila. Cedir el seient va acostar la Laia al concert; el pas, però, continua estret.","La música encontró la manera de llegar hasta la primera fila. Ceder el asiento acercó a Laia al concierto; el paso, sin embargo, sigue estrecho."
+acaba_musica,3,,Quan s'acaba la música,Cuando se acaba la música,"La música s’apaga i la plaça recupera la calma. Cadascú se’n va amb una part diferent del que ha passat, i la conversa pot continuar un altre dia.","La música se apaga y la plaza recupera la calma. Cada cual se marcha con una parte distinta de lo que ha pasado, y la conversación puede continuar otro día."

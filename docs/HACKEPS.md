@@ -51,7 +51,7 @@ Anoteu cada consulta (qui, quan, què vau demanar, què vau decidir). Exemple de
 ```
 Navegador (React)          Servidor (Express)           Contingut
 ┌─────────────────┐        ┌──────────────────┐         ┌────────────┐
-│ ScenePlayer /   │  HTTP  │ /api/catalog     │◄────────│ content/*.csv
+│ Diàlegs i àudio │  HTTP  │ /api/catalog     │◄────────│ content/*.csv
 │ entrada lliure  │───────►│ /api/interpret   │──Gemini─►│ memory.csv  │
 │ confirmació     │        │ /api/health      │         │ àudio MP3   │
 │ localStorage    │        │ validació Zod    │         └────────────┘

@@ -49,7 +49,8 @@ content/*.csv          →  catàleg validat (personatges, escenes, accions, mem
 src/contracts/         →  esquemes compartits client ↔ servidor (Zod)
 server/                →  Express: catàleg, /api/interpret (Gemini), límits, àudio estàtic
 src/engine/            →  torn, sessió localStorage, selecció de final (TS + prova Bend)
-src/ui/ + main.tsx     →  reproductor d’escena, entrada lliure, confirmació humana
+src/ui/ + main.tsx     →  pantalla del jugador: benvinguda, protagonistes, targetes de diàleg amb àudio, entrada lliure, confirmació humana, conseqüències i epíleg
+public/art/            →  il·lustracions i retrats (l’àudio es serveix des de content/{escena}/{locale}/)
 tests/                 →  API, motor, contingut i fallades d’IA (sense clau real)
 ```
 

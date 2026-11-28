@@ -5,7 +5,7 @@ B és responsable del guió i de la pantalla. A és l’única persona que integ
 ## Reproduir un torn
 
 1. Amb Node 24, executeu `npm ci` i `npm run dev`. Obriu `http://127.0.0.1:5173`. Per activar Gemini, configureu al servidor `GEMINI_API_KEY` i `GEMINI_MODEL` segons `.env.example` i reinicieu-lo. Cada enviament al model consumeix quota.
-2. Llegiu la terrassa. «Saltar» mostra totes les intervencions i obre el formulari. Escriviu «Li demano al cambrer que enretiri una taula per poder passar». La proposta «Demanar al Ferran que mogui una taula per obrir el pas» correspon a `pactar_pas`. La previsualització explica el canvi d’accés i què hi perd en Ferran. Podeu reformular o confirmar.
+2. Llegiu la terrassa. Les targetes mostren totes les intervencions; cada una té el seu clip i «Escolta l’escena» les reprodueix en ordre. El formulari és obert des del principi. Escriviu «Li demano al cambrer que enretiri una taula per poder passar». La proposta «Demanar al Ferran que mogui una taula per obrir el pas» correspon a `pactar_pas`. La previsualització explica el canvi d’accés i què hi perd en Ferran. Podeu reformular o confirmar.
 3. Confirmeu i comproveu els canvis de la Laia (+2), en Ferran (−1) i la Mar (0). «Continuar» obre el concert. La Laia hi arriba sola. Repetiu amb «Nova partida» i acompanyeu-la a fer la volta. Amb la mateixa acció del segon dia, quedar-vos a escoltar, veureu dos accessos i dos títols de final diferents.
 
 ## Dades que necessita la pantalla
