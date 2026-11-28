@@ -5,7 +5,7 @@
 | ID | Moment / prioritat | Responsable | Dependències | Resultat que permet tancar la tasca | Estat |
 |---|---|---|---|---|---|
 | T01 | T0–30 min, màxim 45 / P0 | A, revisió de B | Cap | Sis accions, matriu de conseqüències, contracte i dos exemples acordats. Versions i pressupost d'API comprovables. | Pendent |
-| T02 | Fins a T+90 min / P0 | A | T01 | Projecte arrencable, servidor local, contracte importable i primera frase enviada realment a Gemini. Anotar model, temps i resultat. | Base local creada. Contracte importable i prova amb Gemini pendents. |
+| T02 | Fins a T+90 min / P0 | A | T01 | Projecte arrencable, servidor local, contracte importable i primera frase enviada realment a Gemini. Anotar model, temps i resultat. | Base local creada i contracte d'interpretació importable. Pendents la ruta HTTP i la prova amb Gemini. |
 | T03 | Fins a T+90 min / P0 | B | T01 | Escena de terrassa amb tres testimonis, tres botons i entrada lliure; exemple de resposta local per provar la pantalla. | Pendent |
 | T04 | T+1.5–3 h / P0 | A | T02, T03 | Juntament amb B, completar al navegador un torn real de text lliure fins a la reacció. Mateix resultat amb el botó equivalent. | Pendent |
 | T05 | T+1.5–4 h / P0 | B | T03 | Segona escena i epílegs escrits, dos fons o variants i tres retrats llegibles. Fer una primera revisió de llenguatge i agència dels personatges. | Pendent |
