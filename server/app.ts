@@ -1,4 +1,6 @@
 import express, { type ErrorRequestHandler } from 'express';
+import type { Catalog } from '../src/content/catalog.ts';
+import { loadCatalog } from './content.ts';
 import { createGeminiInterpreter } from './gemini.ts';
 import { createInterpretHandler, type Interpret } from './interpret.ts';
 import { createRateLimiter } from './limits.ts';
@@ -6,6 +8,8 @@ import { createRateLimiter } from './limits.ts';
 type AppOptions = {
   env?: NodeJS.ProcessEnv;
   interpret?: Interpret;
+  // Per defecte llegeix content/ una vegada. index.ts passa un magatzem que vigila els CSV.
+  getCatalog?: () => Catalog;
 };
 
 // Admitir solo enteros seguros no negativos. Un cero cierra el acceso al proveedor.
@@ -34,7 +38,12 @@ const handleJsonError: ErrorRequestHandler = (error: unknown, _request, response
 };
 
 // Cada aplicación guarda su propio presupuesto. Las pruebas pueden simular Gemini sin red.
-export function createApp({ env = process.env, interpret }: AppOptions = {}) {
+export function createApp({ env = process.env, interpret, getCatalog }: AppOptions = {}) {
+  if (!getCatalog) {
+    const catalog = loadCatalog();
+    getCatalog = () => catalog;
+  }
+  const readCatalog = getCatalog;
   const apiKey = env.GEMINI_API_KEY?.trim();
   const model = env.GEMINI_MODEL?.trim();
   const configuredInterpreter = apiKey && model
@@ -53,14 +62,16 @@ export function createApp({ env = process.env, interpret }: AppOptions = {}) {
     response.json({ status: 'ok', aiConfigured: Boolean(configuredInterpreter) });
   });
 
+  // La pantalla en demana una còpia en començar cada partida; no-store perquè vegi les edicions.
+  app.get('/api/catalog', (_request, response) => {
+    response.set('Cache-Control', 'no-store').json(readCatalog());
+  });
+
   app.post('/api/interpret',
     express.json({ limit: '16kb', inflate: false }),
-    createInterpretHandler(configuredInterpreter, reserve),
+    createInterpretHandler(configuredInterpreter, reserve, readCatalog),
     handleJsonError,
   );
 
   return app;
 }
-
-// index.ts monta Vite o los archivos compilados detrás de las rutas de API.
-export const app = createApp();

@@ -1,10 +1,20 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
-import { app } from './app.ts';
+import { createApp } from './app.ts';
+import { contentDir, createCatalogStore } from './content.ts';
+
+const dev = process.argv.includes('--dev');
+
+// Un CSV invàlid en arrencar atura el procés amb la llista d'errors.
+// En desenvolupament, desar un CSV recarrega el catàleg sense reiniciar.
+const catalog = createCatalogStore(contentDir, { watch: dev });
+console.info(`Contingut carregat (versió ${catalog.get().version})`);
 
 // Las rutas de API se registran en app.ts antes de servir Vite o dist.
 // Mantener el mismo origen y puerto permite recuperar la partida del navegador.
-if (process.argv.includes('--dev')) {
+const app = createApp({ getCatalog: catalog.get });
+
+if (dev) {
   // En desarrollo, cargar Vite bajo demanda y montar sus middlewares en el mismo servidor HTTP.
   const { createServer } = await import('vite');
   const vite = await createServer({ server: { middlewareMode: true } });

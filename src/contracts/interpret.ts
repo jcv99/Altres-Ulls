@@ -1,23 +1,21 @@
 import { z } from 'zod';
+import { locales, sceneHasAction, type Catalog } from '../content/catalog.ts';
 
-// Limitar las peticiones a las dos escenas y los dos idiomas del catálogo.
-const sceneIdSchema = z.enum(['terrassa', 'concert']);
-const localeSchema = z.enum(['ca', 'es']);
+export type { Locale, Verdict } from '../content/catalog.ts';
 
-// Derivar los tipos compartidos de los valores que Zod acepta en tiempo de ejecución.
-export type SceneId = z.infer<typeof sceneIdSchema>;
-export type Locale = z.infer<typeof localeSchema>;
+// Les escenes i accions surten del catàleg CSV. L'esquema només en fixa la forma;
+// el servidor i parseInterpretResponse comproven que existeixen al catàleg vigent.
+const idSchema = z.string().min(1).max(64);
+const localeSchema = z.enum(locales);
 
-// Agrupar las acciones por escena para comprobar que la propuesta pertenece al turno solicitado.
-export const sceneActions = {
-  terrassa: ['pactar_pas', 'acompanyar', 'seguir'],
-  concert: ['proposar_lateral', 'cedir_seient', 'escoltar'],
-} as const satisfies Record<SceneId, readonly string[]>;
+export type SceneId = string;
+export type ActionId = string;
 
-// La unión de ambos grupos permite reconocer cualquier identificador de acción del contrato.
-const actionIdSchema = z.enum([...sceneActions.terrassa, ...sceneActions.concert]);
-
-export type ActionId = z.infer<typeof actionIdSchema>;
+// Explicació breu escrita per Gemini. És l'únic text del model que es mostra, sempre com a text pla.
+export const reasonMaxLength = 300;
+export const reasonSchema = z.string().trim().min(1).refine((text) => [...text].length <= reasonMaxLength, {
+  message: `Reason must contain at most ${reasonMaxLength} characters.`,
+});
 
 // Conservar el identificador opaco tal como llega, incluidos espacios y caracteres Unicode.
 export const requestIdSchema = z.string().min(1);
@@ -25,7 +23,7 @@ export const requestIdSchema = z.string().min(1);
 // Aceptar solo los cuatro campos del contrato. El servidor aporta las instrucciones y las opciones de la escena.
 export const interpretRequestSchema = z.strictObject({
   requestId: requestIdSchema,
-  sceneId: sceneIdSchema,
+  sceneId: idSchema,
   locale: localeSchema,
   // Recortar antes de validar. Contar puntos de código permite que un emoji como 🎵 cuente una vez.
   text: z.string().trim().min(1).refine((text) => [...text].length <= 280, {
@@ -38,11 +36,12 @@ export type InterpretRequest = z.infer<typeof interpretRequestSchema>;
 
 // El estado determina los campos exactos permitidos en una respuesta HTTP 200.
 const interpretResponseSchema = z.discriminatedUnion('status', [
-  // matched incluye la acción que el jugador podrá confirmar.
+  // matched incluye la acción que el jugador podrá confirmar y por qué es buena o mala.
   z.strictObject({
     requestId: requestIdSchema,
     status: z.literal('matched'),
-    actionId: actionIdSchema,
+    actionId: idSchema,
+    reason: reasonSchema,
   }),
   // clarify permite pedir una reformulación y deja el turno abierto.
   z.strictObject({
@@ -55,10 +54,11 @@ const interpretResponseSchema = z.discriminatedUnion('status', [
 export type InterpretResponse = z.infer<typeof interpretResponseSchema>;
 
 // Validar contra la petición original conserva la correlación y limita las
-// propuestas a la escena activa. Un matched aún requiere confirmación.
+// propuestas a la escena activa del catálogo. Un matched aún requiere confirmación.
 export function parseInterpretResponse(
   request: InterpretRequest,
   payload: unknown,
+  catalog: Catalog,
 ): InterpretResponse {
   return interpretResponseSchema
     // Comprobar la correlación también para clarify, que puede llegar después de otra petición.
@@ -66,10 +66,10 @@ export function parseInterpretResponse(
       path: ['requestId'],
       message: 'Response requestId must match the original request.',
     })
-    // Para matched, buscar el identificador solo en el grupo correspondiente a la escena solicitada.
+    // Para matched, buscar el identificador solo entre las acciones de la escena solicitada.
     .refine(
       (response) => response.status === 'clarify' ||
-        sceneActions[request.sceneId].some((actionId) => actionId === response.actionId),
+        sceneHasAction(catalog, request.sceneId, response.actionId),
       {
         path: ['actionId'],
         message: 'Matched actionId must be available in the requested scene.',

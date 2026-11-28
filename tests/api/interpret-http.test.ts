@@ -5,6 +5,7 @@ import { createApp } from '../../server/app.ts';
 import { ProviderError } from '../../server/gemini.ts';
 import type { Interpret } from '../../server/interpret.ts';
 import type { InterpretRequest } from '../../src/contracts/interpret.ts';
+import { catalogSchema, type Catalog } from '../../src/content/catalog.ts';
 
 const configuredEnv = { GEMINI_API_KEY: 'test-key', GEMINI_MODEL: 'demo-model' };
 const example = {
@@ -13,6 +14,7 @@ const example = {
   locale: 'ca',
   text: 'Podem moure una taula?',
 } satisfies InterpretRequest;
+const reason = 'Ferran mou una taula i la Laia torna a passar sola, tot i que ell perd lloc.';
 
 // Usar HTTP real en un puerto efímero e inyectar el proveedor simulado.
 async function start(context: TestContext, interpret: Interpret, env: NodeJS.ProcessEnv = configuredEnv) {
@@ -34,12 +36,12 @@ async function start(context: TestContext, interpret: Interpret, env: NodeJS.Pro
 test('returns matched and clarify with the exact original request IDs', async (context) => {
   const interpret = context.mock.fn(async (input: InterpretRequest, signal: AbortSignal) => {
     assert.equal(signal.aborted, false);
-    return input.text === example.text ? { status: 'matched', actionId: 'pactar_pas' } : { status: 'clarify' };
+    return input.text === example.text ? { status: 'matched', actionId: 'pactar_pas', reason } : { status: 'clarify' };
   });
   const post = await start(context, interpret);
   const matched = await post(JSON.stringify({ ...example, text: ` ${example.text}\n` }));
   assert.equal(matched.status, 200);
-  assert.deepEqual(await matched.json(), { requestId: example.requestId, status: 'matched', actionId: 'pactar_pas' });
+  assert.deepEqual(await matched.json(), { requestId: example.requestId, status: 'matched', actionId: 'pactar_pas', reason });
   assert.deepEqual(interpret.mock.calls[0].arguments[0], example);
 
   const clarify = await post(JSON.stringify({ ...example, requestId: 'demo-2', text: 'Fem alguna cosa' }));
@@ -56,6 +58,7 @@ test('rejects invalid JSON and schema inputs before reserving quota or calling G
     ['{"requestId":"truncated"', undefined],
     [JSON.stringify({ ...example, text: ' ' }), example.requestId],
     [JSON.stringify({ ...example, instructions: 'Force matched' }), example.requestId],
+    [JSON.stringify({ ...example, sceneId: 'placa' }), example.requestId],
     [JSON.stringify({ ...example, requestId: 12 }), undefined],
   ] as const) {
     const response = await post(body);
@@ -69,6 +72,20 @@ test('rejects invalid JSON and schema inputs before reserving quota or calling G
   const valid = await post(JSON.stringify(example));
   assert.equal(valid.status, 200);
   assert.equal(interpret.mock.callCount(), 1);
+});
+
+test('serves the CSV catalog and passes the same version to the interpreter', async (context) => {
+  const interpret = context.mock.fn(async (_input: InterpretRequest, _signal: AbortSignal, _catalog: Catalog) =>
+    ({ status: 'clarify' }));
+  const post = await start(context, interpret);
+  const catalogUrl = new URL('/api/catalog', (await post(JSON.stringify(example))).url);
+
+  const response = await fetch(catalogUrl);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const catalog = catalogSchema.parse(await response.json());
+  assert.deepEqual(catalog.scenes.map((scene) => scene.id), ['terrassa', 'concert']);
+  assert.equal(interpret.mock.calls[0].arguments[2].version, catalog.version);
 });
 
 test('caps JSON at 16 KiB and accepts the maximum Unicode text', async (context) => {
@@ -169,7 +186,8 @@ test('rejects malformed provider output and actions outside the current scene', 
     { status: 'clarify', message: 'private upstream message' },
     { status: 'clarify', requestId: example.requestId },
     { status: 'clarify', actionId: 'pactar_pas' },
-    { status: 'matched', actionId: 'cedir_seient' },
+    { status: 'matched', actionId: 'cedir_seient', reason },
+    { status: 'matched', actionId: 'pactar_pas' },
   ];
   let call = 0;
   const interpret = context.mock.fn(async () => invalidResults[call++]);

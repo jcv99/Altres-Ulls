@@ -17,7 +17,7 @@ Una ciutadana et demana que l'acompanyis a travessar una plaça. La pots ajudar 
 | Prioritat | Lliurable | Quan el donem per bo |
 |---|---|---|
 | Obligatori per al nostre MVP | Dos dies, un espai recognoscible, tres persones amb necessitats pròpies, tres accions per dia incloent continuar de llarg | Es pot recórrer tota la partida en català i arribar a un desenllaç. Cada personatge pot prendre la paraula i cada decisió té una conseqüència observable. |
-| Obligatori | Acció lliure interpretada per Gemini i confirmada pel jugador | Una frase nova en llenguatge natural es tradueix en una acció permesa. Una petició ambigua permet precisar-la. Les opcions escrites pels autors sempre funcionen. |
+| Obligatori | Acció lliure interpretada per Gemini i confirmada pel jugador | Una frase nova en llenguatge natural es tradueix en una acció permesa. Una petició ambigua permet precisar-la. El jugador decideix només amb text lliure, sense botons d'acció predefinits. |
 | Obligatori | Memòria entre dies, efectes per perfil, dos desenllaços i repetició | Dues partides amb la mateixa decisió del segon dia mostren una diferència atribuïble al primer. Cada reacció explica un efecte concret. |
 | Obligatori | Presentació executable, controls accessibles, recursos locals | Ordinador i pantalla mòbil, text llegible, botons amb teclat, llenguatge planer, efectes explicats amb text, partida nova i represa local. Demo presencial possible des del portàtil. |
 | Important | Castellà complet i revisat, segona passada visual i de diàlegs | Mateixes escenes, accions i conseqüències en ambdues llengües. Mostrar el selector quan la traducció estigui completa. |

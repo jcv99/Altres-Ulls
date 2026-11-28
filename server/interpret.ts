@@ -5,10 +5,12 @@ import {
   requestIdSchema,
   type InterpretRequest,
 } from '../src/contracts/interpret.ts';
+import { findScene, type Catalog } from '../src/content/catalog.ts';
 import { ProviderError } from './gemini.ts';
 import type { createRateLimiter } from './limits.ts';
 
-export type Interpret = (request: InterpretRequest, signal: AbortSignal) => Promise<unknown>;
+// El catàleg es passa a cada crida perquè el prompt i la validació usin la mateixa versió.
+export type Interpret = (request: InterpretRequest, signal: AbortSignal, catalog: Catalog) => Promise<unknown>;
 
 const errorCodes = {
   400: 'INVALID_REQUEST',
@@ -46,12 +48,14 @@ function sendError(
 export function createInterpretHandler(
   interpret: Interpret | undefined,
   reserve: ReturnType<typeof createRateLimiter>,
+  getCatalog: () => Catalog,
 ): RequestHandler {
   return async (request, response) => {
     if (response.destroyed) return;
 
     const parsed = interpretRequestSchema.safeParse(request.body);
-    if (!parsed.success) {
+    const catalog = getCatalog();
+    if (!parsed.success || !findScene(catalog, parsed.data.sceneId)) {
       sendError(response, 400, readRequestId(request.body));
       return;
     }
@@ -75,7 +79,7 @@ export function createInterpretHandler(
     response.once('close', onClose);
 
     try {
-      const result = await interpret(input, abort.signal);
+      const result = await interpret(input, abort.signal, catalog);
       if (abort.signal.aborted) return;
 
       // El servidor aporta la correlación y comprueba que la acción pertenece a la escena.
@@ -83,7 +87,7 @@ export function createInterpretHandler(
         sendError(response, 503, input.requestId);
         return;
       }
-      response.json(parseInterpretResponse(input, { ...result, requestId: input.requestId }));
+      response.json(parseInterpretResponse(input, { ...result, requestId: input.requestId }, catalog));
     } catch (error) {
       if (abort.signal.aborted) return;
 
