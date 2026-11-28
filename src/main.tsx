@@ -11,22 +11,53 @@ import {
   findAction,
   findScene,
   findSceneMemory,
+  findSituation,
+  situationCharacters,
+  situationScenes,
   type Catalog,
   type Locale,
 } from './content/catalog.ts';
 import { buildSceneBeats } from './content/scene-audio.ts';
 import {
   applyDecision,
+  availableActions,
+  blockingDecision,
   continueAfterConsequences,
   deriveWorld,
   newGame,
+  nextScene,
   selectEnding,
 } from './engine/turn.ts';
 import { readSession, writeSession, type Outcome, type SavedSession } from './engine/session.ts';
 import { verdictLabels } from './provisional-text.ts';
+import {
+  isDictationSupported,
+  mergeDictation,
+  speechLang,
+  startDictation,
+  type DictationError,
+} from './ui/dictation.ts';
 import { interpretationHttpFailure, type InterpretationFailure } from './ui/interpretation-failure.ts';
-import { artFor, cast, castMember } from './ui/presentation.ts';
+import { interpretationStage, LENIENT_AFTER, OPTIONS_AFTER } from './ui/interpretation-retry.ts';
+import { artFor, cast, castMember, lookFor } from './ui/presentation.ts';
+import { dictationErrorText, interfaceMessages } from './ui/i18n.ts';
+import { NarrationControls } from './ui/NarrationControls.tsx';
+import { narrationMessages } from './ui/narration-messages.ts';
+import { useNarration } from './ui/narration.ts';
+import { AccessibleDialog } from './ui/accessibility/AccessibleDialog.tsx';
+import { AccessibilityProvider, DocumentPresentation, useAccessibility } from './ui/accessibility/AccessibilityProvider.tsx';
+import { AccessibilityControls, AccessibilitySettings } from './ui/accessibility/AccessibilitySettings.tsx';
+import { GuidedParagraph, ReadingGuide } from './ui/accessibility/ReadingGuide.tsx';
+import { StoryHistory } from './ui/accessibility/StoryHistory.tsx';
+import {
+  announce,
+  assertiveAnnouncerId,
+  politeAnnouncerId,
+} from './ui/accessibility/announcer.ts';
 import './styles.css';
+import './accessibility.css';
+import './ui/narration.css';
+import './ui/accessibility/support.css';
 
 // Pantalla del jugador: text lliure → interpretació (Gemini) → confirmació → efectes.
 // Només applyDecision confirma. Una resposta de Gemini mai consumeix el torn per si sola i
@@ -37,11 +68,24 @@ import './styles.css';
 
 type GameSnapshot = { catalog: Catalog; session: SavedSession; outcome: Outcome | null };
 type GameRun = { initial: GameSnapshot; controller: AbortController };
-type Screen = 'welcome' | 'characters' | 'game';
+type Screen = 'welcome' | 'characters' | 'situations' | 'game';
 
 const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 const localStorage = () => window.localStorage;
-const t = (locale: Locale, ca: string, es: string) => (locale === 'es' ? es : ca);
+const dictationSupported = isDictationSupported();
+const PROPOSAL_MAX = 280;
+
+function SkipLink({ label }: { label: string }) {
+  return <a className="skip-link" href="#main-content" onClick={(event) => {
+    const main = document.getElementById('main-content');
+    if (!main) return;
+    event.preventDefault();
+    main.focus();
+    main.scrollIntoView();
+  }}>{label}</a>;
+}
+
+type DictationSession = { controller: AbortController; started: boolean; stop?: () => void };
 
 async function fetchCatalog(signal: AbortSignal): Promise<Catalog> {
   const response = await fetch('/api/catalog', { cache: 'no-store', signal });
@@ -51,15 +95,28 @@ async function fetchCatalog(signal: AbortSignal): Promise<Catalog> {
 
 function App() {
   const [screen, setScreen] = useState<Screen>('welcome');
+  const [locale, setLocale] = useState<Locale>('ca');
   const [run, setRun] = useState<GameRun | null>(null);
   const [available, setAvailable] = useState<GameSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<'catalog' | 'replacement' | null>(null);
   const [incompatible, setIncompatible] = useState(false);
   const [storageUnavailable, setStorageUnavailable] = useState(false);
   const [activeCharacter, setActiveCharacter] = useState<string | null>(null);
+  const [expandedCharacter, setExpandedCharacter] = useState<string | null>(null);
+  const [menu, setMenu] = useState<Catalog | null>(null);
+  const [replacement, setReplacement] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const activeRun = useRef<AbortController | null>(null);
   const catalogRequest = useRef<AbortController | null>(null);
+  const dialogCloseRef = useRef<HTMLButtonElement>(null);
+  const replacementCancelRef = useRef<HTMLButtonElement>(null);
+  const replacementOpenerRef = useRef<HTMLButtonElement>(null);
+  const historyOpenerRef = useRef<HTMLButtonElement>(null);
+  const previousScreen = useRef<Screen>('welcome');
+  const copy = interfaceMessages[locale];
+  const loadMessage = loadError === 'replacement' ? copy.replacement.loadError
+    : loadError ? copy.welcome.loadError : null;
 
   function persist(snapshot: GameSnapshot) {
     setAvailable(snapshot);
@@ -71,26 +128,26 @@ function App() {
     const controller = new AbortController();
     activeRun.current = controller;
     setRun({ initial, controller });
+    setLocale(initial.session.save.locale);
     setLoadError(null);
     setScreen('game');
   }
 
-  async function loadCatalog(startFresh: boolean) {
+  // Amb situationId comença una partida nova d'aquella situació amb el catàleg vigent.
+  async function loadCatalog(situationId?: string) {
+    const startFresh = situationId !== undefined;
     if (catalogRequest.current) return;
     const request = new AbortController();
     catalogRequest.current = request;
-    if (startFresh) {
-      activeRun.current?.abort();
-      activeRun.current = null;
-      setRun(null);
-    }
     setLoading(true);
     setLoadError(null);
     try {
       const catalog = await fetchCatalog(request.signal);
       if (request.signal.aborted) return;
+      setMenu(catalog);
       if (startFresh) {
-        const save = newGame(catalog, crypto.randomUUID(), available?.session.save.locale ?? 'ca');
+        if (!findSituation(catalog, situationId)) throw new Error('Selected situation is unavailable');
+        const save = newGame(catalog, crypto.randomUUID(), locale, situationId);
         const snapshot = { catalog, session: { save, reading: null, proposalActionId: null }, outcome: null };
         persist(snapshot);
         setIncompatible(false);
@@ -101,10 +158,11 @@ function App() {
         setStorageUnavailable(result.status === 'unavailable');
         if (result.status === 'ready') {
           setAvailable({ catalog, session: result.session, outcome: result.outcome });
+          setLocale(result.session.save.locale);
         }
       }
-    } catch (error) {
-      if (!request.signal.aborted) setLoadError((error as Error).message);
+    } catch {
+      if (!request.signal.aborted) setLoadError(startFresh && available ? 'replacement' : 'catalog');
     } finally {
       if (catalogRequest.current === request) {
         catalogRequest.current = null;
@@ -114,7 +172,7 @@ function App() {
   }
 
   useEffect(() => {
-    void loadCatalog(false);
+    void loadCatalog();
     return () => {
       catalogRequest.current?.abort();
       catalogRequest.current = null;
@@ -122,92 +180,254 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const changed = previousScreen.current !== screen;
+    previousScreen.current = screen;
+    if (!changed || screen === 'game') return;
+    const frame = requestAnimationFrame(() => {
+      if (!document.querySelector('dialog:modal')) document.querySelector<HTMLElement>('#main-content h1')?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [screen]);
+
+  useEffect(() => {
+    if (loadMessage) announce(loadMessage, 'assertive');
+  }, [loadMessage]);
+
+  useEffect(() => {
+    if (storageUnavailable) announce(copy.storage, 'assertive');
+  }, [storageUnavailable, copy]);
+
   function resumeGame() {
     if (!available || catalogRequest.current) return;
+    setLoadError(null);
+    setLocale(available.session.save.locale);
     if (run && !run.controller.signal.aborted) setScreen('game');
     else launch(available);
   }
 
-  const startNew = () => void loadCatalog(true);
+  function startNew(situationId: string, opener: HTMLButtonElement) {
+    if (available && available.session.save.phase !== 'ended') {
+      replacementOpenerRef.current = opener;
+      setReplacement(situationId);
+    } else {
+      void loadCatalog(situationId);
+    }
+  }
+
+  function replaceGame() {
+    if (replacement === null) return;
+    setReplacement(null);
+    void loadCatalog(replacement);
+  }
+
+  const chooseSituation = () => {
+    setActiveCharacter(null);
+    setScreen('situations');
+    if (!menu) void loadCatalog();
+  };
+  const historyControl = screen === 'game' && available ? <button
+    ref={historyOpenerRef}
+    className="button button-secondary"
+    type="button"
+    aria-haspopup="dialog"
+    onClick={() => setHistoryOpen(true)}
+  >{copy.history.title}</button> : undefined;
   const character = castMember(activeCharacter ?? '');
   const characterName = (id: string) => available?.catalog.characters.find((c) => c.id === id)?.name
     ?? id.charAt(0).toUpperCase() + id.slice(1);
+  let title: string = copy.titles.welcome;
+  if (screen === 'characters') title = copy.titles.characters;
+  if (screen === 'situations') title = copy.titles.situations;
+  if (screen === 'game' && available) {
+    const save = available.session.save;
+    const scene = findScene(available.catalog, save.sceneId);
+    title = save.phase === 'ended'
+      ? copy.titles.ending
+      : save.phase === 'consequences'
+        ? copy.titles.consequences
+        : scene?.title[locale] ?? copy.common.brand;
+  }
 
   return <div className="app-shell">
-    {screen !== 'game' && <Topbar />}
+    <DocumentPresentation locale={locale} title={`${title} · ${copy.common.brand}`} />
+    {screen !== 'game' && <SkipLink label={copy.common.skip} />}
+    {screen !== 'game' && <Topbar locale={locale} onLocaleChange={setLocale} />}
 
-    {screen === 'welcome' && <main className="welcome-page">
+    {screen === 'welcome' && <main id="main-content" className="welcome-page" tabIndex={-1}>
       <section className="hero-copy">
-        <p className="eyebrow"><span className="eyebrow-dot" /> UNA HISTÒRIA DE PLAÇA I CONVIVÈNCIA</p>
-        <h1>La plaça és<br /><em>de tothom.</em></h1>
-        <p className="hero-lead">Dues jornades. Tres veus. Les teves paraules poden canviar com compartim un mateix espai.</p>
+        <p className="eyebrow"><span className="eyebrow-dot" /> {copy.welcome.eyebrow}</p>
+        <h1 tabIndex={-1}>{copy.welcome.titleFirst}<br /><em>{copy.welcome.titleSecond}</em></h1>
+        <p className="hero-lead">{copy.welcome.heroLead(menu?.situations.length ?? null)}</p>
         <div className="hero-actions">
-          <button className="button button-primary" disabled={loading} onClick={startNew}>{loading ? 'Carregant…' : 'Començar la història'} <span>→</span></button>
-          {available && <button className="button button-secondary" disabled={loading} onClick={resumeGame}>Continuar partida</button>}
+          <button className="button button-primary" disabled={loading} onClick={chooseSituation}>{loading ? copy.common.loading : copy.common.startStory} <span>→</span></button>
+          {available && <button className="button button-secondary" disabled={loading} onClick={resumeGame}>{copy.welcome.continue}</button>}
         </div>
-        {incompatible && <p className="form-error" role="alert">La partida desada no és compatible amb el contingut actual. Comença’n una de nova.</p>}
-        {loadError && <p className="form-error" role="alert">No s’ha pogut carregar el contingut ({loadError}).</p>}
-        <button className="cast-link" onClick={() => setScreen('characters')}><span className="cast-icon">✳</span> Coneix els protagonistes <span>↗</span></button>
-        <div className="hero-note"><span className="note-line" /> Una experiència narrativa ambientada a Lleida</div>
+        {incompatible && <p className="form-error">{copy.welcome.incompatible}</p>}
+        {loadMessage && <p className="form-error">{loadMessage}</p>}
+        <button className="cast-link" onClick={() => setScreen('characters')}><span className="cast-icon" aria-hidden="true">✳</span> {copy.welcome.meetCast} <span aria-hidden="true">↗</span></button>
+        <div className="hero-note"><span className="note-line" /> {copy.welcome.note}</div>
       </section>
-      <section className="hero-art" aria-label="Il·lustració de la Plaça de Sant Joan">
-        <img src="/art/terrassa.svg" alt="Il·lustració de la plaça amb terrassa, arbres i campanar" />
-        <div className="art-stamp"><span>PLAÇA DE</span><strong>Sant Joan</strong><span>LLEIDA · 41°37′ N</span></div>
-        <div className="art-caption"><span className="caption-number">01</span><span><b>Un lloc compartit</b><small>Una plaça. Moltes maneres de viure-la.</small></span></div>
-        <span className="art-sparkle sparkle-one">✳</span><span className="art-sparkle sparkle-two">✳</span>
+      <section className="hero-art" aria-label={copy.welcome.artLabel}>
+        <img src="/art/terrassa.svg" alt={copy.welcome.artAlt} />
+        <div className="art-stamp"><span>{copy.welcome.artPlace}</span><strong>Sant Joan</strong><span>LLEIDA · 41°37′ N</span></div>
+        <div className="art-caption"><span className="caption-number" aria-hidden="true">01</span><span><b>{copy.welcome.artCaption}</b><small>{copy.welcome.artDescription}</small></span></div>
+        <span className="art-sparkle sparkle-one" aria-hidden="true">✳</span><span className="art-sparkle sparkle-two" aria-hidden="true">✳</span>
       </section>
     </main>}
 
-    {screen === 'characters' && <main className="subpage character-page">
-      <div className="subpage-heading"><button className="back-link" onClick={() => setScreen('welcome')}>← Inici</button><p className="eyebrow">LES VEUS DE LA PLAÇA</p><h1>Abans de començar,<br /><em>coneix-los.</em></h1><p className="subhead">Tres persones, tres necessitats legítimes. La plaça és prou gran per escoltar-les totes?</p></div>
-      <div className="character-grid">{cast.map((person, index) => <button key={person.id} className={`character-card ${person.color} ${activeCharacter === person.id ? 'selected' : ''}`} onClick={() => setActiveCharacter(activeCharacter === person.id ? null : person.id)} aria-expanded={activeCharacter === person.id}>
-        <div className="character-art"><img src={person.portrait} alt="" /><span className="character-index">0{index + 1}</span><span className="open-card">{activeCharacter === person.id ? '−' : '+'}</span></div>
-        <div className="character-body"><span className="character-role">{person.role}</span><h2>{characterName(person.id)}</h2><p>{person.intro}</p>
-          {activeCharacter === person.id ? <div className="character-detail"><div><small>LI IMPORTA</small><p>{person.need}</p></div><div><small>ESPERA</small><p>{person.hope}</p></div><blockquote>“{person.quote}”</blockquote></div> : <span className="card-more">Obre per conèixer-la millor <span>↗</span></span>}
-        </div>
-      </button>)}</div>
-      <div className="character-footer"><span>✳</span> No hi ha una única resposta correcta.</div>
-      <button className="button button-primary" disabled={loading} onClick={startNew}>Ja els conec, comencem <span>→</span></button>
+    {screen === 'characters' && <main id="main-content" className="subpage character-page" tabIndex={-1}>
+      <div className="subpage-heading"><button className="back-link" onClick={() => setScreen('welcome')}>{copy.common.back}</button><p className="eyebrow">{copy.characters.eyebrow}</p><h1 tabIndex={-1}>{copy.characters.titleFirst}<br /><em>{copy.characters.titleSecond}</em></h1><p className="subhead">{copy.characters.intro}</p></div>
+      <div className="character-grid">{cast.map((person, index) => {
+        const expanded = expandedCharacter === person.id;
+        const detailsId = `character-details-${person.id}`;
+        const name = characterName(person.id);
+        return <article key={person.id} className={`character-card ${person.color} ${expanded ? 'selected' : ''}`}>
+          <div className="character-art"><img src={person.portrait} alt="" /><span className="character-index" aria-hidden="true">0{index + 1}</span><span className="open-card" aria-hidden="true">{expanded ? '−' : '+'}</span></div>
+          <div className="character-body"><span className="character-role">{person.role[locale]}</span><h2>{name}</h2><p>{person.intro[locale]}</p>
+            <div id={detailsId} className="character-detail" hidden={!expanded}><div><small>{copy.characters.important}</small><p>{person.need[locale]}</p></div><div><small>{copy.characters.expectation}</small><p>{person.hope[locale]}</p></div><blockquote>“{person.quote[locale]}”</blockquote></div>
+            <div className="character-actions">
+              <button className="card-more card-expand-button" aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpandedCharacter(expanded ? null : person.id)}>{expanded ? copy.characters.collapse : copy.characters.expand} <span className="sr-only">· {name}</span><span aria-hidden="true">{expanded ? '−' : '↗'}</span></button>
+              <button className="text-button character-dialog-button" onClick={() => setActiveCharacter(person.id)}>{copy.characters.openDialog(name)}</button>
+            </div>
+          </div>
+        </article>;
+      })}</div>
+      <div className="character-footer"><span>✳</span> {copy.characters.footer}</div>
+      <button className="button button-primary" disabled={loading} onClick={chooseSituation}>{copy.characters.start} <span>→</span></button>
     </main>}
 
-    {screen === 'game' && run && <Game
+    {screen === 'situations' && <main id="main-content" className="subpage situation-page" tabIndex={-1}>
+      <div className="subpage-heading"><button className="back-link" disabled={loading} onClick={run ? resumeGame : () => setScreen('welcome')}>{run ? copy.replacement.back : copy.common.back}</button><p className="eyebrow">{copy.situations.eyebrow}</p><h1 tabIndex={-1}>{copy.situations.titleFirst}<br /><em>{copy.situations.titleSecond}</em></h1><p className="subhead">{copy.situations.intro}</p></div>
+      {loadMessage && <p className="form-error">{loadMessage}</p>}
+      {loading && <p>{copy.common.loading}</p>}
+      {menu && <div className="character-grid situation-grid">{menu.situations.map((situation, index) => {
+        const scenes = situationScenes(menu, situation.id);
+        const days = new Set(scenes.map((scene) => scene.day)).size;
+        return <article key={situation.id} className={`character-card situation-card ${lookFor(situation.id, index).color}`}>
+          <div className="character-body"><span className="character-role">{String(index + 1).padStart(2, '0')} · {situation.place[locale]}</span><h2>{situation.title[locale]}</h2><p>{situation.description[locale]}</p>
+            <p className="situation-cast">{copy.situations.details(situationCharacters(menu, situation.id).map((person) => person.name).join(' · '), days, scenes.length)}</p>
+            <button className="card-more situation-start" disabled={loading} aria-haspopup={available && available.session.save.phase !== 'ended' ? 'dialog' : undefined} onClick={(event) => startNew(situation.id, event.currentTarget)}>{copy.situations.start} <span className="sr-only">· {situation.title[locale]}</span><span aria-hidden="true">→</span></button></div>
+        </article>;
+      })}</div>}
+    </main>}
+
+    {run && <div hidden={screen !== 'game'}><Game
       key={run.initial.session.save.runId}
       run={run}
-      onNewGame={startNew}
+      visible={screen === 'game'}
+      historyOpen={historyOpen}
+      onNewGame={chooseSituation}
       onShowCharacters={() => setScreen('characters')}
+      onLocaleChange={setLocale}
       onSessionChange={(session, outcome) => {
         if (!run.controller.signal.aborted) persist({ catalog: run.initial.catalog, session, outcome });
       }}
+    /></div>}
+
+    <AccessibilitySettings locale={locale} history={historyControl} />
+    <AccessibleDialog
+      open={replacement !== null}
+      labelledBy="replacement-title"
+      describedBy="replacement-explanation"
+      onDismiss={() => setReplacement(null)}
+      className="story-support-dialog"
+      initialFocusRef={replacementCancelRef}
+      openerRef={replacementOpenerRef}
+    >
+      <h2 id="replacement-title">{copy.replacement.title}</h2>
+      <p id="replacement-explanation">{copy.replacement.explanation}</p>
+      <div className="story-support-actions">
+        <button ref={replacementCancelRef} className="button button-secondary" onClick={() => setReplacement(null)}>{copy.replacement.cancel}</button>
+        <button className="button button-primary" onClick={replaceGame}>{copy.replacement.confirm}</button>
+      </div>
+    </AccessibleDialog>
+    {available && <StoryHistory
+      open={historyOpen}
+      onDismiss={() => setHistoryOpen(false)}
+      openerRef={historyOpenerRef}
+      catalog={available.catalog}
+      locale={locale}
+      decisions={available.session.save.decisions}
     />}
 
-    {screen === 'game' && !run && loading && <main className="subpage"><p role="status">Carregant…</p></main>}
-
-    {character && <div className="modal-backdrop" role="presentation" onClick={() => setActiveCharacter(null)}><section className="character-modal" role="dialog" aria-modal="true" aria-label={`Coneix ${characterName(character.id)}`} onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setActiveCharacter(null)} aria-label="Tanca">×</button><img src={character.portrait} alt="" /><p className="eyebrow">{character.role}</p><h2>{characterName(character.id)}</h2><p>{character.intro}</p><div><small>LI IMPORTA</small><p>{character.need}</p></div><div><small>ESPERA DE LA PLAÇA</small><p>{character.hope}</p></div><blockquote>“{character.quote}”</blockquote><button className="button button-primary" onClick={() => { setActiveCharacter(null); startNew(); }}>Començar la història <span>→</span></button></section></div>}
-    {storageUnavailable && <div className="storage-toast" role="status">La partida continua en aquesta pestanya, però el navegador no permet reprendre-la més tard.</div>}
+    <AccessibleDialog
+      open={Boolean(character)}
+      labelledBy="character-dialog-title"
+      onDismiss={() => setActiveCharacter(null)}
+      className="character-modal"
+      initialFocusRef={dialogCloseRef}
+    >
+      {character && <>
+        <button ref={dialogCloseRef} className="modal-close" onClick={() => setActiveCharacter(null)} aria-label={copy.common.close}><span aria-hidden="true">×</span></button>
+        <img src={character.portrait} alt="" /><p className="eyebrow">{character.role[locale]}</p><h2 id="character-dialog-title">{characterName(character.id)}</h2><p>{character.intro[locale]}</p><div><small>{copy.characters.important}</small><p>{character.need[locale]}</p></div><div><small>{copy.characters.modalExpectation}</small><p>{character.hope[locale]}</p></div><blockquote>“{character.quote[locale]}”</blockquote><button className="button button-primary" onClick={chooseSituation}>{copy.common.startStory} <span>→</span></button>
+      </>}
+    </AccessibleDialog>
+    {storageUnavailable && <div className="storage-toast">{copy.storage}</div>}
+    <div id={politeAnnouncerId} className="sr-only" role="status" aria-atomic="true" />
+    <div id={assertiveAnnouncerId} className="sr-only" role="alert" aria-atomic="true" />
   </div>;
 }
 
-function Topbar({ onNewGame, location = false }: { onNewGame?: () => void; location?: boolean }) {
+function Topbar({
+  locale,
+  onLocaleChange,
+  onNewGame,
+  location = false,
+}: {
+  locale: Locale;
+  onLocaleChange: (locale: Locale) => void;
+  onNewGame?: () => void;
+  location?: boolean;
+}) {
+  const copy = interfaceMessages[locale];
   return <header className="topbar">
-    <div className="brand" aria-label="Convivència en joc">
-      <span className="brand-mark">C</span><span>Convivència <i>en joc</i></span>
+    <div className="brand">
+      <span className="brand-mark" aria-hidden="true">C</span><span>{copy.common.brandName} <i>{copy.common.brandSuffix}</i></span>
     </div>
     <div className="topbar-right">
-      {location && <span className="header-location"><span className="pin">⌖</span> Lleida · Plaça de Sant Joan</span>}
-      {onNewGame && <button className="text-button" onClick={onNewGame}>Nova partida <span aria-hidden="true">↺</span></button>}
+      {location && <span className="header-location"><span className="pin" aria-hidden="true">⌖</span> Lleida · Plaça de Sant Joan</span>}
+      <LanguageSwitch locale={locale} onChange={onLocaleChange} />
+      <AccessibilityControls locale={locale} />
+      {onNewGame && <button className="text-button" onClick={onNewGame}>{copy.common.newGame} <span aria-hidden="true">↺</span></button>}
     </div>
   </header>;
 }
 
+function LanguageSwitch({
+  locale,
+  onChange,
+  story = false,
+  disabled = false,
+}: {
+  locale: Locale;
+  onChange: (locale: Locale) => void;
+  story?: boolean;
+  disabled?: boolean;
+}) {
+  const copy = interfaceMessages[locale];
+  return <div className={`language-switch${story ? '' : ' language-switch-topbar'}`} role="group" aria-label={story ? copy.common.storyLanguage : copy.common.language}>
+    <span>{story ? copy.common.languageLabel : copy.common.interfaceLanguageLabel}</span>
+    <button className={locale === 'ca' ? 'active' : ''} aria-pressed={locale === 'ca'} disabled={disabled} onClick={() => onChange('ca')}>CA</button>
+    <button className={locale === 'es' ? 'active' : ''} aria-pressed={locale === 'es'} disabled={disabled} onClick={() => onChange('es')}>ES</button>
+  </div>;
+}
+
 function Game({
   run,
+  visible,
+  historyOpen,
   onNewGame,
   onShowCharacters,
+  onLocaleChange,
   onSessionChange,
 }: {
   run: GameRun;
+  visible: boolean;
+  historyOpen: boolean;
   onNewGame: () => void;
   onShowCharacters: () => void;
+  onLocaleChange: (locale: Locale) => void;
   onSessionChange: (session: SavedSession, outcome: Outcome | null) => void;
 }) {
   const { initial, controller: runController } = run;
@@ -216,44 +436,75 @@ function Game({
   const [session, setSession] = useState<SavedSession>({ ...initial.session, reading: null });
   const sessionRef = useRef(session);
   const { save, proposalActionId } = session;
+  const proposalSource = session.proposalSource ?? 'gemini';
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [failure, setFailure] = useState<InterpretationFailure | null>(null);
+  const [proposalInvalid, setProposalInvalid] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [proposalReason, setProposalReason] = useState<string | null>(null);
+  // Comptador transitòri d'aclariments seguits a l'escena; no es desa a la partida.
+  const [clarifyStreak, setClarifyStreak] = useState(0);
   const [outcome, setOutcome] = useState(initial.outcome);
-  const [playingAudio, setPlayingAudio] = useState<string | null>(null);
-  const [playingAll, setPlayingAll] = useState(false);
   const [expandedDialogue, setExpandedDialogue] = useState<string | null>(null);
-  const [audioError, setAudioError] = useState('');
+  const [dictationState, setDictationState] = useState<'starting' | 'listening' | 'stopping' | null>(null);
+  const [dictationNotice, setDictationNotice] = useState<'listening' | 'stopped' | null>(null);
+  const [dictationError, setDictationError] = useState<DictationError | null>(null);
+  const dictationSession = useRef<DictationSession | null>(null);
   const latestRequest = useRef(0);
   const controllerRef = useRef<AbortController | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const queueRef = useRef<string[]>([]);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const proposalHeadingRef = useRef<HTMLHeadingElement>(null);
+  const proposalFocusPending = useRef(false);
+  const announcedRetryRef = useRef<number | undefined>(undefined);
 
   const { locale } = save;
+  const copy = interfaceMessages[locale];
+  const narrationCopy = narrationMessages[locale];
+  const { preferences, settingsOpen } = useAccessibility();
   const scene = findScene(catalog, save.sceneId)!;
-  const art = artFor(scene.id);
+  const situation = findSituation(catalog, scene.situationId)!;
+  const scenes = situationScenes(catalog, situation.id);
+  const scenePosition = scenes.findIndex((candidate) => candidate.id === scene.id) + 1;
+  const people = situationCharacters(catalog, situation.id);
+  const look = (id: string) => lookFor(id, people.findIndex((person) => person.id === id));
+  const art = artFor(scene.id, scene.time);
   const actionOf = (id: ActionId) => findAction(catalog, id)!;
   const characterName = (id: string) => catalog.characters.find((c) => c.id === id)?.name ?? id;
   const world = deriveWorld(catalog, save.decisions);
   const memory = findSceneMemory(catalog, scene.id, world.facts);
   const beats = useMemo(
-    () => buildSceneBeats(scene.id, locale, scene.script[locale], memory),
-    [scene.id, locale, scene.script, memory],
+    () => buildSceneBeats(scene.id, locale, scene.script[locale], memory, scene.audio),
+    [scene.id, locale, scene.script, memory, scene.audio],
   );
+  const originalBeats = useMemo(
+    () => memory && scene.audio ? buildSceneBeats(scene.id, locale, scene.script[locale], undefined, scene.audio) : undefined,
+    [scene.id, locale, scene.script, memory, scene.audio],
+  );
+  const playback = useNarration({
+    beats, locale, rate: preferences.narrationRate, voiceURI: preferences.narrationVoiceURI,
+    settingsOpen, scenePhase: visible ? save.phase : 'hidden', signal: runSignal,
+  });
+  const hasAudio = beats.some((beat) => beat.src !== null);
   const retryAt = failure?.retryAt;
   const retrySeconds = retryAt === undefined ? 0 : Math.max(0, Math.ceil((retryAt - now) / 1000));
-  const sceneIndex = catalog.scenes.findIndex((candidate) => candidate.id === save.sceneId);
-  const hasNextScene = sceneIndex + 1 < catalog.scenes.length;
-  const ending = save.phase === 'ended' ? selectEnding(catalog, world.facts) : null;
+  const upcoming = nextScene(catalog, scene.id);
+  const ending = save.phase === 'ended' ? selectEnding(catalog, world.facts, situation.id) : null;
+  const blockedBy = proposalActionId ? blockingDecision(catalog, save.decisions, proposalActionId) : undefined;
+  const moment = `${copy.common.day} ${scene.day}${scene.time ? ` · ${copy.time[scene.time]}` : ''}`;
+  const { showOptions } = interpretationStage(clarifyStreak);
+  const optionIds = showOptions && save.phase === 'decision'
+    ? availableActions(catalog, save, locale)
+    : [];
+  const fromOptions = proposalSource === 'options';
+  const approxInterpretation = proposalSource === 'gemini-lenient';
 
   useEffect(() => {
     const abort = () => {
       controllerRef.current?.abort();
-      stopAudio();
+      cancelDictation(false);
     };
     runSignal.addEventListener('abort', abort);
     return () => {
@@ -262,11 +513,59 @@ function Game({
     };
   }, [runSignal]);
 
+  // Canviar d'escena o de fase reinicia el comptador; canviar d'idioma no.
   useEffect(() => {
-    stopAudio();
-    setAudioError('');
+    setClarifyStreak(0);
+  }, [save.sceneId, save.phase, save.runId]);
+
+  useEffect(() => {
+    cancelDictation(false);
+    setDictationNotice(null);
+    setDictationError(null);
     setExpandedDialogue(null);
-  }, [save.sceneId, locale, save.phase]);
+  }, [visible, save.sceneId, locale, save.phase]);
+
+  useEffect(() => {
+    if (settingsOpen) cancelDictation();
+  }, [settingsOpen]);
+
+  useEffect(() => {
+    if (!visible) {
+      proposalFocusPending.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+    if (save.phase === 'ended') announce(copy.announcements.ending);
+    else if (save.phase === 'consequences') announce(copy.announcements.consequences);
+    else announce(copy.announcements.scene(copy.story.progress(scenePosition, scenes.length)));
+  }, [visible, save.sceneId, save.phase]);
+
+  useEffect(() => {
+    proposalFocusPending.current = Boolean(proposalActionId && visible);
+  }, [proposalActionId]);
+
+  useEffect(() => {
+    if (!visible || historyOpen || settingsOpen || !proposalFocusPending.current) return;
+    // Let native dialogs restore their opener before moving to a proposal that arrived while open.
+    const frame = requestAnimationFrame(() => {
+      if (document.querySelector('dialog:modal') || !proposalHeadingRef.current) return;
+      proposalFocusPending.current = false;
+      announce(copy.announcements.matched);
+      proposalHeadingRef.current.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [visible, historyOpen, settingsOpen, proposalActionId, copy]);
+
+  useEffect(() => {
+    if (retryAt === undefined) {
+      announcedRetryRef.current = undefined;
+      return;
+    }
+    if (retrySeconds === 0 && announcedRetryRef.current !== retryAt) {
+      announcedRetryRef.current = retryAt;
+      announce(copy.announcements.retry);
+    }
+  }, [retryAt, retrySeconds]);
 
   useEffect(() => {
     if (retryAt === undefined) return;
@@ -291,67 +590,66 @@ function Game({
     setOutcome(nextOutcome);
   }
 
-  function stopAudio() {
-    queueRef.current = [];
-    audioRef.current?.pause();
-    setPlayingAudio(null);
-    setPlayingAll(false);
+  // Descarta qualsevol resultat pendent: escena, idioma o partida nous, o proposta enviada.
+  function cancelDictation(showNotice = true) {
+    const current = dictationSession.current;
+    if (!current) return;
+    dictationSession.current = null;
+    current.controller.abort();
+    setDictationState(null);
+    if (showNotice && current.started) setDictationNotice('stopped');
   }
 
-  function startClip(source: string) {
-    const audio = audioRef.current;
-    if (!audio || runSignal.aborted) return;
-    setAudioError('');
-    audio.src = source;
-    audio.currentTime = 0;
-    void audio.play().then(() => setPlayingAudio(source)).catch(() => {
-      queueRef.current = [];
-      setPlayingAudio(null);
-      setPlayingAll(false);
-      setAudioError(t(locale, 'No s’ha pogut reproduir aquest àudio.', 'No se ha podido reproducir este audio.'));
-    });
-  }
-
-  function playAudio(source: string) {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (playingAudio === source && !audio.paused) {
-      stopAudio();
+  // Aturar des del botó deixa arribar el darrer resultat final del navegador.
+  async function toggleDictation() {
+    const current = dictationSession.current;
+    if (current) {
+      if (current.started && current.stop) {
+        setDictationState('stopping');
+        current.stop();
+      } else {
+        cancelDictation();
+      }
       return;
     }
-    queueRef.current = [];
-    setPlayingAll(false);
-    startClip(source);
-  }
-
-  function playScene() {
-    if (playingAll) {
-      stopAudio();
-      return;
-    }
-    const sources = beats.map((beat) => beat.src).filter((src): src is string => src !== null);
-    const [first, ...rest] = sources;
-    if (!first) return;
-    queueRef.current = rest;
-    setPlayingAll(true);
-    startClip(first);
-  }
-
-  function onClipEnded() {
-    const [next, ...rest] = queueRef.current;
-    if (next) {
-      queueRef.current = rest;
-      startClip(next);
-    } else {
-      setPlayingAudio(null);
-      setPlayingAll(false);
-    }
+    playback.stop();
+    const next: DictationSession = { controller: new AbortController(), started: false };
+    dictationSession.current = next;
+    const isCurrent = () => dictationSession.current === next && !runSignal.aborted;
+    const base = text;
+    setDictationError(null);
+    setDictationNotice(null);
+    setDictationState('starting');
+    const onEnd = () => {
+      if (!isCurrent()) return;
+      dictationSession.current = null;
+      setDictationState(null);
+      if (next.started) setDictationNotice('stopped');
+    };
+    const stop = await startDictation(speechLang(locale), {
+      onStart: () => {
+        if (!isCurrent()) return;
+        next.started = true;
+        setDictationState('listening');
+        setDictationNotice('listening');
+      },
+      onText: (final, interim) => {
+        if (isCurrent()) setText(mergeDictation(base, `${final} ${interim}`, PROPOSAL_MAX));
+      },
+      onError: (error) => {
+        if (isCurrent()) setDictationError(error);
+      },
+      onEnd,
+    }, next.controller.signal);
+    if (stop) next.stop = stop;
+    else onEnd();
   }
 
   function setLocale(next: Locale) {
     const current = sessionRef.current;
     if (current.save.locale === next || controllerRef.current) return;
     commit({ ...current, save: { ...current.save, locale: next } }, outcome);
+    onLocaleChange(next);
   }
 
   function cancelInterpretation() {
@@ -365,17 +663,21 @@ function Game({
     const current = sessionRef.current;
     if (runSignal.aborted || current.save !== save || current.proposalActionId !== actionId) return;
     cancelInterpretation();
-    const result = applyDecision(catalog, current.save, save.sceneId, actionId, 'gemini');
+    const origin = (current.proposalSource ?? 'gemini') === 'options' ? 'preset' : 'gemini';
+    const result = applyDecision(catalog, current.save, save.sceneId, actionId, origin);
     if (!result.ok) {
-      setMessage(`Decisió rebutjada pel motor: ${result.reason}`);
+      const error = copy.story.engineRejected;
+      setMessage(error);
+      announce(error, 'assertive');
       return;
     }
-    stopAudio();
+    playback.stop();
     commit(
       { save: result.save, reading: null, proposalActionId: null },
       { event: result.event, effects: result.effects },
     );
     setProposalReason(null);
+    setClarifyStreak(0);
     setMessage(null);
     setFailure(null);
     setText('');
@@ -384,10 +686,22 @@ function Game({
   function writeSomethingElse() {
     const current = sessionRef.current;
     if (runSignal.aborted || current.save !== save || current.proposalActionId === null) return;
-    commit({ ...current, proposalActionId: null });
+    commit({ save: current.save, reading: current.reading, proposalActionId: null });
     setProposalReason(null);
     setMessage(null);
     requestAnimationFrame(() => textareaRef.current?.focus());
+  }
+
+  function selectOption(actionId: ActionId) {
+    const current = sessionRef.current;
+    if (runSignal.aborted || current.save !== save || save.phase !== 'decision'
+      || current.proposalActionId !== null || controllerRef.current) return;
+    cancelDictation();
+    cancelInterpretation();
+    commit({ ...current, proposalActionId: actionId, proposalSource: 'options' });
+    setProposalReason(null);
+    setMessage(null);
+    setFailure(null);
   }
 
   function continueGame() {
@@ -403,26 +717,35 @@ function Game({
       || current.proposalActionId !== null || controllerRef.current
       || (retryAt !== undefined && retryAt > Date.now())) return;
 
+    cancelDictation();
     const trimmedText = text.trim();
     if (!trimmedText) {
-      setMessage(t(locale, 'Escriu una proposta abans d’enviar-la.', 'Escribe una propuesta antes de enviarla.'));
+      setMessage(copy.story.emptyProposal);
       setFailure(null);
+      setProposalInvalid(true);
+      announce(copy.story.emptyProposal, 'assertive');
+      textareaRef.current?.focus();
       return;
     }
 
     const sequence = ++latestRequest.current;
     const controller = new AbortController();
     controllerRef.current = controller;
+    const mode = interpretationStage(clarifyStreak).mode;
     const request: InterpretRequest = {
       requestId: crypto.randomUUID(),
       sceneId: save.sceneId,
       locale,
       text: trimmedText,
+      mode,
     };
 
     setSending(true);
     setMessage(null);
     setFailure(null);
+    setProposalInvalid(false);
+    announce(copy.announcements.interpreting);
+    textareaRef.current?.focus();
 
     const isCurrent = () => sequence === latestRequest.current && !controller.signal.aborted
       && !runSignal.aborted && sessionRef.current.save === save;
@@ -437,9 +760,12 @@ function Game({
       if (!isCurrent()) return;
 
       if (!response.ok) {
+        // 429/503/504 no sumen ni reinicien el comptador d'aclariments.
         const receivedAt = Date.now();
+        const nextFailure = interpretationHttpFailure(response, receivedAt, locale);
         setNow(receivedAt);
-        setFailure(interpretationHttpFailure(response, receivedAt));
+        setFailure(nextFailure);
+        announce(nextFailure.message, 'assertive');
         return;
       }
 
@@ -448,18 +774,33 @@ function Game({
         if (!isCurrent()) return;
         const interpretation = parseInterpretResponse(request, payload, catalog);
         if (interpretation.status === 'matched') {
-          commit({ ...sessionRef.current, proposalActionId: interpretation.actionId });
+          setClarifyStreak(0);
+          commit({
+            ...sessionRef.current,
+            proposalActionId: interpretation.actionId,
+            proposalSource: mode === 'lenient' ? 'gemini-lenient' : 'gemini',
+          });
           setProposalReason(interpretation.reason);
         } else {
-          setMessage(t(locale,
-            'No s’ha identificat una acció concreta. Reformula la proposta amb altres paraules.',
-            'No se ha identificado una acción concreta. Reformula la propuesta con otras palabras.'));
+          const nextStreak = clarifyStreak + 1;
+          setClarifyStreak(nextStreak);
+          const notice = nextStreak >= OPTIONS_AFTER ? copy.story.optionsIntro
+            : nextStreak >= LENIENT_AFTER ? copy.story.lenientNotice
+            : copy.story.clarify;
+          setMessage(notice);
+          announce(notice, 'polite');
         }
       } catch {
-        if (isCurrent()) setFailure({ message: 'La resposta de Gemini no és vàlida. Pots tornar-ho a provar.' });
+        if (isCurrent()) {
+          setFailure({ message: copy.story.invalidResponse });
+          announce(copy.story.invalidResponse, 'assertive');
+        }
       }
     } catch {
-      if (isCurrent()) setFailure({ message: 'S’ha perdut la connexió. Pots tornar-ho a provar.' });
+      if (isCurrent()) {
+        setFailure({ message: copy.story.connectionError });
+        announce(copy.story.connectionError, 'assertive');
+      }
     } finally {
       if (isCurrent()) {
         controllerRef.current = null;
@@ -470,94 +811,155 @@ function Game({
 
   function cancelRequest() {
     cancelInterpretation();
-    setMessage(t(locale, 'Sol·licitud cancel·lada. No s’ha aplicat cap decisió.', 'Solicitud cancelada. No se ha aplicado ninguna decisión.'));
+    setMessage(copy.story.cancelled);
+    announce(copy.story.cancelled);
+    textareaRef.current?.focus();
   }
-
-  const status = sending ? null : failure?.message ?? message;
 
   if (save.phase === 'consequences' && outcome) {
     const action = actionOf(outcome.event.actionId);
     return <>
-      <Topbar onNewGame={onNewGame} location />
-      <main className="consequence-page">
-        <div className="consequence-heading"><span className="day-pill">{t(locale, `DIA ${scene.day} · CONSEQÜÈNCIES`, `DÍA ${scene.day} · CONSECUENCIAS`)}</span><p className="eyebrow">{action.label[locale]}</p><h1>{t(locale, 'Què ha canviat', 'Qué ha cambiado')}<br /><em>{t(locale, 'a la plaça?', 'en la plaza?')}</em></h1><p className="consequence-lead">{action.observation[locale]}</p>{outcome.effects.fact && <p className="simulation-note">{t(locale, 'La plaça recordarà', 'La plaza recordará')}: {factLabel(catalog, outcome.effects.fact, locale)}</p>}</div>
-        <div className="consequence-art"><img src={art.image} alt="" /><span className="art-caption"><span className="caption-number">✳</span><span><b>{t(locale, 'La plaça continua', 'La plaza continúa')}</b><small>{t(locale, 'Cada gest deixa una empremta diferent.', 'Cada gesto deja una huella distinta.')}</small></span></span></div>
-        <section className="reaction-section"><div className="section-title"><p className="eyebrow">{t(locale, 'LES SEVES VEUS', 'SUS VOCES')}</p><h2>{t(locale, 'Com ho han viscut?', '¿Cómo lo han vivido?')}</h2></div><div className="reaction-grid">{catalog.characters.map((person) => {
-          const look = castMember(person.id);
+      <SkipLink label={copy.common.skip} />
+      <Topbar locale={locale} onLocaleChange={setLocale} onNewGame={onNewGame} location />
+      <main id={visible ? 'main-content' : undefined} className="consequence-page" tabIndex={-1} hidden={!visible}>
+        <div className="consequence-heading"><span className="day-pill">{moment} · {copy.consequences.label}</span><p className="eyebrow">{action.label[locale]}</p><h1 ref={headingRef} tabIndex={-1}>{copy.consequences.titleFirst}<br /><em>{copy.consequences.titleSecond}</em></h1><p className="consequence-lead">{action.observation[locale]}</p>{outcome.effects.fact && <p className="simulation-note">{copy.consequences.remembered}: {factLabel(catalog, outcome.effects.fact, locale)}</p>}</div>
+        <div className="consequence-art"><img src={art.image} alt="" /><span className="art-caption"><span className="caption-number">✳</span><span><b>{situation.place[locale]}</b><small>{copy.consequences.artCaption}</small></span></span></div>
+        <section className="reaction-section"><div className="section-title"><p className="eyebrow">{copy.consequences.voices}</p><h2>{copy.consequences.reactions}</h2></div><div className="reaction-grid">{people.map((person) => {
+          const { color, portrait, role } = look(person.id);
           const delta = outcome.effects.deltas[person.id] ?? 0;
-          return <article className={`reaction-card ${look?.color ?? ''}`} key={person.id}><div className="reaction-person">{look && <img src={look.portrait} alt="" />}<div><b>{person.name}</b><small>{look?.role ?? ''}</small></div><span className={`effect ${delta > 0 ? 'positive' : delta < 0 ? 'negative' : ''}`}>{signed(delta)}</span></div><p>{person.need[locale]}</p><p><small>{t(locale, 'Total acumulat', 'Total acumulado')}: {signed(outcome.effects.satisfaction[person.id] ?? 0)}</small></p></article>;
-        })}</div><p className="effects-footnote">{t(locale, 'Indicador de satisfacció del personatge (de −3 a +3). No hi ha una puntuació global.', 'Indicador de satisfacción del personaje (de −3 a +3). No hay una puntuación global.')}</p></section>
-        <div className="consequence-next"><span className="next-note">{hasNextScene ? t(locale, 'DEMÀ, A LA MATEIXA PLAÇA', 'MAÑANA, EN LA MISMA PLAZA') : t(locale, 'FI DE LA HISTÒRIA', 'FIN DE LA HISTORIA')}</span><button className="button button-primary" onClick={continueGame}>{hasNextScene ? t(locale, 'Veure què passa demà', 'Ver qué pasa mañana') : t(locale, 'Descobrir el final', 'Descubrir el final')} <span>→</span></button></div>
+          const changeText = delta > 0 ? copy.consequences.increase : delta < 0 ? copy.consequences.decrease : copy.consequences.unchanged;
+          return <article className={`reaction-card ${color}`} key={person.id}><div className="reaction-person">{portrait && <img src={portrait} alt="" />}<div><b>{person.name}</b><small>{role?.[locale] ?? ''}</small></div><span className={`effect ${delta > 0 ? 'positive' : delta < 0 ? 'negative' : ''}`}><span>{changeText}</span> {signed(delta)}</span></div><p>{person.need[locale]}</p></article>;
+        })}</div><p className="effects-footnote">{copy.consequences.footnote}</p></section>
+        <div className="consequence-next"><span className="next-note">{!upcoming ? copy.consequences.end : upcoming.day === scene.day ? copy.consequences.later : copy.consequences.tomorrow}</span><button className="button button-primary" onClick={continueGame}>{!upcoming ? copy.consequences.discoverEnding : upcoming.day === scene.day ? copy.consequences.continue : copy.consequences.seeTomorrow} <span>→</span></button></div>
       </main>
     </>;
   }
 
   if (ending) {
     return <>
-      <Topbar onNewGame={onNewGame} />
-      <main className="ending-page">
-        <div className="ending-art"><img src="/art/final.svg" alt={t(locale, 'Il·lustració de la plaça al capvespre', 'Ilustración de la plaza al atardecer')} /><span className="ending-seal">UNA PLAÇA<br />MOLTES VEUS</span></div>
-        <div className="ending-copy"><p className="eyebrow">{t(locale, 'EPÍLEG · PLAÇA DE SANT JOAN', 'EPÍLOGO · PLAZA DE SANT JOAN')}</p><h1>{ending.title[locale]}</h1>{ending.text[locale] && <p>{ending.text[locale]}</p>}
-          <div className="ending-recap"><span>{t(locale, 'EL QUE S’ENDUEN', 'LO QUE SE LLEVAN')}</span>{catalog.characters.map((person) => <div key={person.id}><b>{person.name} · {signed(world.satisfaction[person.id] ?? 0)}</b><small>{person.need[locale]}</small></div>)}</div>
-          <p className="simulation-note">{t(locale, 'Fets de la partida', 'Hechos de la partida')}: {world.facts.map((fact) => factLabel(catalog, fact, locale)).join(' · ')}</p>
-          <button className="button button-primary" onClick={onNewGame}>{t(locale, 'Tornar a jugar', 'Volver a jugar')} <span>↺</span></button>
-          <button className="text-button" onClick={onShowCharacters}>{t(locale, 'Tornar a conèixer els protagonistes', 'Volver a conocer a los protagonistas')}</button>
+      <SkipLink label={copy.common.skip} />
+      <Topbar locale={locale} onLocaleChange={setLocale} onNewGame={onNewGame} />
+      <main id={visible ? 'main-content' : undefined} className="ending-page" tabIndex={-1} hidden={!visible}>
+        <div className="ending-art"><img src="/art/final.svg" alt={copy.ending.artAlt} /><span className="ending-seal">{copy.ending.sealFirst}<br />{copy.ending.sealSecond}</span></div>
+        <div className="ending-copy"><p className="eyebrow">{copy.ending.epilogue} · {situation.place[locale].toLocaleUpperCase()}</p><h1 ref={headingRef} tabIndex={-1}>{ending.title[locale]}</h1>{ending.text[locale] && <p>{ending.text[locale]}</p>}
+          <div className="ending-recap"><span>{copy.ending.recap}</span>{people.map((person) => <div key={person.id}><b>{person.name} <small>{signed(world.satisfaction[person.id] ?? 0)}</small></b><small>{person.need[locale]}</small></div>)}</div>
+          <p className="simulation-note">{copy.ending.facts}: {world.facts.map((fact) => factLabel(catalog, fact, locale)).join(' · ')}</p>
+          <button className="button button-primary" onClick={onNewGame}>{copy.ending.playAgain} <span>↺</span></button>
+          <button className="text-button" onClick={onShowCharacters}>{copy.ending.meetAgain}</button>
         </div>
       </main>
     </>;
   }
 
-  return <main className="story-stage">
-    <img className="story-backdrop" src={art.image} alt="" />
-    <div className="story-shade" />
-    <header className="story-hud">
-      <div className="story-brand"><span className="brand-mark">C</span><span>CONVIVÈNCIA<br /><i>EN JOC</i></span></div>
-      <div className="story-progress"><span>{t(locale, 'JORNADA', 'JORNADA')} {String(scene.day).padStart(2, '0')}</span><i /><span>PLAÇA DE SANT JOAN</span></div>
-      <div className="story-tools"><div className="language-switch" role="group" aria-label={t(locale, 'Idioma del relat i les veus', 'Idioma del relato y las voces')}><span>RELAT</span><button className={locale === 'ca' ? 'active' : ''} aria-pressed={locale === 'ca'} disabled={sending} onClick={() => setLocale('ca')}>CA</button><button className={locale === 'es' ? 'active' : ''} aria-pressed={locale === 'es'} disabled={sending} onClick={() => setLocale('es')}>ES</button></div><button className="story-new-game" onClick={onNewGame} aria-label={t(locale, 'Començar una nova partida', 'Empezar una nueva partida')}>↻ <span>{t(locale, 'Nova partida', 'Nueva partida')}</span></button></div>
-    </header>
-    <div className="story-heading">
-      <span className="story-kicker">{art.kicker[locale]}</span>
-      <h1>{scene.title[locale]}</h1>
-      {world.facts.length > 0 && <div className="story-memory"><span>✳</span><p><b>{t(locale, 'EL QUE LA PLAÇA RECORDA', 'LO QUE RECUERDA LA PLAZA')}</b>{world.facts.map((fact) => factLabel(catalog, fact, locale)).join(' · ')}</p></div>}
-    </div>
-    <section className="dialogue-dock" aria-label={t(locale, 'Diàlegs i decisió', 'Diálogos y decisión')}>
-      <div className="dock-heading"><span className="dock-index">{String(scene.day).padStart(2, '0')}</span><div><b>{t(locale, 'LES VEUS D’AQUEST MOMENT', 'LAS VOCES DE ESTE MOMENTO')}</b><small>{t(locale, 'Escolta’ls o llegeix-los abans de decidir.', 'Escúchales o léelos antes de decidir.')}</small></div><button className="text-button" onClick={playScene} aria-pressed={playingAll}>{playingAll ? t(locale, 'Atura', 'Detener') : t(locale, 'Escolta l’escena', 'Escucha la escena')} <span aria-hidden="true">{playingAll ? 'Ⅱ' : '▶'}</span></button></div>
-      <div className="dialogue-rail">{beats.map((beat, index) => {
-        const look = beat.speaker === 'narrator' ? undefined : castMember(beat.speaker);
-        const label = beat.speaker === 'narrator' ? t(locale, 'Narració', 'Narración') : characterName(beat.speaker);
-        const key = `${beat.speaker}-${index}`;
-        const expanded = expandedDialogue === key;
-        const playing = beat.src !== null && playingAudio === beat.src;
-        return <article className={`dialogue-card ${look?.color ?? 'narrator-card'} ${playing ? 'audio-playing' : ''} ${expanded ? 'dialogue-expanded' : ''}`} key={key}>
-          <div className="dialogue-card-head">{look ? <img src={look.portrait} alt="" /> : <span className="narrator-mark">✳</span>}<div><b>{label}</b><small>{look ? look.role.toLocaleUpperCase() : t(locale, 'VEU NARRADORA', 'VOZ NARRADORA')}</small></div>{beat.src && <button className="audio-button" onClick={() => playAudio(beat.src!)} aria-label={`${playing ? t(locale, 'Pausa', 'Pausar') : t(locale, 'Reproduir', 'Reproducir')} ${label}`} aria-pressed={playing}>{playing ? 'Ⅱ' : '▶'}</button>}</div>
-          <button className="dialogue-text-button" onClick={() => setExpandedDialogue(expanded ? null : key)} aria-expanded={expanded}><span className="dialogue-text">{beat.paragraphs.join('\n\n')}</span><small>{expanded ? t(locale, 'Tanca el text', 'Cerrar texto') : t(locale, 'Llegeix el diàleg', 'Leer diálogo')} <span>{expanded ? '−' : '＋'}</span></small></button>
-        </article>;
-      })}</div>
-      {audioError && <p className="audio-error" role="alert">{audioError}</p>}
-      <div className="player-prompt"><span className="prompt-mark">?</span><div><b>{t(locale, 'LA SITUACIÓ', 'LA SITUACIÓN')}</b><p>{scene.aiContext[locale]}</p></div></div>
-
-      {proposalActionId ? <div className="matched-confirm" aria-live="polite">
-        <div>
-          <span className="match-kicker">{t(locale, 'HO HEM ENTÈS AIXÍ', 'LO HEMOS ENTENDIDO ASÍ')}</span>
-          <strong>{actionOf(proposalActionId).label[locale]}</strong>
-          <small>{actionOf(proposalActionId).observation[locale]}</small>
-          <small><b>{verdictLabels[actionOf(proposalActionId).verdict]}</b></small>
-          {proposalReason !== null && <small>{t(locale, 'Per què (explicació de Gemini)', 'Por qué (explicación de Gemini)')}: {proposalReason}</small>}
+  return <>
+    <SkipLink label={copy.common.skip} />
+    <div className="story-stage">
+      <img className="story-backdrop" src={art.image} alt="" />
+      <div className="story-shade" />
+      <header className="story-hud">
+        <div className="story-brand"><span className="brand-mark" aria-hidden="true">C</span><span>{copy.common.storyBrandName}<br /><i>{copy.common.storyBrandSuffix}</i></span></div>
+        <div className="story-progress"><span>{moment}</span><span className="story-position">{copy.story.progress(scenePosition, scenes.length)}</span><i aria-hidden="true" /><span>{situation.place[locale].toLocaleUpperCase()}</span></div>
+        <div className="story-tools"><LanguageSwitch locale={locale} onChange={setLocale} story disabled={sending} /><AccessibilityControls locale={locale} /><button className="story-new-game" onClick={onNewGame} aria-label={copy.common.startNewGame}>↻ <span>{copy.common.newGame}</span></button></div>
+      </header>
+      <main id={visible ? 'main-content' : undefined} tabIndex={-1}>
+        <div className="story-heading">
+          <span className="story-kicker">{art.kicker?.[locale] ?? situation.title[locale].toLocaleUpperCase()}</span>
+          <h1 ref={headingRef} tabIndex={-1}>{scene.title[locale]}</h1>
+          {world.facts.length > 0 && <div className="story-memory"><span aria-hidden="true">✳</span><GuidedParagraph key={`${scene.id}-${locale}`}><b>{copy.story.remembered}</b>{world.facts.map((fact) => factLabel(catalog, fact, locale)).join(' · ')}</GuidedParagraph></div>}
         </div>
-        <button className="button button-primary" onClick={() => confirmProposal(proposalActionId)}>{t(locale, 'Confirmar decisió', 'Confirmar decisión')} <span>→</span></button>
-        <button className="text-button" onClick={writeSomethingElse}>{t(locale, 'Escriure una altra cosa', 'Escribir otra cosa')}</button>
-      </div> : <form className="story-response" onSubmit={handleSubmit}>
-        <label className="sr-only" htmlFor="proposal">{t(locale, 'Escriu la teva proposta', 'Escribe tu propuesta')}</label>
-        <textarea id="proposal" ref={textareaRef} value={text} onChange={(event) => setText(event.target.value)} maxLength={280} placeholder={t(locale, 'Amb les teves paraules, què proposaries?', 'Con tus palabras, ¿qué propondrías?')} disabled={sending} aria-describedby="proposal-meta proposal-status" />
-        <div className="response-actions"><span id="proposal-meta">{text.length} / 280</span><button type="button" className="response-clear" onClick={() => { setText(''); setMessage(null); }} disabled={!text || sending}>{t(locale, 'Esborra', 'Borrar')}</button>{sending && <button type="button" className="response-clear" onClick={cancelRequest}>{t(locale, 'Cancel·la', 'Cancelar')}</button>}<button type="submit" className="button button-primary response-send" disabled={sending || retrySeconds > 0}>{sending ? <><span className="spinner" /> {t(locale, 'Interpretant…', 'Interpretando…')}</> : <>{failure ? t(locale, 'Torna-ho a provar', 'Vuelve a intentarlo') : t(locale, 'Enviar proposta', 'Enviar propuesta')} <span>↑</span></>}</button></div>
-        {retrySeconds > 0 && <p className="form-notice" role="status">{t(locale, `Espera ${retrySeconds} s abans de tornar-ho a provar.`, `Espera ${retrySeconds} s antes de volver a intentarlo.`)}</p>}
-      </form>}
-      {status && <p id="proposal-status" className={failure ? 'form-error' : 'form-notice'} role={failure ? 'alert' : 'status'}>{status}</p>}
-      <p className="story-privacy">{t(locale, 'Gemini interpreta la proposta; no s’aplica fins que la confirmes. El text no es desa a la partida.', 'Gemini interpreta la propuesta; no se aplica hasta que la confirmas. El texto no se guarda en la partida.')}</p>
-    </section>
-    <audio ref={audioRef} className="sr-only" onEnded={onClipEnded} />
-    <span className="sr-only" aria-live="polite">{sending ? t(locale, 'Enviant la proposta al servei d’interpretació.', 'Enviando la propuesta al servicio de interpretación.') : ''}</span>
-  </main>;
+        <section className="dialogue-dock" aria-label={copy.story.dialoguesAndDecision}>
+          <div className="dock-heading"><span className="dock-index" aria-hidden="true">{String(scene.day).padStart(2, '0')}</span><div><b>{copy.story.voices}</b><small>{hasAudio || playback.voiceAvailable ? copy.story.listenOrRead : copy.story.readFirst}</small></div></div>
+          <div className="narration-tools">
+            {hasAudio && <NarrationControls locale={locale} mode="recorded" label={narrationCopy.scene} playback={playback} />}
+            {playback.voiceAvailable && <NarrationControls locale={locale} mode="synthetic" label={narrationCopy.scene} playback={playback} />}
+          </div>
+          <p className="narration-note">{!playback.synthesisSupported ? narrationCopy.noSynthesis : playback.voiceAvailable ? narrationCopy.available : narrationCopy.noVoice}</p>
+          <p className="narration-status" role="status">{playback.state && (() => {
+            const { mode, beat, status } = playback.state;
+            const speaker = beats[beat]?.speaker;
+            const name = !speaker || speaker === 'narrator' ? copy.story.narration : characterName(speaker);
+            return `${narrationCopy.status[status]} · ${narrationCopy[mode]} · ${narrationCopy.beat(beat, name)}`;
+          })()}</p>
+          <p className="audio-error" role="alert">{playback.error === 'recorded' ? narrationCopy.recordingError : playback.error === 'synthetic' ? narrationCopy.synthesisError : ''}</p>
+          <div className="dialogue-rail">{beats.map((beat, index) => {
+            const speaker = beat.speaker === 'narrator' ? undefined : look(beat.speaker);
+            const label = beat.speaker === 'narrator' ? copy.story.narration : characterName(beat.speaker);
+            const key = `${beat.speaker}-${index}`;
+            const dialogueId = `dialogue-${scene.id}-${key}`;
+            const active = playback.state?.beat === index && playback.state.status !== 'ended';
+            const expanded = expandedDialogue === key || active;
+          const highlighted = active && preferences.narrationHighlight;
+            const original = originalBeats?.[index];
+            const transcript = original?.src && original.paragraphs.join('\n') !== beat.paragraphs.join('\n') ? original.paragraphs : undefined;
+            const beatLabel = narrationCopy.beat(index, label);
+          return <article className={`dialogue-card ${speaker?.color ?? 'narrator-card'} ${highlighted ? 'narration-highlight' : ''} ${expanded ? 'dialogue-expanded' : ''}`} aria-current={active ? 'true' : undefined} key={key}>
+              <div className="dialogue-card-head">{speaker?.portrait ? <img src={speaker.portrait} alt="" /> : <span className="narrator-mark" aria-hidden="true">{speaker ? label.charAt(0) : '✳'}</span>}<div><b>{label}</b><small>{speaker ? (speaker.role?.[locale] ?? copy.story.neighborhood).toLocaleUpperCase() : copy.story.narratorRole}</small></div></div>
+              <div id={dialogueId} className="dialogue-text">{transcript && <b>{narrationCopy.currentText}</b>}{beat.paragraphs.map((paragraph, paragraphIndex) => <GuidedParagraph key={`${scene.id}-${locale}-${paragraphIndex}`}>{paragraph}</GuidedParagraph>)}</div>
+              {beat.paragraphs.length > 1 && <button className="dialogue-toggle" onClick={() => { if (!active) setExpandedDialogue(expanded ? null : key); }} aria-expanded={expanded} aria-disabled={active || undefined} aria-controls={dialogueId}><small>{expanded ? copy.story.closeText : copy.story.readDialogue} <span aria-hidden="true">{expanded ? '−' : '＋'}</span></small></button>}
+              {beat.src && <NarrationControls locale={locale} mode="recorded" label={beatLabel} target={index} playback={playback} />}
+              {playback.voiceAvailable && <NarrationControls locale={locale} mode="synthetic" label={beatLabel} target={index} playback={playback} />}
+              {transcript && <div className="recording-transcript"><b>{narrationCopy.recordingText}</b>{transcript.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>}
+            </article>;
+          })}</div>
+          <div className="player-prompt"><span className="prompt-mark" aria-hidden="true">?</span><div><b>{copy.story.situation}</b><GuidedParagraph key={`${scene.id}-${locale}`}>{scene.aiContext[locale]}</GuidedParagraph></div></div>
+
+          {proposalActionId ? <div className="matched-confirm">
+            <div>
+              <span className="match-kicker">{copy.matched.kicker}</span>
+              <h2 ref={proposalHeadingRef} tabIndex={-1}>{actionOf(proposalActionId).label[locale]}</h2>
+              <small>{actionOf(proposalActionId).observation[locale]}</small>
+              {approxInterpretation && <small>{copy.matched.approxInterpretation}</small>}
+              {!fromOptions && <small><b>{verdictLabels[actionOf(proposalActionId).verdict][locale]}</b></small>}
+              {!fromOptions && proposalReason !== null && <small>{copy.matched.reason}: {proposalReason}</small>}
+              {blockedBy && <p className="form-error">{blockedBy === proposalActionId
+                ? copy.matched.repeated
+                : copy.matched.blocked(actionOf(blockedBy).label[locale])}</p>}
+            </div>
+            {!blockedBy && <button className="button button-primary" onClick={() => confirmProposal(proposalActionId)}>{copy.matched.confirm} <span>→</span></button>}
+            <button className="text-button" onClick={writeSomethingElse}>{copy.matched.writeElse}</button>
+          </div> : <form className="story-response" onSubmit={handleSubmit} aria-busy={sending}>
+            <p id="proposal-instructions" className="proposal-instructions">{copy.story.instructions}</p>
+            <label className="sr-only" htmlFor="proposal">{copy.story.proposalLabel(PROPOSAL_MAX)}</label>
+            <textarea id="proposal" ref={textareaRef} value={text} onChange={(event) => { cancelDictation(); setText(event.target.value); setMessage(null); setProposalInvalid(false); }} maxLength={PROPOSAL_MAX} placeholder={copy.story.proposalPlaceholder} readOnly={sending} aria-invalid={proposalInvalid || Boolean(failure)} aria-describedby="proposal-instructions proposal-status proposal-error dictation-error" />
+            <div className="response-actions">
+              <span id="proposal-meta" aria-hidden="true">{text.length} / {PROPOSAL_MAX}</span>
+              {dictationSupported && <button type="button" className={`response-mic${dictationState === 'listening' ? ' listening' : ''}`} onClick={() => { if (dictationState !== 'stopping') void toggleDictation(); }} disabled={sending} aria-disabled={dictationState === 'stopping' || undefined} aria-describedby="dictation-help dictation-error">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 6 0Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
+                {dictationState === 'starting' ? narrationCopy.cancelDictation : dictationState === 'stopping' ? narrationCopy.finishingDictation : dictationState === 'listening' ? narrationCopy.stopDictation : copy.story.dictate}
+              </button>}
+              <button type="button" className="response-clear" onClick={() => { cancelDictation(); setText(''); setMessage(null); textareaRef.current?.focus(); }} disabled={!text || sending}>{copy.story.clear}</button>
+              {sending && <button type="button" className="response-clear" onClick={cancelRequest}>{copy.story.cancel}</button>}
+              <button type="submit" className="button button-primary response-send" disabled={sending || retrySeconds > 0}>{sending ? <><span className="spinner" aria-hidden="true" /> {copy.story.interpreting}</> : <>{copy.story.submit} <span aria-hidden="true">↑</span></>}</button>
+            </div>
+            {retrySeconds > 0 && <p className="form-notice">{copy.story.retryWait(retrySeconds)}</p>}
+            <p id="dictation-help" className="dictation-help">{dictationSupported ? narrationCopy.dictationHelp : narrationCopy.noDictation}</p>
+            {dictationState === 'starting' && <p className="form-notice">{narrationCopy.startDictation}</p>}
+            <p className="dictation-status" role="status">{dictationNotice ? narrationCopy[dictationNotice] : ''}</p>
+            <p id="dictation-error" className="form-error" role="alert">{dictationError ? dictationErrorText(locale, dictationError) : ''}</p>
+          </form>}
+          {!proposalActionId && optionIds.length > 0 && <section className="scene-options" aria-labelledby="scene-options-heading">
+            <h2 id="scene-options-heading">{copy.story.optionsHeading}</h2>
+            <p>{copy.story.optionsIntro}</p>
+            <ul className="scene-options-list">
+              {optionIds.map((actionId) => (
+                <li key={actionId}>
+                  <button type="button" className="scene-option" disabled={sending} onClick={() => selectOption(actionId)}>
+                    {actionOf(actionId).label[locale]}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>}
+          <p id="proposal-status" className="form-notice">{message ?? ''}</p>
+          <p id="proposal-error" className="form-error">{failure?.message ?? ''}</p>
+          <p className="story-privacy">{copy.story.privacy}</p>
+        </section>
+      </main>
+      <audio ref={playback.audioRef} hidden onEnded={playback.onAudioEnded} onError={playback.onAudioError} />
+    </div>
+  </>;
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <AccessibilityProvider><ReadingGuide><App /></ReadingGuide></AccessibilityProvider>,
+);

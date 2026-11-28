@@ -109,7 +109,7 @@ for (const [day1, day2, laia, ferran, mar, ending] of routes) {
       facts: [...firstWorld[day1].facts, secondFacts[day2]],
       satisfaction: { laia, ferran, mar },
     });
-    assert.equal(selectEnding(catalog, world.facts).id, ending);
+    assert.equal(selectEnding(catalog, world.facts, 'placa').id, ending);
   });
 }
 
@@ -125,6 +125,21 @@ test('distingeix un registre buit, incompatible i un emmagatzematge bloquejat', 
   assert.equal(readSession(catalog, () => ({ getItem: blocked })).status, 'unavailable');
   assert.equal(writeSession(saved, blocked), false);
   assert.equal(writeSession(saved, () => ({ setItem: blocked })), false);
+});
+
+test('conserva proposalSource options i accepta partides anteriors sense el camp', () => {
+  const storage = memoryStorage();
+  const save = newGame(catalog, 'partida-proposta');
+  const withOptions: SavedSession = {
+    save,
+    reading: null,
+    proposalActionId: 'pactar_pas',
+    proposalSource: 'options',
+  };
+  assert.deepEqual(reload(storage, withOptions).session, withOptions);
+
+  const legacy: SavedSession = { save, reading: null, proposalActionId: 'pactar_pas' };
+  assert.deepEqual(reload(storage, legacy).session, legacy);
 });
 
 test('rebutja versions incompatibles, decisions il·legals, fases i estats de lectura invàlids', () => {

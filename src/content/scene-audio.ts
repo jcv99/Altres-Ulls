@@ -2,7 +2,8 @@ import type { Locale, SceneMemory } from './catalog.ts';
 
 // Guió de scenes.csv → clips a content/{escena}/{locale}/.
 // Els fitxers segueixen l'ordre del guió després d'ajuntar els narradors inicials:
-// 01_narrador_inici, 02_laia, 03_ferran, 04_mar, 05_narrador_final.
+// {NN}_{parlant}.mp3, amb el narrador com a narrador_inici / narrador / narrador_final
+// (p. ex. 01_narrador_inici, 02_laia, 03_ferran, 04_mar, 05_narrador_final).
 // Els paràgrafs d'un mateix clip es mostren tots de cop quan comença la rèplica.
 
 export type ScriptBeat = {
@@ -11,13 +12,12 @@ export type ScriptBeat = {
   src: string | null;
 };
 
-const CLIP_FILES = [
-  '01_narrador_inici.mp3',
-  '02_laia.mp3',
-  '03_ferran.mp3',
-  '04_mar.mp3',
-  '05_narrador_final.mp3',
-] as const;
+export function clipFile(index: number, speaker: string, total: number): string {
+  const n = String(index + 1).padStart(2, '0');
+  if (speaker !== 'narrator') return `${n}_${speaker}.mp3`;
+  if (index === 0) return `${n}_narrador_inici.mp3`;
+  return index === total - 1 ? `${n}_narrador_final.mp3` : `${n}_narrador.mp3`;
+}
 
 export function parseScriptLines(script: string): { speaker: string; text: string }[] {
   const lines: { speaker: string; text: string }[] = [];
@@ -50,16 +50,18 @@ function mergeIntroNarration(
   return beats;
 }
 
+// Sense audio (columna audio de scenes.csv buida) les rèpliques només tenen text.
 export function buildSceneBeats(
   sceneId: string,
   locale: Locale,
   script: string,
   memory?: SceneMemory,
+  audio = true,
 ): ScriptBeat[] {
   const merged = mergeIntroNarration(parseScriptLines(script));
   const beats: ScriptBeat[] = merged.map((beat, index) => ({
     ...beat,
-    src: `/audio/${sceneId}/${locale}/${CLIP_FILES[index] ?? CLIP_FILES.at(-1)!}`,
+    src: audio ? `/audio/${sceneId}/${locale}/${clipFile(index, beat.speaker, merged.length)}` : null,
   }));
   if (memory) {
     const laiaIndex = beats.findIndex((beat) => beat.speaker === 'laia');

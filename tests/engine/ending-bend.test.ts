@@ -62,6 +62,6 @@ test('Bend selectEnding ignora els fets repetits', () => {
 test('endings.csv dona el mateix final que la versió demostrada amb Bend', () => {
   const catalog = loadCatalog();
   for (const facts of factSubsets) {
-    assert.equal(selectEnding(catalog, facts).id, selectEndingBend(facts), facts.join(', ') || 'cap fet');
+    assert.equal(selectEnding(catalog, facts, 'placa').id, selectEndingBend(facts), facts.join(', ') || 'cap fet');
   }
 });

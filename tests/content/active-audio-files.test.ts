@@ -15,7 +15,7 @@ test('els clips actius en català i castellà són presents, llegibles i no buit
     for (const locale of locales) {
       const prefix = `/audio/${scene.id}/${locale}/`;
       for (const memory of [undefined, ...variants]) {
-        for (const { src } of buildSceneBeats(scene.id, locale, scene.script[locale], memory)) {
+        for (const { src } of buildSceneBeats(scene.id, locale, scene.script[locale], memory, scene.audio)) {
           if (src === null) continue;
           assert.ok(src.startsWith(prefix), `Ruta inesperada per a ${scene.id}/${locale}: ${src}`);
           clips.add(src);

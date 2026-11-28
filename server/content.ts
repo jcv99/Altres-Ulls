@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url';
 import {
   catalogSchema,
   locales,
+  sceneTimes,
   verdicts,
   type Catalog,
   type Localized,
+  type SceneTime,
   type Verdict,
 } from '../src/content/catalog.ts';
 import { parseScriptLines } from '../src/content/scene-audio.ts';
@@ -16,7 +18,9 @@ import { parseScriptLines } from '../src/content/scene-audio.ts';
 // Columnes extres (p. ex. notes) s'ignoren. Una cel·la buida a una columna obligatòria és un error.
 
 export const contentDir = fileURLToPath(new URL('../content/', import.meta.url));
-export const contentFiles = ['characters', 'facts', 'scenes', 'actions', 'effects', 'endings', 'memory'] as const;
+export const contentFiles = [
+  'characters', 'facts', 'situations', 'scenes', 'actions', 'effects', 'endings', 'memory',
+] as const;
 export type ContentFile = (typeof contentFiles)[number];
 export type ContentSources = Record<ContentFile, string>;
 
@@ -161,28 +165,77 @@ export function buildCatalog(sources: ContentSources): Catalog {
     label: text(row, 'label'),
   }));
 
+  const list = (row: Row, column: string) =>
+    row.get(column).split('|').map((value) => value.trim()).filter(Boolean);
+  const flag = (row: Row, column: string) => {
+    const value = row.get(column);
+    if (value && value !== '1') fail(row.where, `${column} «${value}» ha de ser 1 o buit`);
+    return value === '1';
+  };
+
+  const situationIds = new Set<string>();
+  const situations = rows('situations', ['id', 'characters', ...localizedColumns('title', 'place', 'description')])
+    .map((row) => {
+      const characterList = list(row, 'characters');
+      if (!characterList.length) fail(row.where, 'characters és obligatori');
+      for (const characterId of characterList) reference(row, characterId, characterIds, 'characters');
+      return {
+        id: id(row, 'id', situationIds),
+        characterIds: characterList,
+        title: text(row, 'title'),
+        place: text(row, 'place'),
+        description: text(row, 'description'),
+      };
+    });
+  const defaultSituation = situations[0]?.id ?? '';
+  // situation_id buit equival a la primera situació, perquè un CSV antic continuï sent vàlid.
+  const situationOf = (row: Row) => {
+    const value = row.get('situation_id') || defaultSituation;
+    reference(row, value, situationIds, 'situation_id');
+    return value;
+  };
+
   const sceneIds = new Set<string>();
   // script_* és opcional: la pantalla el fa servir per revelar el text amb l'àudio.
   const scenes = rows('scenes', ['id', 'day', ...localizedColumns('title', 'description', 'ai_context')])
-    .map((row) => ({
-      id: id(row, 'id', sceneIds),
-      day: integer(row, 'day'),
-      title: text(row, 'title'),
-      description: text(row, 'description'),
-      aiContext: text(row, 'ai_context'),
-      script: { ca: row.get('script_ca'), es: row.get('script_es') },
-      actionIds: [] as string[],
-    }));
+    .map((row) => {
+      const time = row.get('time');
+      if (time && !sceneTimes.includes(time as SceneTime)) fail(row.where, `time «${time}» ha de ser ${sceneTimes.join(', ')}`);
+      return {
+        id: id(row, 'id', sceneIds),
+        situationId: situationOf(row),
+        day: integer(row, 'day'),
+        ...(time ? { time: time as SceneTime } : {}),
+        title: text(row, 'title'),
+        description: text(row, 'description'),
+        aiContext: text(row, 'ai_context'),
+        script: { ca: row.get('script_ca'), es: row.get('script_es') },
+        audio: flag(row, 'audio'),
+        actionIds: [] as string[],
+      };
+    });
+  for (const situation of situations) {
+    const days = scenes.filter((scene) => scene.situationId === situation.id).map((scene) => scene.day);
+    if (!days.length) fail('scenes.csv', `la situació «${situation.id}» no té cap escena`);
+    if (days.some((day, index) => index > 0 && day < days[index - 1])) {
+      fail('scenes.csv', `els dies de «${situation.id}» han d'anar en ordre`);
+    }
+  }
 
   const actionIds = new Set<string>();
-  const actions = rows('actions', [
+  const actionRows = rows('actions', [
     'id', 'scene_id', 'verdict', 'adds_fact',
     ...localizedColumns('label', 'observation', 'synonyms', 'outcome'),
-  ]).map((row) => {
+  ]);
+  const actions = actionRows.map((row) => {
     const actionId = id(row, 'id', actionIds);
-    const sceneId = required(row, 'scene_id');
-    reference(row, sceneId, sceneIds, 'scene_id');
-    scenes.find((scene) => scene.id === sceneId)?.actionIds.push(actionId);
+    // scene_id admet diverses escenes separades per | (decisions compartides entre dies).
+    const actionScenes = list(row, 'scene_id');
+    if (!actionScenes.length) fail(row.where, 'scene_id és obligatori');
+    for (const sceneId of actionScenes) reference(row, sceneId, sceneIds, 'scene_id');
+    const sceneSituations = new Set(actionScenes.map((sceneId) => scenes.find((scene) => scene.id === sceneId)?.situationId));
+    if (sceneSituations.size > 1) fail(row.where, 'totes les escenes de scene_id han de ser de la mateixa situació');
+    for (const sceneId of actionScenes) scenes.find((scene) => scene.id === sceneId)?.actionIds.push(actionId);
     const verdict = required(row, 'verdict');
     if (verdict && !verdicts.includes(verdict as Verdict)) {
       fail(row.where, `verdict «${verdict}» ha de ser ${verdicts.join(', ')}`);
@@ -191,7 +244,10 @@ export function buildCatalog(sources: ContentSources): Catalog {
     if (addsFact) reference(row, addsFact, factIds, 'adds_fact');
     return {
       id: actionId,
-      sceneId,
+      situationId: [...sceneSituations][0] ?? defaultSituation,
+      sceneIds: actionScenes,
+      blocks: list(row, 'blocks'),
+      repeatable: flag(row, 'repeatable'),
       verdict: verdict as Verdict,
       addsFact,
       label: text(row, 'label'),
@@ -202,8 +258,27 @@ export function buildCatalog(sources: ContentSources): Catalog {
     };
   });
 
+  // blocks és simètric: si A bloqueja B, triar B també bloqueja A.
+  actions.forEach((action, index) => {
+    const where = actionRows[index].where;
+    for (const blockedId of action.blocks) {
+      const blocked = actions.find((candidate) => candidate.id === blockedId);
+      if (!blocked) fail(where, `blocks «${blockedId}» no existeix`);
+      else if (blocked.id === action.id) fail(where, 'una acció no es pot bloquejar a si mateixa');
+      else if (blocked.situationId !== action.situationId) fail(where, `blocks «${blockedId}» és d'una altra situació`);
+      else if (!blocked.blocks.includes(action.id)) blocked.blocks.push(action.id);
+    }
+  });
+
+  // Cada escena necessita una opció que cap decisió anterior pugui haver exhaurit o bloquejat.
   for (const scene of scenes) {
-    if (scene.id && scene.actionIds.length === 0) fail('actions.csv', `l'escena «${scene.id}» no té cap acció`);
+    if (!scene.id) continue;
+    const sceneActions = actions.filter((action) => action.sceneIds.includes(scene.id));
+    if (!sceneActions.length) fail('actions.csv', `l'escena «${scene.id}» no té cap acció`);
+    else if (!sceneActions.some((action) => action.blocks.length === 0
+      && (action.repeatable || action.sceneIds.length === 1))) {
+      fail('actions.csv', `l'escena «${scene.id}» necessita una acció sense blocks que sigui repeatable o només d'aquesta escena`);
+    }
   }
 
   const memoryKeys = new Set<string>();
@@ -220,7 +295,7 @@ export function buildCatalog(sources: ContentSources): Catalog {
     if (sceneIndex >= 0) {
       const earlierSceneIds = scenes.slice(0, sceneIndex).map((scene) => scene.id);
       if (factIds.has(ifFact) && !actions.some((action) =>
-        action.addsFact === ifFact && earlierSceneIds.includes(action.sceneId))) {
+        action.addsFact === ifFact && action.sceneIds.some((id) => earlierSceneIds.includes(id)))) {
         fail(row.where, `if_fact «${ifFact}» s'ha de poder confirmar en una escena anterior`);
       }
       for (const locale of locales) {
@@ -239,6 +314,11 @@ export function buildCatalog(sources: ContentSources): Catalog {
     const characterId = required(row, 'character_id');
     reference(row, actionId, actionIds, 'action_id');
     reference(row, characterId, characterIds, 'character_id');
+    const situationId = actions.find((action) => action.id === actionId)?.situationId;
+    const cast = situations.find((situation) => situation.id === situationId)?.characterIds ?? [];
+    if (situationId && characterIds.has(characterId) && !cast.includes(characterId)) {
+      fail(row.where, `character_id «${characterId}» no participa a la situació «${situationId}»`);
+    }
     const key = `${actionId}/${characterId}`;
     if (effectKeys.has(key)) fail(row.where, `efecte repetit per a ${key}`);
     effectKeys.add(key);
@@ -253,16 +333,18 @@ export function buildCatalog(sources: ContentSources): Catalog {
   }
 
   const endingIds = new Set<string>();
-  const priorities = new Set<number>();
+  const priorities = new Set<string>();
   const endings = rows('endings', ['id', 'priority', 'requires_any', ...localizedColumns('title', 'text')])
     .map((row) => {
+      const situationId = situationOf(row);
       const priority = integer(row, 'priority');
-      if (priorities.has(priority)) fail(row.where, `priority ${priority} repetida`);
-      priorities.add(priority);
-      const requiresAny = row.get('requires_any').split('|').map((fact) => fact.trim()).filter(Boolean);
+      if (priorities.has(`${situationId}/${priority}`)) fail(row.where, `priority ${priority} repetida a «${situationId}»`);
+      priorities.add(`${situationId}/${priority}`);
+      const requiresAny = list(row, 'requires_any');
       for (const fact of requiresAny) reference(row, fact, factIds, 'requires_any');
       return {
         id: id(row, 'id', endingIds),
+        situationId,
         priority,
         requiresAny,
         title: text(row, 'title'),
@@ -271,10 +353,13 @@ export function buildCatalog(sources: ContentSources): Catalog {
     })
     .sort((a, b) => a.priority - b.priority);
 
+  if (!situations.length) fail('situations.csv', 'cal com a mínim una situació');
   if (!scenes.length) fail('scenes.csv', 'cal com a mínim una escena');
   if (!characters.length) fail('characters.csv', 'cal com a mínim un personatge');
-  if (!endings.some((ending) => ending.requiresAny.length === 0)) {
-    fail('endings.csv', 'cal un final per defecte amb requires_any buit');
+  for (const situation of situations) {
+    if (!endings.some((ending) => ending.situationId === situation.id && ending.requiresAny.length === 0)) {
+      fail('endings.csv', `cal un final per defecte amb requires_any buit per a «${situation.id}»`);
+    }
   }
   if (problems.length) throw new CatalogError(problems);
 
@@ -284,6 +369,7 @@ export function buildCatalog(sources: ContentSources): Catalog {
     version: hash.digest('hex').slice(0, 12),
     characters,
     facts,
+    situations,
     scenes,
     memory,
     actions,

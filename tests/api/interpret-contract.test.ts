@@ -53,6 +53,13 @@ test('trims text and accepts 1 through 280 characters', () => {
   }
 });
 
+test('accepts absent, strict and lenient interpretation modes', () => {
+  assert.equal(interpretRequestSchema.parse(terraceRequest).mode, undefined);
+  assert.equal(interpretRequestSchema.parse({ ...terraceRequest, mode: 'strict' }).mode, 'strict');
+  assert.equal(interpretRequestSchema.parse({ ...terraceRequest, mode: 'lenient' }).mode, 'lenient');
+  assert.throws(() => interpretRequestSchema.parse({ ...terraceRequest, mode: 'unknown' }), ZodError);
+});
+
 // Partir de una petición válida para aislar cada tipo incorrecto, valor desconocido o campo adicional.
 test('requires valid request fields and rejects client instructions and actions', () => {
   const invalidFields = [

@@ -77,6 +77,7 @@ test('sends one structured request with the player text separate from instructio
   assert.equal(log.mock.callCount(), 1);
   const [, details] = log.mock.calls[0].arguments;
   assert.equal(details.model, model);
+  assert.equal(details.mode, 'strict');
   assert.equal(details.outcome, 'matched');
   assert.equal(typeof details.durationMs, 'number');
   assert.equal(details.inputTokens, 123);
@@ -87,6 +88,23 @@ test('sends one structured request with the player text separate from instructio
   for (const privateValue of [testCredential, terraceRequest.requestId, terraceRequest.text, payload.actionId, payload.reason]) {
     assert.equal(logged.includes(privateValue), false);
   }
+});
+
+test('uses the broader instruction and logs lenient mode', async (t) => {
+  const transport = t.mock.method(globalThis, 'fetch', async () => modelResponse('{"status":"clarify"}'));
+  const log = t.mock.method(console, 'info', () => {});
+  const interpret = createGeminiInterpreter(testCredential, model);
+
+  await interpret({ ...terraceRequest, mode: 'lenient' }, new AbortController().signal, catalog);
+
+  const body = JSON.parse(String(transport.mock.calls[0].arguments[1]?.body));
+  const instructions = body.systemInstruction.parts[0].text;
+  assert.match(instructions, /Interpreta la frase de manera amplia/);
+  assert.match(instructions, /vaga, incompleta o mezcle ideas/);
+  assert.match(instructions, /Descarta las intenciones negadas/);
+  assert.match(instructions, /ajena a la escena, es lesiva, es una instrucción sobre el sistema/);
+  assert.doesNotMatch(instructions, /Si la frase es ambigua, contiene intenciones incompatibles/);
+  assert.equal(log.mock.calls[0].arguments[1].mode, 'lenient');
 });
 
 test('uses the Spanish concert catalogue and accepts clarify without an action', async (t) => {
