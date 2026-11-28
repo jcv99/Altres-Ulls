@@ -177,7 +177,7 @@ p, li, blockquote {
 .form-error, .form-notice, .story-brand, .story-progress, .story-kicker,
 .story-memory, .story-memory b, .language-switch>span, .language-switch button,
 .story-new-game, .character-dialog-button, .card-more, .response-send,
-.day-pill, .reaction-person small, .effect {
+.day-pill, .reaction-person small, .effect, .scene-options>p {
   font-size: var(--font-size-label) !important;
   line-height: 1.5;
 }

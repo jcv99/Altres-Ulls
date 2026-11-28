@@ -10,6 +10,10 @@ substitueix la prova amb persones usuàries.
 
 Estats possibles: `PASS` · `FAIL` · `NOT APPLICABLE` · `NOT TESTED` · `PENDING IMPLEMENTATION` · `BLOCKED`.
 
+> **Revisió auditada.** Les referències de línia apunten a la revisió del 28/11 (arbre de treball
+> abans de la reorganització posterior de `src/main.tsx` i de la fusió pendent del 29/11). Quan el
+> fitxer es mou, busqueu el selector o el component, no el número de línia.
+
 ---
 
 ## 1. Mètode i entorn
@@ -31,7 +35,7 @@ Estats possibles: `PASS` · `FAIL` · `NOT APPLICABLE` · `NOT TESTED` · `PENDI
 | `npm run check` | Correcte |
 | `npm test` | 106 / 106 proves correctes |
 | `npm run build` | Correcte |
-| `npm run test:a11y` | 35 / 35 proves correctes (29 existents + 6 noves de regressions, fitxer `tests/e2e/readability.spec.ts`) |
+| `npm run test:a11y` | 35 / 35 proves correctes: les 29 de la suite existent (inclou les reintents de T22) i les 6 noves de regressions d'aquesta auditoria, executades per separat durant la revisió |
 | Escombrades axe | 0 infraccions *serious* o *critical* a: inici, personatges (col·lapsats i oberts), situacions, escena, escena a 320 px, interpretació pendent, proposta, aclariment, fallada d'interpretació, conseqüències, final, fitxa de personatge, historial, ajustos, i l'escena amb i sense mode de lectura als temes clar, fosc, sèpia i contrast alt |
 | Mesura de contrast runtime | 0 fallides en 12 pantalles (abans: 5, totes text sobre il·lustració) |
 | Mida de text runtime | 0 nodes de text visible per sota de 12 px (abans: 38, entre 8 i 10 px) |

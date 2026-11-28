@@ -159,6 +159,34 @@ test('settings checkboxes and the story new-game control meet the target size', 
   expect(box!.height, 'new game height').toBeGreaterThanOrEqual(44);
 });
 
+test('the clarification fallback options stay readable and reachable', async ({ page }) => {
+  const catalog = await openWelcome(page);
+  const flow = placaFlow(catalog);
+  const requests = await mockInterpretations(page, flow, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ requestId: route.request().postDataJSON().requestId, status: 'clarify' }),
+    });
+  });
+  await startPlaca(page, catalog, flow);
+
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    await submitProposal(page, `Intent ambigu ${attempt}`);
+    await expect.poll(() => requests.length).toBe(attempt);
+    await expect(page.locator('form.story-response')).toHaveAttribute('aria-busy', 'false');
+  }
+
+  const options = page.locator('section.scene-options');
+  await expect(options).toBeVisible();
+  expect(await page.evaluate(readableText), 'clarification options').toEqual([]);
+  for (const option of await options.getByRole('button').all()) {
+    const box = await option.boundingBox();
+    expect(box!.width, 'option width').toBeGreaterThanOrEqual(44);
+    expect(box!.height, 'option height').toBeGreaterThanOrEqual(44);
+  }
+});
+
 test('reader mode keeps the place label when the illustration is hidden', async ({ page }) => {
   await openWelcome(page);
   await page.getByRole('button', { name: /Mode de lectura|Modo de lectura/ }).first().click();
