@@ -22,15 +22,32 @@ const characterSchema = z.strictObject({
 
 const factSchema = z.strictObject({ id: z.string(), label: localized });
 
-// actionIds conserva l'ordre de actions.csv. L'ordre de les escenes és l'ordre de la partida.
-// script és el guió per parts ([narrator], [laia]…); buit si l'escena no en té.
+// Una situació és una història independent que el jugador tria a l'inici. characterIds són les
+// persones que hi intervenen, en l'ordre de les reaccions.
+const situationSchema = z.strictObject({
+  id: z.string(),
+  characterIds: z.array(z.string()),
+  title: localized,
+  place: localized,
+  description: localized,
+});
+
+export const sceneTimes = ['mati', 'tarda', 'vespre', 'nit'] as const;
+export type SceneTime = (typeof sceneTimes)[number];
+
+// actionIds conserva l'ordre de actions.csv. Dins d'una situació, l'ordre de les escenes és
+// l'ordre de la partida. script és el guió per parts ([narrator], [laia]…); buit si no en té.
+// audio indica si hi ha clips a content/{id}/{locale}/.
 const sceneSchema = z.strictObject({
   id: z.string(),
+  situationId: z.string(),
   day: z.number().int(),
+  time: z.enum(sceneTimes).optional(),
   title: localized,
   description: localized,
   aiContext: localized,
   script: localized,
+  audio: z.boolean(),
   actionIds: z.array(z.string()),
 });
 
@@ -50,9 +67,14 @@ const effectSchema = z.strictObject({
 });
 
 // label i observation es mostren a la pantalla; synonyms i outcome només van al prompt de Gemini.
+// Una acció pot repetir-se a diverses escenes de la mateixa situació. Un cop confirmada ja no es
+// pot tornar a triar (excepte si és repeatable) i bloqueja les de blocks, que és simètric.
 const actionSchema = z.strictObject({
   id: z.string(),
-  sceneId: z.string(),
+  situationId: z.string(),
+  sceneIds: z.array(z.string()),
+  blocks: z.array(z.string()),
+  repeatable: z.boolean(),
   verdict: z.enum(verdicts),
   addsFact: z.string().optional(),
   label: localized,
@@ -62,9 +84,10 @@ const actionSchema = z.strictObject({
   effects: z.array(effectSchema),
 });
 
-// Ordenats per prioritat. Un requiresAny buit fa de final per defecte.
+// Ordenats per prioritat. Un requiresAny buit fa de final per defecte de la seva situació.
 const endingSchema = z.strictObject({
   id: z.string(),
+  situationId: z.string(),
   priority: z.number().int(),
   requiresAny: z.array(z.string()),
   title: localized,
@@ -75,6 +98,7 @@ export const catalogSchema = z.strictObject({
   version: z.string(),
   characters: z.array(characterSchema),
   facts: z.array(factSchema),
+  situations: z.array(situationSchema),
   scenes: z.array(sceneSchema),
   memory: z.array(memorySchema),
   actions: z.array(actionSchema),
@@ -83,6 +107,7 @@ export const catalogSchema = z.strictObject({
 
 export type Catalog = z.infer<typeof catalogSchema>;
 export type CharacterDef = Catalog['characters'][number];
+export type SituationDef = Catalog['situations'][number];
 export type SceneDef = Catalog['scenes'][number];
 export type SceneMemory = Catalog['memory'][number];
 export type ActionDef = Catalog['actions'][number];
@@ -90,6 +115,17 @@ export type EndingDef = Catalog['endings'][number];
 
 export const findScene = (catalog: Catalog, id: string): SceneDef | undefined =>
   catalog.scenes.find((scene) => scene.id === id);
+
+export const findSituation = (catalog: Catalog, id: string): SituationDef | undefined =>
+  catalog.situations.find((situation) => situation.id === id);
+
+export const situationScenes = (catalog: Catalog, situationId: string): SceneDef[] =>
+  catalog.scenes.filter((scene) => scene.situationId === situationId);
+
+export const situationCharacters = (catalog: Catalog, situationId: string): CharacterDef[] =>
+  (findSituation(catalog, situationId)?.characterIds ?? [])
+    .map((id) => catalog.characters.find((character) => character.id === id))
+    .filter((character): character is CharacterDef => character !== undefined);
 
 export const findSceneMemory = (
   catalog: Catalog,

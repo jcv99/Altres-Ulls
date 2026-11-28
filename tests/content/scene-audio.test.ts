@@ -30,9 +30,22 @@ test('parseScriptLines ignora parts i conserva l’ordre dels parlants', () => {
   ]);
 });
 
+test('totes les escenes tenen àudio, amb un clip per rèplica anomenat pel parlant', () => {
+  const catalog = buildCatalog(sources());
+  assert.deepEqual(catalog.scenes.filter((scene) => !scene.audio).map((scene) => scene.id), []);
+  const scene = catalog.scenes.find(({ id }) => id === 'nit_d1_mati')!;
+  assert.deepEqual(
+    buildSceneBeats(scene.id, 'ca', scene.script.ca).map((beat) => beat.src),
+    ['01_narrador_inici', '02_nuria', '03_wei', '04_narrador', '05_omar', '06_narrador_final']
+      .map((file) => `/audio/nit_d1_mati/ca/${file}.mp3`),
+  );
+  assert.ok(buildSceneBeats(scene.id, 'ca', scene.script.ca, undefined, false).every((beat) => beat.src === null));
+});
+
 test('terrassa i concert tenen 5 clips amb URLs d’àudio per locale', () => {
   const catalog = buildCatalog(sources());
-  for (const scene of catalog.scenes) {
+  const voiced = catalog.scenes.filter((scene) => scene.id === 'terrassa' || scene.id === 'concert');
+  for (const scene of voiced) {
     for (const locale of ['ca', 'es'] as const) {
       const beats = buildSceneBeats(scene.id, locale, scene.script[locale]);
       assert.equal(beats.length, 5, scene.id);

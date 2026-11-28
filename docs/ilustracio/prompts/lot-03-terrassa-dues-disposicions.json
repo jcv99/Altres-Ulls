@@ -1,0 +1,20 @@
+{
+  "requests": [
+    {
+      "prompt": "Use Picture 1 as the scene. Keep the camera, the perspective, the horizon, the paving, the facades, the awning and the afternoon light exactly as they are.\n\nChange only the arrangement of the cafe furniture: pull one chair out of the row so that it juts into the open path in front of the tables, and leave a clearly narrow gap between that chair and its neighbour, a gap just wide enough for one person and a walker to pass. From the camera, that gap must read as an obvious opening between the chairs in the middle of the row, and the joints of the paving slabs must lead the eye from the bottom of the frame towards that gap.\n\nSame technique as Picture 1: sepia ink line, transparent watercolour washes, paper grain, flat drawing with volume suggested by overlapping washes. The rest of the scene unchanged.",
+      "reference_images": [{"url": "MASTER_URL", "mime_type": "image/jpeg"}],
+      "aspect_ratio": "16:9",
+      "area": "4K",
+      "output_format": "jpeg",
+      "output_file": "placa-terrassa-estret"
+    },
+    {
+      "prompt": "Use Picture 1 as the scene. Keep the camera, the perspective, the horizon, the paving, the facades, the awning and the afternoon light exactly as they are.\n\nChange only the arrangement of the cafe furniture: spread the tables and the chairs apart along the row so that a wide open passage cuts through the middle of the terrace, clearly wider than in Picture 1, generous enough to walk through with a walker without turning sideways. The joints of the paving slabs must lead the eye from the bottom of the frame into that open gap.\n\nSame technique as Picture 1: sepia ink line, transparent watercolour washes, paper grain, flat drawing with volume suggested by overlapping washes. The rest of the scene unchanged.",
+      "reference_images": [{"url": "MASTER_URL", "mime_type": "image/jpeg"}],
+      "aspect_ratio": "16:9",
+      "area": "4K",
+      "output_format": "jpeg",
+      "output_file": "placa-terrassa-obert"
+    }
+  ]
+}

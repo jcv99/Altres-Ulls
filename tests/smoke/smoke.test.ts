@@ -69,7 +69,7 @@ test('sends one phrase by default and reports the configured model and outcome',
 
   assert.equal(await runSmoke({ baseUrl, all: false, write: (line) => lines.push(line) }), 0);
   assert.equal(interpret.mock.callCount(), 1);
-  assert.match(lines[0], /model=model-simulat latència=[\d.]+ ms esperat=pactar_pas obtingut=pactar_pas/);
+  assert.match(lines.join('\n'), /model=model-simulat mode=strict latència=[\d.]+ ms esperat=pactar_pas obtingut=pactar_pas/);
 });
 
 test('paces twelve cases alongside browser calls on the default limit and keeps the process cap', async (context) => {

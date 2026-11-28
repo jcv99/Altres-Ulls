@@ -50,6 +50,26 @@ test('returns matched and clarify with the exact original request IDs', async (c
   assert.equal(interpret.mock.callCount(), 2);
 });
 
+test('accepts supported interpretation modes and rejects unknown values', async (context) => {
+  const interpret = context.mock.fn(async (_input: InterpretRequest) => ({ status: 'clarify' }));
+  const post = await start(context, interpret);
+  const modes = [undefined, 'strict', 'lenient'] as const;
+
+  for (const [index, mode] of modes.entries()) {
+    const body = mode === undefined ? example : { ...example, mode };
+    const response = await post(JSON.stringify({ ...body, requestId: `mode-${index}` }));
+    assert.equal(response.status, 200);
+    const call = interpret.mock.calls[index];
+    assert.ok(call);
+    assert.equal(call.arguments[0].mode, mode);
+  }
+
+  const invalid = await post(JSON.stringify({ ...example, mode: 'unknown' }));
+  assert.equal(invalid.status, 400);
+  assert.deepEqual(await invalid.json(), { code: 'INVALID_REQUEST', requestId: example.requestId });
+  assert.equal(interpret.mock.callCount(), modes.length);
+});
+
 test('rejects invalid JSON and schema inputs before reserving quota or calling Gemini', async (context) => {
   const interpret = context.mock.fn(async () => ({ status: 'clarify' }));
   const post = await start(context, interpret, { ...configuredEnv, INTERPRET_SESSION_LIMIT: '1' });
@@ -84,7 +104,11 @@ test('serves the CSV catalog and passes the same version to the interpreter', as
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const catalog = catalogSchema.parse(await response.json());
-  assert.deepEqual(catalog.scenes.map((scene) => scene.id), ['terrassa', 'concert']);
+  assert.deepEqual(
+    catalog.scenes.filter((scene) => scene.situationId === 'placa').map((scene) => scene.id),
+    ['terrassa', 'concert'],
+  );
+  assert.equal(catalog.situations[0].id, 'placa');
   assert.deepEqual(
     catalog.memory.map((entry) => `${entry.sceneId}/${entry.ifFact}`),
     ['concert/pas_obert', 'concert/volta_compartida', 'concert/pas_pendent'],

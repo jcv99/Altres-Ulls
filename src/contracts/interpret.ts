@@ -20,11 +20,12 @@ export const reasonSchema = z.string().trim().min(1).refine((text) => [...text].
 // Conservar el identificador opaco tal como llega, incluidos espacios y caracteres Unicode.
 export const requestIdSchema = z.string().min(1);
 
-// Aceptar solo los cuatro campos del contrato. El servidor aporta las instrucciones y las opciones de la escena.
+// El servidor aporta las instrucciones y las opciones de la escena; mode només tria una política fixa.
 export const interpretRequestSchema = z.strictObject({
   requestId: requestIdSchema,
   sceneId: idSchema,
   locale: localeSchema,
+  mode: z.enum(['strict', 'lenient']).optional(),
   // Recortar antes de validar. Contar puntos de código permite que un emoji como 🎵 cuente una vez.
   text: z.string().trim().min(1).refine((text) => [...text].length <= 280, {
     message: 'Text must contain at most 280 characters after trimming.',

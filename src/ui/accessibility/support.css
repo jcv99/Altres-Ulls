@@ -1,0 +1,58 @@
+.story-support-dialog {
+  box-sizing: border-box;
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  color: var(--text);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.story-support-dialog::backdrop {
+  background: #0009;
+}
+
+.story-support-dialog h2 {
+  margin-block: 0 1rem;
+  font-size: 1.5rem;
+}
+
+.story-support-dialog .button {
+  max-width: 100%;
+  padding: .5rem .75rem;
+  border: 1px solid var(--border);
+  font-size: var(--font-size-small);
+  white-space: normal;
+}
+
+.story-support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.25rem;
+}
+
+.story-history-list {
+  padding-inline-start: 1.5rem;
+}
+
+.story-history-list > li + li {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.story-history-list h3, .story-history-list p {
+  margin-block: .5rem;
+}
+
+.proposal-instructions {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-body);
+}

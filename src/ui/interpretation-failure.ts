@@ -1,3 +1,6 @@
+import type { Locale } from '../content/catalog.ts';
+import { interfaceMessages } from './i18n.ts';
+
 export type InterpretationFailure = { message: string; retryAt?: number };
 
 function retryAfterDeadline(header: string | null, now: number): number | undefined {
@@ -13,18 +16,23 @@ function retryAfterDeadline(header: string | null, now: number): number | undefi
   if (Number.isFinite(timestamp) && new Date(timestamp).toUTCString() === header) return timestamp;
 }
 
-export function interpretationHttpFailure(response: Response, now = Date.now()): InterpretationFailure {
+export function interpretationHttpFailure(
+  response: Response,
+  now = Date.now(),
+  locale: Locale = 'ca',
+): InterpretationFailure {
+  const copy = interfaceMessages[locale].story;
   switch (response.status) {
     case 429:
       return {
-        message: 'Ara mateix hi ha un límit de peticions. Pots editar la proposta i tornar-ho a provar.',
+        message: copy.rateLimited,
         retryAt: retryAfterDeadline(response.headers.get('Retry-After'), now),
       };
     case 503:
-      return { message: 'Gemini no està disponible ara mateix. Pots tornar-ho a provar.' };
+      return { message: copy.unavailable };
     case 504:
-      return { message: 'Gemini ha trigat massa a respondre. Pots tornar-ho a provar.' };
+      return { message: copy.timeout };
     default:
-      return { message: 'No s’ha pogut enviar la proposta. Pots editar-la i tornar-ho a provar.' };
+      return { message: copy.sendError };
   }
 }

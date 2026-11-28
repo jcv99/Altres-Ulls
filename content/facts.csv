@@ -5,3 +5,83 @@ pas_pendent,Pas pendent,Paso pendiente
 public_lateral,Públic al lateral,Público en el lateral
 seient_cedit,Seient cedit,Asiento cedido
 concert_segueix,El concert segueix,El concierto sigue
+nit_horari_pactat,Horari pactat entre els tres,Horario pactado entre los tres
+nit_signatures,Signatures contra el soroll,Firmas contra el ruido
+nit_local_jove,Espai jove demanat,Espacio joven solicitado
+nit_colla_fora,Colla apartada de la botiga,Grupo apartado de la tienda
+nit_carro_silenci,Descàrrega silenciosa,Descarga silenciosa
+nit_volum_baix,Volum abaixat a petició,Volumen bajado a petición
+nit_nota_despenjada,Nota despenjada,Nota descolgada
+nit_urbana,Guàrdia Urbana avisada,Guardia Urbana avisada
+nit_descarrega_tard,Descàrrega endarrerida,Descarga retrasada
+nit_taps,Taps per a la Núria,Tapones para Núria
+gos_normes_pactades,Normes de la gespa pactades,Normas del césped pactadas
+gos_queixa_feta,Queixa a la Paeria sense parlar,Queja a la Paeria sin hablar
+gos_zona_demanada,Espai per a gossos demanat,Espacio para perros solicitado
+gos_gossos_fora,Gossos enviats a un altre parc,Perros enviados a otro parque
+gos_lluna_lligada,Lluna lligada al pas dels nens,Lluna atada al pasar los niños
+gos_amos_renyats,Amos renyats a crits,Dueños reñidos a gritos
+gos_cartell_despenjat,Cartell despenjat d'amagat,Cartel retirado a escondidas
+gos_ensurt_minimitzat,Ensurt de la Nora minimitzat,Susto de Nora minimizado
+gos_nora_lluna,"La Nora i la Lluna, cara a cara","Nora y Lluna, cara a cara"
+gos_neteja_veinal,Jornada de neteja veïnal,Jornada de limpieza vecinal
+vor_pacte_vorera,Normes pactades a l'Eix,Normas pactadas en el Eix
+vor_queixa_paeria,Queixa a la Paeria,Queja a la Paeria
+vor_carta_plataforma,Carta a la plataforma,Carta a la plataforma
+vor_boicot,Crida al boicot,Llamamiento al boicot
+vor_mapa_laia,La Laia fa de guia,Laia hace de guía
+con_horari_carto,Horari del cartró pactat,Horario del cartón pactado
+con_fotos_xarxes,Fotos penjades a les xarxes,Fotos colgadas en las redes
+con_raco_cuidat,Racó adoptat pel veïnat,Rincón adoptado por el vecindario
+con_contenidors_moguts,Contenidors traslladats,Contenedores trasladados
+con_carto_plegat,Cartró plegat,Cartón plegado
+con_carto_endut,Cartró portat a un altre carrer,Cartón llevado a otra calle
+con_multa_demanada,Multa demanada per al Wei,Multa pedida para Wei
+con_mobles_avisats,Recollida de mobles avisada,Recogida de muebles avisada
+con_vidre_vespre,Vidre recollit al vespre,Vidrio recogido por la tarde
+con_sergi_extra,Sergi fora d'horari,Sergi fuera de horario
+gra_mur_proposat,Mur legal proposat,Muro legal propuesto
+gra_cameres,Càmeres demanades,Cámaras pedidas
+gra_neteja_conjunta,Neteja entre tots,Limpieza entre todos
+gra_reparacio_imposada,Reparació imposada,Reparación impuesta
+gra_esbossos_vistos,En Pep ha vist els esbossos,Pep ha visto los bocetos
+gra_omar_reunio,L'Omar ha parlat a la reunió,Omar ha hablado en la reunión
+ska_placa_repartida,Plaça repartida per hores i zones,Plaza repartida por horas y zonas
+ska_tacs_demanats,Peces antiskate demanades,Piezas antiskate solicitadas
+ska_tarda_oberta,Tarda d'iniciació a l'skate,Tarde de iniciación al skate
+ska_familia_avisada,Família de l'Omar avisada,Familia de Omar avisada
+ska_cera_neta,Cera dels bancs netejada,Cera de los bancos limpiada
+ska_monopati_retingut,Monopatí retingut,Monopatín retenido
+ska_omar_defensat,Omar defensat sense proves,Omar defendido sin pruebas
+ska_omar_agrait,Gràcies públiques a l'Omar,Gracias públicas a Omar
+ska_enquesta,Votació al grup veïnal,Votación en el grupo vecinal
+rev_petards_pactats,Petards amb hora i lloc,Petardos con hora y lugar
+rev_prohibicio_demanada,Prohibició demanada,Prohibición pedida
+rev_comissio,Comissió de la revetlla,Comisión de la verbena
+rev_carme_fora,"La Carme, fora del barri","Carme, fuera del barrio"
+rev_nens_percussio,Nens a la percussió,Niños a la percusión
+rev_placa_neta,Plaça escombrada entre tots,Plaza barrida entre todos
+esc_cami_escolar,Camí escolar,Camino escolar
+esc_parada_breu,Zona de parada breu,Zona de parada breve
+esc_horari_carrega,Horari de descàrrega pactat,Horario de descarga pactado
+esc_signatures,Signatures contra la furgoneta,Firmas contra la furgoneta
+esc_ruta_alternativa,Ruta alternativa d'en Toni,Ruta alternativa de Toni
+bib_sala_per_usos,Sala repartida per usos,Sala repartida por usos
+bib_signatures_estudiants,Signatures: sala només per estudiar,Firmas: sala solo para estudiar
+bib_joan_escoltat,Joan escoltat,Joan escuchado
+bib_avis_sense_joan,Avís a serveis socials sense Joan,Aviso a servicios sociales sin Joan
+bib_cafe_compartit,Cafè compartit al vestíbul,Café compartido en el vestíbulo
+bib_foto_esborrada,Foto de Joan esborrada,Foto de Joan borrada
+bib_alberg_insistit,Insistència per l'alberg,Insistencia por el albergue
+bib_cartell_dormir,Cartell de prohibit dormir,Cartel de prohibido dormir
+bib_collecta,Col·lecta per a Joan,Colecta para Joan
+hor_planol_compartit,Plànol compartit,Plano compartido
+hor_cessio_horts,Cessió només per a horts,Cesión solo para huertos
+hor_joan_veu,Joan amb veu a les reunions,Joan con voz en las reuniones
+hor_tenda_retirada,Retirada de la tenda demanada,Retirada de la tienda pedida
+hor_forat_tapat,Forat de la tanca tapat,Agujero de la valla tapado
+hor_votacio_rapida,Votació ràpida dels horts,Votación rápida de los huertos
+hor_raco_respectat,Racó de Joan respectat,Rincón de Joan respetado
+hor_casal_obert,Casal obert la nit de la tempesta,Casal abierto la noche de tormenta
+hor_joc_primer,Zona de joc primer,Zona de juego primero
+hor_jornada_veinal,Jornada veïnal al solar,Jornada vecinal en el solar

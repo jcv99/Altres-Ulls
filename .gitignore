@@ -17,3 +17,8 @@ Archive.tar.gz
 /content/OLD NO USE/
 /*.eml
 /repte hackEPS 2026.pdf
+
+# Mostres de veus per triar (scripts/voice-previews.ts)
+/voice-previews/
+/test-results/
+/playwright-report/

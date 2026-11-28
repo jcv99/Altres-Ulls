@@ -78,13 +78,22 @@ curl -i http://127.0.0.1:5173/api/interpret \
 
 Límits per defecte: 10 crides/IP/minut (`INTERPRET_PER_IP_PER_MINUTE`) i 100 per procés (`INTERPRET_SESSION_LIMIT`). `0` bloqueja. Reiniciar el servidor renova els comptadors.
 
+## Accessibilitat
+
+Obriu «Accessibilitat» des de la barra de cada pantalla per ajustar el text, l’espaiat, l’amplada, el tema, el moviment i la narració. «Mode de lectura» mostra els diàlegs complets en una columna. Els ajustos se separen de la partida desada. L’historial recull les decisions que heu confirmat.
+
+Podeu jugar tota la partida amb el teclat i el text de l’escena. La reproducció de les gravacions i la narració sintètica comencen quan les demaneu. Les veus sintètiques i el dictat depenen del navegador i de la llengua. El navegador o el servei de veu pot processar dades en línia. Sempre podeu llegir l’escena i escriure la proposta.
+
 ## Proves i CI
 
 ```sh
 npm run check   # TypeScript
 npm test        # node --test (API, motor, catàleg, fallades)
 npm run build   # check + Vite
+npm run test:a11y  # Playwright i axe, amb interpretació simulada
 ```
+
+La suite d’accessibilitat engega un servidor separat sense clau de Gemini. Si el navegador de proves no està instal·lat, executeu `npx playwright install chromium`. Podeu indicar un executable amb `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. Consulteu el recorregut amb teclat i les comprovacions manuals a [docs/DEMO.md](docs/DEMO.md#recorregut-amb-teclat-i-sense-àudio-del-joc).
 
 CI (GitHub Actions): instal·lació amb lockfile, `check`, `test` i `build` a cada push i pull request. [Workflow](.github/workflows/ci.yml).
 

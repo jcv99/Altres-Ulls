@@ -66,3 +66,22 @@
   and resolves integration conflicts; feature owners keep their branches tested.
 - Timebox debugging and blockers. After 15–20 minutes without progress,
   report the evidence and escalate, simplify or switch approach.
+
+## Accessibility requirements
+
+Accessibility is a core product requirement of Altres Ulls.
+
+All frontend changes must target WCAG 2.2 Level AA, including all applicable Level A criteria, with additional Level AAA improvements wherever practical.
+
+Consult `docs/ACCESSIBILITY.md` before implementing or modifying user-facing functionality.
+
+Every gameplay feature must remain usable without a mouse, audio, color perception or visual access to the screen.
+
+New functionality must not introduce accessibility regressions. Use semantic HTML, accessible focus management, appropriate contrast and accessible asynchronous states.
+
+Never claim accessibility conformance without sufficient evidence. Document failed, deferred and untested requirements explicitly.
+
+<!-- entire-agent:begin -->
+Read .entire/agent-guide.md for this repository's workflow, source inspection, and verification guidance.
+@.entire/agent-guide.md
+<!-- entire-agent:end -->

@@ -15,10 +15,13 @@ import {
 export const SAVE_KEY = 'altres-ulls.save';
 
 export type ReadingCursor = { beat: number; paragraphs: number };
+// Absència de proposalSource ≡ 'gemini' per compatibilitat amb registres antics.
+export type ProposalSource = 'gemini' | 'gemini-lenient' | 'options';
 export type SavedSession = {
   save: SaveV1;
   reading: ReadingCursor | null;
   proposalActionId: ActionId | null;
+  proposalSource?: ProposalSource;
 };
 export type Outcome = { event: DecisionEvent; effects: DecisionEffects };
 
@@ -47,6 +50,7 @@ const sessionSchema = z.strictObject({
   }),
   reading: z.strictObject({ beat: z.int().min(0), paragraphs: z.int().min(1) }).nullable(),
   proposalActionId: identifier.nullable(),
+  proposalSource: z.enum(['gemini', 'gemini-lenient', 'options']).optional(),
 });
 
 function readingBeats(catalog: Catalog, save: SaveV1) {
@@ -55,7 +59,7 @@ function readingBeats(catalog: Catalog, save: SaveV1) {
 
   const { facts } = deriveWorld(catalog, save.decisions);
   const memory = findSceneMemory(catalog, scene.id, facts);
-  return buildSceneBeats(scene.id, save.locale, scene.script[save.locale], memory);
+  return buildSceneBeats(scene.id, save.locale, scene.script[save.locale], memory, scene.audio);
 }
 
 export function initialReading(catalog: Catalog, save: SaveV1): ReadingCursor | null {
@@ -65,13 +69,14 @@ export function initialReading(catalog: Catalog, save: SaveV1): ReadingCursor | 
 }
 
 function restoreSession(catalog: Catalog, session: SavedSession): ReadResult {
-  const { save, reading, proposalActionId } = session;
-  if (save.contentVersion !== catalog.version || catalog.scenes.length === 0) {
+  const { save, reading, proposalActionId, proposalSource } = session;
+  const situationId = findScene(catalog, save.sceneId)?.situationId;
+  if (save.contentVersion !== catalog.version || !situationId) {
     return { status: 'incompatible' };
   }
 
   // Reprodueix decisions confirmades amb el mateix motor que el joc en directe.
-  let replayed = newGame(catalog, save.runId, save.locale);
+  let replayed = newGame(catalog, save.runId, save.locale, situationId);
   let outcome: Outcome | null = null;
   for (const decision of save.decisions) {
     if (decision.contentVersion !== catalog.version) return { status: 'incompatible' };
@@ -99,7 +104,11 @@ function restoreSession(catalog: Catalog, session: SavedSession): ReadResult {
     return { status: 'incompatible' };
   }
 
-  return { status: 'ready', session: { save: replayed, reading, proposalActionId }, outcome };
+  // Sense proposta oberta, no es conserva l'origen de la targeta.
+  const restored: SavedSession = proposalActionId === null || proposalSource === undefined
+    ? { save: replayed, reading, proposalActionId }
+    : { save: replayed, reading, proposalActionId, proposalSource };
+  return { status: 'ready', session: restored, outcome };
 }
 
 export function readSession(catalog: Catalog, getStorage: () => Pick<Storage, 'getItem'>): ReadResult {

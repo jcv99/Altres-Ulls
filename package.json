@@ -13,6 +13,7 @@
     "build": "npm run check && vite build",
     "start": "node --env-file-if-exists=.env server/index.ts",
     "smoke": "node scripts/smoke.ts",
+    "test:a11y": "playwright test",
     "bend:ending": "cd src/engine/ending && bend PROOF.bend && bend ending.bend -o ending.mjs"
   },
   "dependencies": {
@@ -23,6 +24,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",

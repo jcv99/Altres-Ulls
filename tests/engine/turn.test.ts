@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadCatalog } from '../../server/content.ts';
-import { findScene } from '../../src/content/catalog.ts';
+import { findAction, findScene } from '../../src/content/catalog.ts';
 import {
   applyDecision,
+  availableActions,
   continueAfterConsequences,
   deriveWorld,
   newGame,
@@ -106,7 +107,44 @@ test('les nou combinacions coincideixen amb el càlcul reconstruït i respecten 
 });
 
 test('selectEnding prioritza el pas encara que hi hagi seient cedit', () => {
-  assert.equal(selectEnding(catalog, ['pas_obert', 'seient_cedit']).id, 'placa_deixa_pas');
-  assert.equal(selectEnding(catalog, ['volta_compartida', 'seient_cedit']).id, 'primera_fila');
-  assert.equal(selectEnding(catalog, []).id, 'acaba_musica');
+  assert.equal(selectEnding(catalog, ['pas_obert', 'seient_cedit'], 'placa').id, 'placa_deixa_pas');
+  assert.equal(selectEnding(catalog, ['volta_compartida', 'seient_cedit'], 'placa').id, 'primera_fila');
+  assert.equal(selectEnding(catalog, [], 'placa').id, 'acaba_musica');
+});
+
+test('availableActions queda buit fora de la fase de decisió', () => {
+  const save = newGame(catalog, 'opcions-consequencies', 'ca', 'vorera_rapida');
+  const decided = decide(save, 'vor_d1_mati', 'vor_pacte', 'preset').save;
+
+  assert.equal(decided.phase, 'consequences');
+  assert.deepEqual(availableActions(catalog, decided, 'ca'), []);
+});
+
+test('availableActions exclou accions decidides o rivals i conserva les repetibles', () => {
+  const save = newGame(catalog, 'opcions-bloquejades', 'ca', 'vorera_rapida');
+  const nextScene = next(decide(save, 'vor_d1_mati', 'vor_pacte', 'preset').save);
+  const actions = availableActions(catalog, nextScene, 'ca');
+
+  assert.equal(nextScene.sceneId, 'vor_d1_vespre');
+  assert.equal(actions.includes('vor_pacte'), false);
+  assert.equal(actions.includes('vor_queixa'), false);
+  assert.equal(actions.includes('vor_passar'), true);
+  assert.equal(actions.includes('vor_carta'), true);
+
+  const afterRepeatable = next(decide(
+    newGame(catalog, 'opcions-repetibles', 'ca', 'vorera_rapida'),
+    'vor_d1_mati',
+    'vor_passar',
+    'preset',
+  ).save);
+  assert.equal(availableActions(catalog, afterRepeatable, 'ca').includes('vor_passar'), true);
+});
+
+test('availableActions ordena per etiqueta localitzada', () => {
+  const save = newGame(catalog, 'opcions-ordre', 'es', 'vorera_rapida');
+  const actions = availableActions(catalog, save, 'es');
+  const expected = [...actions].sort((left, right) =>
+    findAction(catalog, left)!.label.es.localeCompare(findAction(catalog, right)!.label.es, 'es'));
+
+  assert.deepEqual(actions, expected);
 });
