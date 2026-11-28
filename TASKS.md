@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|
 | T01 | T0–30 min, màxim 45 / P0 | A, revisió de B | Cap | Sis accions, matriu de conseqüències, contracte i dos exemples acordats. Versions i pressupost d'API comprovables. | Pendent |
 | T02 | Fins a T+90 min / P0 | A | T01 | Projecte arrencable, servidor local, contracte importable i primera frase enviada realment a Gemini. Anotar model, temps i resultat. | Base local creada. Contracte importable i prova amb Gemini pendents. |
-| T03 | Fins a T+90 min / P0 | B | T01 | Escena de terrassa amb tres testimonis, tres botons i entrada lliure; exemple de resposta local per provar la pantalla. | Pendent |
+| T03 | Fins a T+90 min / P0 | B | T01 | Escena de terrassa amb tres testimonis, tres botons i entrada lliure; exemple de resposta local per provar la pantalla. | Frontend fet a la branca andres; accions de mostra etiquetades com a fixture local. Connexió real pendent del motor/API. |
 | T04 | T+1.5–3 h / P0 | A | T02, T03 | Juntament amb B, completar al navegador un torn real de text lliure fins a la reacció. Mateix resultat amb el botó equivalent. | Pendent |
-| T05 | T+1.5–4 h / P0 | B | T03 | Segona escena i epílegs escrits, dos fons o variants i tres retrats llegibles. Fer una primera revisió de llenguatge i agència dels personatges. | Pendent |
+| T05 | T+1.5–4 h / P0 | B | T03 | Segona escena i epílegs escrits, dos fons o variants i tres retrats llegibles. Fer una primera revisió de llenguatge i agència dels personatges. | Relats CA/ES del CSV, audio local i UI de pantalla completa incorporats; falta revisió de llenguatge per l’equip. |
 | T06 | T+3–5 h / P0 | A | T04; T05 per integrar | Reproducció d'esdeveniments, branques i represa. Nou joc, doble clic i resposta tardana no dupliquen efectes. | Pendent |
 | T07 | T+5–6 h / P0 | B | T05, T06 | Primera demo completa en català. A verifica els cinc criteris del jurat i construeix el paquet local. | Pendent |
 | T08 | Després de T07 / P1 | B | T07 | Castellà revisat, mòbil i teclat provats, àudio o variant il·lustrada només si aporten comprensió. | Pendent |
