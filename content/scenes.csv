@@ -1,0 +1,79 @@
+id,day,title_ca,title_es,description_ca,description_es,ai_context_ca,ai_context_es,script_ca,script_es,elevenlabs_ca,elevenlabs_es
+terrassa,1,"Dia 1, tarda · Terrassa","Día 1, tarde · Terraza","La plaça és plena de vida. Les converses, el soroll de les tasses i els assajos musicals es barregen amb el moviment de la gent.
+
+En Ferran va amunt i avall, servint els clients de la seva terrassa. A pocs metres, la Mar i el seu grup preparen les seves cançons. Mentrestant, la Laia s'acosta a la plaça amb el seu caminador. Vol travessar-la pel seu compte, com qualsevol altra persona. Però les taules i les cadires deixen un pas massa estret. Si vol continuar, haurà de fer una volta més llarga.
+
+«Només vull passar», diu la Laia, aturant-se davant del pas estret. «Puc anar sola, però necessito un espai on càpiga el caminador.»
+
+«Si trec taules, perdo clients», contesta en Ferran sense deixar de mirar la terrassa. «Aquesta és la meva feina i el meu espai.»
+
+«I nosaltres necessitem aquest racó per assajar», afegeix la Mar. «Si ens mouen ara, el concert d'avui no sonarà igual.»
+
+Tres persones. Tres necessitats diferents. Un mateix espai.
+
+I tu… què faries?","La plaza está llena de vida. Las conversaciones, el sonido de las tazas y los ensayos musicales se mezclan con el movimiento de la gente.
+
+Ferran va de un lado a otro, atendiendo a los clientes de su terraza. A pocos metros, Mar y su grupo preparan sus canciones. Mientras tanto, Laia se acerca a la plaza con su andador. Quiere atravesarla por su cuenta, como cualquier otra persona. Pero las mesas y las sillas dejan un paso demasiado estrecho. Si quiere continuar, tendrá que dar un rodeo.
+
+«Solo quiero pasar», dice Laia, deteniéndose ante el paso estrecho. «Puedo ir sola, pero necesito un espacio donde quepa el andador.»
+
+«Si quito mesas, pierdo clientes», contesta Ferran sin dejar de mirar la terraza. «Este es mi trabajo y mi espacio.»
+
+«Y nosotras necesitamos este rincón para ensayar», añade Mar. «Si nos mueven ahora, el concierto de hoy no sonará igual.»
+
+Tres personas. Tres necesidades diferentes. Un mismo espacio.
+
+Y tú… ¿qué harías?","Terrassa de la plaça de Sant Joan. Les cadires estrenyen el pas de la Laia, que duu caminador. En Ferran porta la terrassa i la Mar assaja a la plaça. Laia vol passar sola; Ferran no vol perdre taules; Mar vol conservar el lloc d'assaig.","Terraza de la plaza de Sant Joan. Las sillas estrechan el paso de Laia, que lleva andador. Ferran lleva la terraza y Mar ensaya en la plaza. Laia quiere pasar sola; Ferran no quiere perder mesas; Mar quiere conservar el sitio de ensayo.","[part:1]
+[narrator] La plaça és plena de vida. Les converses, el soroll de les tasses i els assajos musicals es barregen amb el moviment de la gent.
+[narrator] En Ferran va amunt i avall, servint els clients de la seva terrassa. A pocs metres, la Mar i el seu grup preparen les seves cançons. Mentrestant, la Laia s'acosta a la plaça amb el seu caminador. Vol travessar-la pel seu compte, com qualsevol altra persona. Però les taules i les cadires deixen un pas massa estret. Si vol continuar, haurà de fer una volta més llarga.
+[part:2]
+[laia] Només vull passar. Puc anar sola, però necessito un espai on càpiga el caminador.
+[ferran] Si trec taules, perdo clients. Aquesta és la meva feina i el meu espai.
+[mar] I nosaltres necessitem aquest racó per assajar. Si ens mouen ara, el concert d'avui no sonarà igual.
+[narrator] Tres persones. Tres necessitats diferents. Un mateix espai. I tu… què faries?","[part:1]
+[narrator] La plaza está llena de vida. Las conversaciones, el sonido de las tazas y los ensayos musicales se mezclan con el movimiento de la gente.
+[narrator] Ferran va de un lado a otro, atendiendo a los clientes de su terraza. A pocos metros, Mar y su grupo preparan sus canciones. Mientras tanto, Laia se acerca a la plaza con su andador. Quiere atravesarla por su cuenta, como cualquier otra persona. Pero las mesas y las sillas dejan un paso demasiado estrecho. Si quiere continuar, tendrá que dar un rodeo.
+[part:2]
+[laia] Solo quiero pasar. Puedo ir sola, pero necesito un espacio donde quepa el andador.
+[ferran] Si quito mesas, pierdo clientes. Este es mi trabajo y mi espacio.
+[mar] Y nosotras necesitamos este rincón para ensayar. Si nos mueven ahora, el concierto de hoy no sonará igual.
+[narrator] Tres personas. Tres necesidades diferentes. Un mismo espacio. Y tú… ¿qué harías?","[{""part"":1,""speaker"":""narrator"",""voice_id"":""gVPrsdPwbJWr1d81hITr"",""model_id"":""eleven_v3"",""text"":""[warmly] La plaça és plena de vida. Les converses, el soroll de les tasses i els assajos musicals es barregen amb el moviment de la gent.\n[short pause] [calmly] En Ferran va amunt i avall, servint els clients de la seva terrassa. A pocs metres, la Mar i el seu grup preparen les seves cançons. [softly] Mentrestant, la Laia s'acosta a la plaça amb el seu caminador. Vol travessar-la pel seu compte, com qualsevol altra persona. Però les taules i les cadires deixen un pas massa estret. Si vol continuar, haurà de fer una volta més llarga.""},{""part"":2,""speaker"":""laia"",""voice_id"":""RX8mZNc4GFknROLlNmXp"",""model_id"":""eleven_v3"",""text"":""[softly] [firmly] Només vull passar. Puc anar sola, però necessito un espai on càpiga el caminador.""},{""part"":2,""speaker"":""ferran"",""voice_id"":""W7tMyslkhD9s24SbbJiM"",""model_id"":""eleven_v3"",""text"":""[slightly defensive] Si trec taules, perdo clients. Aquesta és la meva feina i el meu espai.""},{""part"":2,""speaker"":""mar"",""voice_id"":""OCsEi4G5LJzKMSZFmYBD"",""model_id"":""eleven_v3"",""text"":""[earnestly] [energetic] I nosaltres necessitem aquest racó per assajar. Si ens mouen ara, el concert d'avui no sonarà igual.""},{""part"":2,""speaker"":""narrator"",""voice_id"":""gVPrsdPwbJWr1d81hITr"",""model_id"":""eleven_v3"",""text"":""[reflective] [slowly] Tres persones. Tres necessitats diferents. Un mateix espai. [pause] [warmly] I tu… què faries?""}]","[{""part"":1,""speaker"":""narrator"",""voice_id"":""Nh2zY9kknu6z4pZy6FhD"",""model_id"":""eleven_v3"",""text"":""[warmly] La plaza está llena de vida. Las conversaciones, el sonido de las tazas y los ensayos musicales se mezclan con el movimiento de la gente.\n[short pause] [calmly] Ferran va de un lado a otro, atendiendo a los clientes de su terraza. A pocos metros, Mar y su grupo preparan sus canciones. [softly] Mientras tanto, Laia se acerca a la plaza con su andador. Quiere atravesarla por su cuenta, como cualquier otra persona. Pero las mesas y las sillas dejan un paso demasiado estrecho. Si quiere continuar, tendrá que dar un rodeo.""},{""part"":2,""speaker"":""laia"",""voice_id"":""ypIbR1aohyRSdDv25DPr"",""model_id"":""eleven_v3"",""text"":""[softly] [firmly] Solo quiero pasar. Puedo ir sola, pero necesito un espacio donde quepa el andador.""},{""part"":2,""speaker"":""ferran"",""voice_id"":""tPj27q4aRdkqwcZ2tKGY"",""model_id"":""eleven_v3"",""text"":""[slightly defensive] Si quito mesas, pierdo clientes. Este es mi trabajo y mi espacio.""},{""part"":2,""speaker"":""mar"",""voice_id"":""8gK5gnQBZnJWm1ta8R8X"",""model_id"":""eleven_v3"",""text"":""[earnestly] [energetic] Y nosotras necesitamos este rincón para ensayar. Si nos mueven ahora, el concierto de hoy no sonará igual.""},{""part"":2,""speaker"":""narrator"",""voice_id"":""Nh2zY9kknu6z4pZy6FhD"",""model_id"":""eleven_v3"",""text"":""[reflective] [slowly] Tres personas. Tres necesidades diferentes. Un mismo espacio. [pause] [warmly] Y tú… ¿qué harías?""}]"
+concert,2,"Dia 2, vespre · Concert","Día 2, noche · Concierto","La música omple la plaça! El grup de la Mar ja ha començat a tocar. Algunes persones ballen, d'altres segueixen el ritme amb les mans, i cada vegada s'hi acosta més gent.
+
+En Ferran continua servint els clients de la terrassa mentre la Mar gaudeix de veure com el públic s'entusiasma amb les seves cançons. Entre la gent, hi ha la Laia. També vol gaudir del concert, però trobar un lloc accessible des d'on escoltar la música no és tan senzill. El públic ocupa bona part de la plaça.
+
+«Jo també vull quedar-me», diu la Laia, buscant un espai on pugui aturar-se amb el caminador. «Només em cal un lloc des d'on sentir la música sense quedar enmig del pas.»
+
+«Si la gent es dispersa, perdo la tarda», comenta en Ferran, amb les safates a les mans. «El concert m'omple la terrassa; necessito que el públic es quedi a prop.»
+
+«Que no se'n vagin ara», demana la Mar des de l'escenari improvisat. «Hem esperat tot el dia per compartir aquestes cançons.»
+
+Tothom està vivint el mateix moment… però no tothom el viu de la mateixa manera.
+
+Com compartiries aquest espai perquè tothom en pogués gaudir?","¡La música llena la plaza! El grupo de Mar ya ha empezado a tocar. Algunas personas bailan, otras siguen el ritmo con las palmas y cada vez se acerca más gente.
+
+Ferran sigue atendiendo a los clientes de su terraza, mientras Mar disfruta viendo cómo el público se entusiasma con sus canciones. Entre la gente está Laia. Ella también quiere disfrutar del concierto, pero encontrar un lugar accesible desde donde escuchar la música no resulta tan sencillo. El público ocupa gran parte de la plaza.
+
+«Yo también quiero quedarme», dice Laia, buscando un espacio donde pueda detenerse con el andador. «Solo necesito un sitio desde el que oír la música sin quedar en medio del paso.»
+
+«Si la gente se dispersa, pierdo la tarde», comenta Ferran, con las bandejas en las manos. «El concierto me llena la terraza; necesito que el público se quede cerca.»
+
+«Que no se vayan ahora», pide Mar desde el escenario improvisado. «Hemos esperado todo el día para compartir estas canciones.»
+
+Todos están viviendo el mismo momento… pero no todos lo viven de la misma manera.
+
+¿Cómo compartirías este espacio para que todo el mundo pudiera disfrutar de él?",Concert a la plaça de Sant Joan. El públic omple la plaça. La Laia vol un lloc accessible per escoltar; en Ferran vol públic a la terrassa; la Mar vol que la gent es quedi a escoltar.,Concierto en la plaza de Sant Joan. El público llena la plaza. Laia quiere un lugar accesible para escuchar; Ferran quiere público en la terraza; Mar quiere que la gente se quede a escuchar.,"[part:1]
+[narrator] La música omple la plaça! El grup de la Mar ja ha començat a tocar. Algunes persones ballen, d'altres segueixen el ritme amb les mans, i cada vegada s'hi acosta més gent.
+[narrator] En Ferran continua servint els clients de la terrassa mentre la Mar gaudeix de veure com el públic s'entusiasma amb les seves cançons. Entre la gent, hi ha la Laia. També vol gaudir del concert, però trobar un lloc accessible des d'on escoltar la música no és tan senzill. El públic ocupa bona part de la plaça.
+[part:2]
+[laia] Jo també vull quedar-me. Només em cal un lloc des d'on sentir la música sense quedar enmig del pas.
+[ferran] Si la gent es dispersa, perdo la tarda. El concert m'omple la terrassa; necessito que el públic es quedi a prop.
+[mar] Que no se'n vagin ara. Hem esperat tot el dia per compartir aquestes cançons.
+[narrator] Tothom està vivint el mateix moment… però no tothom el viu de la mateixa manera. Com compartiries aquest espai perquè tothom en pogués gaudir?","[part:1]
+[narrator] ¡La música llena la plaza! El grupo de Mar ya ha empezado a tocar. Algunas personas bailan, otras siguen el ritmo con las palmas y cada vez se acerca más gente.
+[narrator] Ferran sigue atendiendo a los clientes de su terraza, mientras Mar disfruta viendo cómo el público se entusiasma con sus canciones. Entre la gente está Laia. Ella también quiere disfrutar del concierto, pero encontrar un lugar accesible desde donde escuchar la música no resulta tan sencillo. El público ocupa gran parte de la plaza.
+[part:2]
+[laia] Yo también quiero quedarme. Solo necesito un sitio desde el que oír la música sin quedar en medio del paso.
+[ferran] Si la gente se dispersa, pierdo la tarde. El concierto me llena la terraza; necesito que el público se quede cerca.
+[mar] Que no se vayan ahora. Hemos esperado todo el día para compartir estas canciones.
+[narrator] Todos están viviendo el mismo momento… pero no todos lo viven de la misma manera. ¿Cómo compartirías este espacio para que todo el mundo pudiera disfrutar de él?","[{""part"":1,""speaker"":""narrator"",""voice_id"":""gVPrsdPwbJWr1d81hITr"",""model_id"":""eleven_v3"",""text"":""[excited] La música omple la plaça! El grup de la Mar ja ha començat a tocar. Algunes persones ballen, d'altres segueixen el ritme amb les mans, i cada vegada s'hi acosta més gent.\n[short pause] [calmly] En Ferran continua servint els clients de la terrassa mentre la Mar gaudeix de veure com el públic s'entusiasma amb les seves cançons. [softly] Entre la gent, hi ha la Laia. També vol gaudir del concert, però trobar un lloc accessible des d'on escoltar la música no és tan senzill. El públic ocupa bona part de la plaça.""},{""part"":2,""speaker"":""laia"",""voice_id"":""RX8mZNc4GFknROLlNmXp"",""model_id"":""eleven_v3"",""text"":""[softly] [earnestly] Jo també vull quedar-me. Només em cal un lloc des d'on sentir la música sense quedar enmig del pas.""},{""part"":2,""speaker"":""ferran"",""voice_id"":""W7tMyslkhD9s24SbbJiM"",""model_id"":""eleven_v3"",""text"":""[matter of fact] Si la gent es dispersa, perdo la tarda. El concert m'omple la terrassa; necessito que el públic es quedi a prop.""},{""part"":2,""speaker"":""mar"",""voice_id"":""OCsEi4G5LJzKMSZFmYBD"",""model_id"":""eleven_v3"",""text"":""[passionately] [excited] Que no se'n vagin ara. Hem esperat tot el dia per compartir aquestes cançons.""},{""part"":2,""speaker"":""narrator"",""voice_id"":""gVPrsdPwbJWr1d81hITr"",""model_id"":""eleven_v3"",""text"":""[reflective] [slowly] Tothom està vivint el mateix moment… però no tothom el viu de la mateixa manera. [pause] [warmly] Com compartiries aquest espai perquè tothom en pogués gaudir?""}]","[{""part"":1,""speaker"":""narrator"",""voice_id"":""Nh2zY9kknu6z4pZy6FhD"",""model_id"":""eleven_v3"",""text"":""[excited] ¡La música llena la plaza! El grupo de Mar ya ha empezado a tocar. Algunas personas bailan, otras siguen el ritmo con las palmas y cada vez se acerca más gente.\n[short pause] [calmly] Ferran sigue atendiendo a los clientes de su terraza, mientras Mar disfruta viendo cómo el público se entusiasma con sus canciones. [softly] Entre la gente está Laia. Ella también quiere disfrutar del concierto, pero encontrar un lugar accesible desde donde escuchar la música no resulta tan sencillo. El público ocupa gran parte de la plaza.""},{""part"":2,""speaker"":""laia"",""voice_id"":""ypIbR1aohyRSdDv25DPr"",""model_id"":""eleven_v3"",""text"":""[softly] [earnestly] Yo también quiero quedarme. Solo necesito un sitio desde el que oír la música sin quedar en medio del paso.""},{""part"":2,""speaker"":""ferran"",""voice_id"":""tPj27q4aRdkqwcZ2tKGY"",""model_id"":""eleven_v3"",""text"":""[matter of fact] Si la gente se dispersa, pierdo la tarde. El concierto me llena la terraza; necesito que el público se quede cerca.""},{""part"":2,""speaker"":""mar"",""voice_id"":""8gK5gnQBZnJWm1ta8R8X"",""model_id"":""eleven_v3"",""text"":""[passionately] [excited] Que no se vayan ahora. Hemos esperado todo el día para compartir estas canciones.""},{""part"":2,""speaker"":""narrator"",""voice_id"":""Nh2zY9kknu6z4pZy6FhD"",""model_id"":""eleven_v3"",""text"":""[reflective] [slowly] Todos están viviendo el mismo momento… pero no todos lo viven de la misma manera. [pause] [warmly] ¿Cómo compartirías este espacio para que todo el mundo pudiera disfrutar de él?""}]"
