@@ -49,6 +49,10 @@ El text lliure, el nom real, les respostes brutes del model i les claus queden f
 
 El servidor coneix els identificadors i l'ordre del catàleg. Rep el mínim context necessari per distingir les accions disponibles. El catàleg del servidor fixa escena, actors i opcions. Les dues escenes admeten les mateixes accions internes independentment dels records de la partida anterior dins de cada escena; la condició de pas_obert només modifica la conseqüència. La resposta del model conté status i, si escau, actionId. Zod i la validació semàntica rebutgen camps inesperats, combinacions incoherents o id aliens a l'escena. A la pantalla només es renderitza text del catàleg.
 
+**Nota d'implementació per a A.** La funció compartida `parseInterpretResponse(request, payload)` de `src/contracts/interpret.ts` valida una resposta HTTP 200 abans que la pantalla la presenti. Rep la petició original i el JSON rebut. Retorna la resposta tipada si el `requestId` coincideix i el resultat té la forma prevista. Rebutja amb un error de validació una acció d'una altra escena, un `clarify` amb acció o una resposta amb camps inesperats. La confirmació del jugador continua sent un pas posterior.
+
+**Exemples simulats per a la pantalla.** Per a la petició `{"requestId":"demo-1","sceneId":"terrassa","locale":"ca","text":"Podem moure una taula?"}`, la resposta esperada és `{"requestId":"demo-1","status":"matched","actionId":"pactar_pas"}`. Si el text és ambigu, com ara «Fem alguna cosa», una segona petició amb `requestId` igual a `demo-2` pot rebre `{"requestId":"demo-2","status":"clarify"}`.
+
 **Exemples d'acceptació del contracte.**
 
 | Escena i text | Resultat esperat | Efecte abans de confirmar |
