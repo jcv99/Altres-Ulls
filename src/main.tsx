@@ -390,6 +390,7 @@ function App() {
       visible={screen === 'game'}
       showArtwork={showArtwork && screen === 'game'}
       historyOpen={historyOpen}
+      characterProfileOpen={Boolean(character)}
       onGoHome={goHome}
       onNewGame={chooseSituation}
       onShowCharacters={() => setScreen('characters')}
@@ -484,6 +485,7 @@ function Game({
   visible,
   showArtwork,
   historyOpen,
+  characterProfileOpen,
   onGoHome,
   onNewGame,
   onShowCharacters,
@@ -495,6 +497,8 @@ function Game({
   visible: boolean;
   showArtwork: boolean;
   historyOpen: boolean;
+  // Reflects the native profile dialog so pending proposal focus can retry after dismissal.
+  characterProfileOpen: boolean;
   onGoHome: () => void;
   onNewGame: () => void;
   onShowCharacters: () => void;
@@ -557,8 +561,6 @@ function Game({
     () => memory && scene.audio ? buildSceneBeats(scene.id, locale, scene.script[locale], undefined, scene.audio) : undefined,
     [scene.id, locale, scene.script, memory, scene.audio],
   );
-  // Ofereix el clip de l’acció i l’idioma actius quan HEAD confirma que és un MP3 servit.
-  // Una resposta pendent, absent o obsoleta conserva només la narració sintètica.
   const consequences = useMemo(() => {
     if (save.phase !== 'consequences' || !outcome) return null;
     const action = findAction(catalog, outcome.event.actionId)!;
@@ -588,14 +590,16 @@ function Game({
   const recordingRequest = useMemo(() => visible && recordingUrl ? { url: recordingUrl, sceneId: save.sceneId } : null,
     [visible, recordingUrl, save.sceneId]);
   const [availableRecording, setAvailableRecording] = useState<typeof recordingRequest>(null);
+  // Ofereix el clip de l’acció i l’idioma actius quan HEAD confirma que és un MP3 servit.
+  // Una resposta pendent, absent o obsoleta conserva només la narració sintètica.
+  // La neteja i la cancel·lació de la partida han d’invalidar respostes pendents.
   useEffect(() => {
     if (!recordingRequest || runSignal.aborted) return;
     const controller = new AbortController();
-    const signal = AbortSignal.any([runSignal, controller.signal]);
-    void fetch(recordingRequest.url, { method: 'HEAD', signal }).then((response) => {
+    void fetch(recordingRequest.url, { method: 'HEAD', signal: controller.signal }).then((response) => {
       const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
       const length = response.headers.get('content-length');
-      if (!signal.aborted && response.ok && type === 'audio/mpeg' && (length === null || Number(length) > 0)) {
+      if (!controller.signal.aborted && !runSignal.aborted && response.ok && type === 'audio/mpeg' && (length === null || Number(length) > 0)) {
         setAvailableRecording(recordingRequest);
       }
     }).catch(() => {});
@@ -672,7 +676,7 @@ function Game({
   }, [proposalActionId]);
 
   useEffect(() => {
-    if (!visible || historyOpen || settingsOpen || !proposalFocusPending.current) return;
+    if (!visible || historyOpen || settingsOpen || characterProfileOpen || !proposalFocusPending.current) return;
     // Let native dialogs restore their opener before moving to a proposal that arrived while open.
     const frame = requestAnimationFrame(() => {
       if (document.querySelector('dialog:modal') || !proposalHeadingRef.current) return;
@@ -681,7 +685,7 @@ function Game({
       proposalHeadingRef.current.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [visible, historyOpen, settingsOpen, proposalActionId, blockedReason, copy]);
+  }, [visible, historyOpen, settingsOpen, characterProfileOpen, proposalActionId, blockedReason, copy]);
 
   useEffect(() => {
     if (retryAt === undefined) {

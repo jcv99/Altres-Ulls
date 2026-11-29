@@ -274,6 +274,34 @@ test('pending interpretation keeps the textarea focusable and announces once', a
   await expect(page.getByRole('button', { name: /Confirmar decisió/ })).toBeVisible();
 });
 
+test('matched proposal waits for the character profile to close before announcing and focusing', async ({ page }) => {
+  const catalog = await openWelcome(page);
+  const flow = placaFlow(catalog);
+  let releaseResponse!: () => void;
+  const responseGate = new Promise<void>((resolve) => { releaseResponse = resolve; });
+  await mockInterpretations(page, flow, async (route, request, actionId) => {
+    await responseGate;
+    await fulfillMatched(route, request.requestId, actionId);
+  });
+  await startPlaca(page, catalog, flow);
+  await submitProposal(page);
+  await page.locator('.dialogue-character-button').first().click();
+  const close = page.getByRole('dialog').getByRole('button', { name: 'Tanca' });
+  await expect(close).toBeFocused();
+
+  releaseResponse();
+  const heading = page.locator('.matched-confirm h2');
+  const announcer = page.locator('#a11y-announcer-polite');
+  const message = 'Proposta llesta per revisar i confirmar.';
+  await expect(heading).toBeVisible();
+  await expect(close).toBeFocused();
+  await expect(announcer).not.toHaveText(message);
+
+  await page.keyboard.press('Escape');
+  await expect(heading).toBeFocused();
+  await expect(announcer).toHaveText(message);
+});
+
 test('matched proposal focuses its heading and write-else restores textarea focus', async ({ page }, testInfo) => {
   const catalog = await openWelcome(page);
   const flow = placaFlow(catalog);
