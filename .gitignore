@@ -46,3 +46,7 @@ Archive.tar.gz
 /trailer/skills-lock.json
 __pycache__/
 *.py[cod]
+
+# Local fuzzing tools and reports
+/docs/fuzz/
+/scripts/fuzz/
