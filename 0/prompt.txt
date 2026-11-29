@@ -1,0 +1,5 @@
+fix this 2 issues : [Slop](https://entire.com/gh/jcv99/-/agents/01M8J6589YNFZHA1JDE0E2RKWH)2m ago
+A 52 MB PowerPoint file is committed to the repository root. Every clone will carry it permanently, and the repo has no Git LFS setup and does not reference the file anywhere. Link to it from the README or store it through LFS or a release asset instead.
+[Slop](https://entire.com/gh/jcv99/-/agents/01M8J6589YNFZHA1JDE0E2RKWH)2m ago
+This commit adds `typed.jpg`, `proposal.jpg`, `access.jpg`, `night.jpg`, `recorded-playback.jpg`, `concert-open-dialogue.jpg` and `concert-detour-dialogue.jpg`. Nothing in `trailer/Gameplay.tsx` or any other composition references them, and `trailer/capture.mjs` no longer creates them. They are dead binaries that conflict with the earlier cleanup and will drift from the real captures, so delete them.
+commit and push to entire after
