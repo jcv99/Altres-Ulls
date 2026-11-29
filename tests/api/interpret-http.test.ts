@@ -102,7 +102,7 @@ test('serves the CSV catalog and passes the same version to the interpreter', as
 
   const response = await fetch(catalogUrl);
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('cache-control'), 'private, no-cache');
   const catalog = catalogSchema.parse(await response.json());
   assert.deepEqual(
     catalog.scenes.filter((scene) => scene.situationId === 'placa').map((scene) => scene.id),

@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import express, { type ErrorRequestHandler } from 'express';
 import type { Catalog } from '../src/content/catalog.ts';
 import { loadCatalog } from './content.ts';
@@ -11,6 +13,20 @@ type AppOptions = {
   // Per defecte llegeix content/ una vegada. index.ts passa un magatzem que vigila els CSV.
   getCatalog?: () => Catalog;
 };
+
+function catalogRepresentation(body: Buffer) {
+  const digest = createHash('sha256').update(body).digest('base64url');
+  return { body, etag: `"${digest}"` };
+}
+
+function encodeCatalog(catalog: Catalog) {
+  const json = Buffer.from(JSON.stringify(catalog));
+  return {
+    catalog,
+    identity: catalogRepresentation(json),
+    gzip: catalogRepresentation(gzipSync(json)),
+  };
+}
 
 // Admitir solo enteros seguros no negativos. Un cero cierra el acceso al proveedor.
 function readLimit(env: NodeJS.ProcessEnv, name: string, fallback: number): number {
@@ -56,6 +72,7 @@ export function createApp({ env = process.env, interpret, getCatalog }: AppOptio
   });
 
   const app = express();
+  let encodedCatalog: ReturnType<typeof encodeCatalog> | undefined;
 
   // La consulta de salud solo lee la configuración local y no consume cuota.
   app.get('/api/health', (request, response) => {
@@ -68,9 +85,22 @@ export function createApp({ env = process.env, interpret, getCatalog }: AppOptio
     });
   });
 
-  // La pantalla en demana una còpia en començar cada partida; no-store perquè vegi les edicions.
-  app.get('/api/catalog', (_request, response) => {
-    response.set('Cache-Control', 'no-store').json(readCatalog());
+  app.get('/api/catalog', (request, response) => {
+    response.vary('Accept-Encoding');
+    const encoding = request.acceptsEncodings('gzip', 'identity');
+    if (encoding !== 'gzip' && encoding !== 'identity') {
+      response.set('Cache-Control', 'no-store').status(406).end();
+      return;
+    }
+
+    // El magatzem manté la referència fins que recarrega un catàleg nou.
+    const catalog = readCatalog();
+    if (encodedCatalog?.catalog !== catalog) encodedCatalog = encodeCatalog(catalog);
+    const { body, etag } = encodedCatalog[encoding];
+
+    response.set('Cache-Control', 'private, no-cache').set('ETag', etag);
+    if (encoding === 'gzip') response.set('Content-Encoding', 'gzip');
+    response.type('application/json; charset=utf-8').send(body);
   });
 
   app.post('/api/interpret',

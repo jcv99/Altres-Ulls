@@ -38,7 +38,7 @@ Els números indiquen un canvi en la satisfacció personal davant de l'escena. V
 
 ## Contingut en CSV
 
-Font única de personatges, escenes, accions, efectes, fets i finals. El servidor els llegeix en arrencar (`server/content.ts`), en valida les referències i construeix el `Catalog` de `src/content/catalog.ts`. El mateix catàleg alimenta el motor, el prompt de Gemini i la pantalla (`GET /api/catalog`, sense memòria cau). Les columnes extres (p. ex. `notes`) s'ignoren. Els identificadors només poden tenir `a-z`, `0-9` i `_`. Els textos `_ca` i `_es` són obligatoris, excepte `text_*` dels finals.
+Font única de personatges, escenes, accions, efectes, fets i finals. El servidor els llegeix en arrencar (`server/content.ts`), en valida les referències i construeix el `Catalog` de `src/content/catalog.ts`. El mateix catàleg alimenta el motor, el prompt de Gemini i la pantalla (`GET /api/catalog`, amb revalidació abans de cada partida nova). Les columnes extres (p. ex. `notes`) s'ignoren. Els identificadors només poden tenir `a-z`, `0-9` i `_`. Els textos `_ca` i `_es` són obligatoris, excepte `text_*` dels finals.
 
 | Fitxer | Columnes | Regles |
 |---|---|---|
@@ -69,7 +69,7 @@ El text lliure, el nom real, les respostes brutes del model i les claus queden f
 |---|---|---|
 | POST /api/interpret | requestId opac, sceneId, locale, text entre 1 i 280 caràcters després de retallar espais, i `mode` opcional (`strict` o `lenient`; absent equival a `strict`); cap camp d'instruccions ni llista d'accions del client | 200 amb requestId i status matched + actionId permès + reason (1–300 caràcters, explicació de Gemini en l'idioma de la petició), o status clarify sense actionId ni reason. El client localitza el missatge. 400 entrada invàlida, 413 cos massa gran, 429 límit, 503 proveïdor indisponible o sortida invàlida, 504 termini exhaurit. Els errors contenen code i requestId si és vàlid. |
 | GET /api/health | Sense paràmetres | 200, `Cache-Control: no-store`, `status: "ok"` i `aiConfigured` booleà. Inclou `model` quan està configurat i `retryAfterSeconds` quan la finestra local de la IP està plena i es renovarà. Consultar la ruta no consumeix quota. L’accés al model es verifica amb una interpretació real. |
-| GET /api/catalog | Sense paràmetres | 200 amb el `Catalog` vigent construït des de `content/*.csv`, amb `Cache-Control: no-store`. Una petició d'interpretació amb un `sceneId` absent del catàleg rep 400 `INVALID_REQUEST` sense cridar Gemini. |
+| GET /api/catalog | Sense paràmetres, amb revalidació HTTP opcional | Retorna el `Catalog` vigent construït des de `content/*.csv`. Amb `Cache-Control: private, no-cache` i un `ETag`, una partida nova comprova la frescor i el servidor pot retornar 304 sense cos. La resposta varia amb `Accept-Encoding`. Admet gzip i JSON sense comprimir, amb un `ETag` per representació. Si el client rebutja totes dues codificacions, rep 406. Una petició d'interpretació amb un `sceneId` absent del catàleg rep 400 `INVALID_REQUEST` sense cridar Gemini. |
 
 A Express, el límit del cos JSON és de 16 KiB. Els codis d'error estables són `INVALID_REQUEST` (400), `PAYLOAD_TOO_LARGE` (413), `RATE_LIMITED` (429), `AI_UNAVAILABLE` (503) i `AI_TIMEOUT` (504). Un 429 inclou la capçalera `Retry-After` quan es coneix el temps d'espera. El límit total de la demo dura fins al reinici del procés.
 

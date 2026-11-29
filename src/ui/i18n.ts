@@ -65,6 +65,7 @@ const ca = {
     intro: 'Cada situació dura fins a tres dies, de matí i de vespre. Algunes decisions es poden prendre qualsevol dia, però triar-ne una en tanca d’altres.',
     details: (names: string, days: number, scenes: number) => `${names} — ${days} ${days === 1 ? 'dia' : 'dies'}, ${scenes} moments`,
     start: 'Començar',
+    retry: 'Torna a carregar les situacions',
   },
   replacement: {
     title: 'Vols substituir la partida actual?',
@@ -238,6 +239,7 @@ const es: InterfaceMessages = {
     intro: 'Cada situación dura hasta tres días, por la mañana y por la tarde. Algunas decisiones se pueden tomar cualquier día, pero elegir una cierra otras.',
     details: (names, days, scenes) => `${names} — ${days} ${days === 1 ? 'día' : 'días'}, ${scenes} momentos`,
     start: 'Comenzar',
+    retry: 'Volver a cargar las situaciones',
   },
   replacement: {
     title: '¿Quieres sustituir la partida actual?',

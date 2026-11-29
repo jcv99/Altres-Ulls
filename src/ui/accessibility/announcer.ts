@@ -5,8 +5,11 @@ export function announce(message: string, priority: 'polite' | 'assertive' = 'po
   const id = priority === 'assertive' ? assertiveAnnouncerId : politeAnnouncerId;
   const region = document.getElementById(id);
   if (!region) return;
+  const language = document.documentElement.lang;
   region.textContent = '';
   window.requestAnimationFrame(() => {
+    // Keep one-shot messages in their original language when the interface switches.
+    region.lang = language;
     region.textContent = message;
   });
 }

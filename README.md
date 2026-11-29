@@ -31,7 +31,7 @@ npm ci
 npm run dev
 ```
 
-Obriu http://127.0.0.1:5173. El servidor exposa `GET /api/health`.
+Obriu http://127.0.0.1:5173. El servidor exposa `GET /api/health`. En desenvolupament, Vite serveix les actualitzacions en calent al mateix port HTTP que el joc. Podeu establir `PORT` per executar una segona instància de proves.
 
 Versió compilada:
 

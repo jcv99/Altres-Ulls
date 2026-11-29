@@ -165,12 +165,14 @@ test('dictation announces listening and completion and keeps the proposal editab
   await startPlaca(page, catalog, placaFlow(catalog));
   const proposal = page.getByRole('textbox', { name: 'Escriu la teva proposta' });
   const status = page.locator('.dictation-status');
-  await proposal.fill('Jo');
+  await page.getByRole('button', { name: 'Enviar proposta' }).click();
+  await expect(proposal).toHaveAttribute('aria-invalid', 'true');
   await page.getByRole('button', { name: 'Dicta', exact: true }).click();
   await expect(status).toHaveText('El micròfon està escoltant.');
   await expect(proposal).toBeEditable();
-  await page.evaluate(() => window.dictationMock.result('parlaria'));
+  await page.evaluate(() => window.dictationMock.result('Jo parlaria'));
   await expect(proposal).toHaveValue('Jo parlaria');
+  await expect(proposal).toHaveAttribute('aria-invalid', 'false');
   await page.getByRole('button', { name: 'Atura el dictat', exact: true }).click();
   await expect(status).toHaveText('El dictat s’ha aturat.');
   expect(await page.evaluate(() => window.dictationMock.lang)).toBe('ca-ES');

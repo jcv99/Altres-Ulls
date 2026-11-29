@@ -221,3 +221,15 @@ Les regressions d'aquesta auditoria viuen a `tests/e2e/readability.spec.ts` (6 p
 comptador de caràcters fora de la descripció accessible, els glifs decoratius, la mida mínima de text,
 la superfície opaca de l'etiqueta del lloc, la mida dels objectius i la pèrdua de la informació de lloc
 en mode lectura.
+
+## Correccions de la revisió del reproductor
+
+- En mode lectura o amb les imatges decoratives amagades, el reproductor conserva els textos, el lloc i els controls sense sol·licitar les il·lustracions amagades. Tornar a mostrar-les recupera les imatges de la pantalla actual i conserva el focus.
+- El formulari marca el camp com a invàlid si s'envia una proposta buida. Una interrupció del servei conserva la proposta i el termini de reintent. Els avisos visibles segueixen l'idioma actiu i l'explicació de Gemini porta la marca de l'idioma original.
+- Si falla la llista de situacions, el jugador pot reintentar-ho amb teclat des de la mateixa pantalla. Quan arriba la llista, el focus passa del botó de reintent al títol. Si el jugador ja està als ajustos, el focus s'hi queda.
+
+A Chromium, a 360 px amb el mode de lectura desat, una prova local amb 200 kB/s de baixada i 80 ms de latència va passar de 2,94 s a 0,22 s entre triar la plaça i poder escriure. La primera transferència del catàleg va baixar de 524.978 a 131.532 bytes. La segona va rebre un 304 sense cos i la il·lustració amagada de 248.178 bytes va deixar de generar cap petició. Els temps corresponen a aquest recorregut i perfil de xarxa.
+
+En una sessió aïllada d'Orca amb Chromium s'ha comprovat al registre de sortida de parla l'avís d'una fallada 503 simulada en català i castellà, i el nom del botó de reintent en enfocar-lo amb teclat. La pronúncia de la veu, NVDA i VoiceOver queden pendents de prova.
+
+Han passat el build de producció, les 107 proves de Node i les 41 proves de navegador. Les 39 escombrades axe no han retornat infraccions. Un recorregut per cadascuna de les 11 situacions en cada idioma ha arribat als 22 epílegs corresponents, amb 124 decisions confirmades i interpretacions simulades.
