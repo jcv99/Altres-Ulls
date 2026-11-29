@@ -15,12 +15,18 @@ const shortCues = timing.cues
     endFrame: cue.endFrame - edit.dialogue.sourceStart + edit.dialogue.from,
   }));
 
-function TerraceConflict({ short = false }: { short?: boolean }) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const speaker = timing.cues.findLast((cue) => cue.startFrame <= frame + 7 * fps)?.speaker;
+function TerraceConflict({ sourceStart, short = false }: { sourceStart: number; short?: boolean }) {
+  const sourceFrame = useCurrentFrame() + sourceStart;
+  const cue = timing.cues.findLast(({ startFrame }) => startFrame <= sourceFrame);
+  const speaker = cue?.speaker;
 
-  return <Conflict speaker={speaker === 'Laia' || speaker === 'Ferran' || speaker === 'Mar' ? speaker : null} short={short} />;
+  return (
+    <Conflict
+      speaker={speaker === 'Laia' || speaker === 'Ferran' || speaker === 'Mar' ? speaker : null}
+      short={short}
+      speakerElapsedFrames={cue && sourceFrame - cue.startFrame}
+    />
+  );
 }
 
 function Subtitles({ cues }: { cues: typeof timing.cues }) {
@@ -52,11 +58,14 @@ function Subtitles({ cues }: { cues: typeof timing.cues }) {
 
 export function LongTrailer() {
   const { fps } = useVideoConfig();
+  const dialogueStart = 7 * fps;
 
   return (
     <AbsoluteFill lang="ca" style={{ backgroundColor: '#152623' }}>
-      <Sequence name="Una mateixa ciutat" durationInFrames={7 * fps}><Hook /></Sequence>
-      <Sequence name="Tres mirades" from={7 * fps} durationInFrames={12 * fps}><TerraceConflict /></Sequence>
+      <Sequence name="Una mateixa ciutat" durationInFrames={dialogueStart}><Hook /></Sequence>
+      <Sequence name="Tres mirades" from={dialogueStart} durationInFrames={12 * fps}>
+        <TerraceConflict sourceStart={dialogueStart} />
+      </Sequence>
       <Sequence name="Les teves paraules" from={19 * fps} durationInFrames={13 * fps}><Decision /></Sequence>
       <Sequence name="Dues conseqüències" from={32 * fps} durationInFrames={12 * fps}><Consequences /></Sequence>
       <Sequence name="Una ciutat viva" from={44 * fps} durationInFrames={10 * fps}><City /></Sequence>
@@ -78,7 +87,7 @@ export function Trailer() {
         <ScoreExcerpt sourceStart={0} duration={opening.to} />
       </Sequence>
       <Sequence name="Tres mirades" from={dialogue.from} durationInFrames={dialogue.to - dialogue.from}>
-        <TerraceConflict short />
+        <TerraceConflict sourceStart={dialogue.sourceStart} short />
         <ScoreExcerpt sourceStart={dialogue.sourceStart} duration={dialogue.to - dialogue.from} />
       </Sequence>
       <Sequence name="Les teves paraules" from={decision.from} durationInFrames={decision.to - decision.from}>

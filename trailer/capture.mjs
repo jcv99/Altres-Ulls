@@ -73,7 +73,6 @@ async function liveDecision() {
       await page.keyboard.insertText(letter);
       await hold(letter === ' ' ? 65 : 40);
     }
-    await shot(page, 'typed');
     await hold(550);
     const responsePromise = page.waitForResponse((response) => response.url().endsWith('/api/interpret') && response.request().method() === 'POST', {timeout: 30_000});
     await send.click();
@@ -89,7 +88,6 @@ async function liveDecision() {
     await confirm.waitFor();
     await scrollTo(page, confirm, 555);
     const proposed = stamp();
-    await shot(page, 'proposal');
     await hold(2300);
     await confirm.click();
     await page.getByRole('heading', {level: 1, name: 'Què ha canviat'}).waitFor();
@@ -109,7 +107,11 @@ async function liveDecision() {
   const lf = times.sent + 0.35;
   const rf = Math.max(lf, times.proposed - 0.4);
   const filters = `[0:v]trim=start=${times.typing}:end=${lf},setpts=PTS-STARTPTS[a];[0:v]trim=start=${rf}:end=${times.end},setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1:a=0[out]`;
-  const render = spawnSync('rtk', ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', source, '-filter_complex', filters, '-map', '[out]', '-c:v', 'libvpx-vp9', '-crf', '24', '-b:v', '0', join(destination, 'decision.webm')], {stdio: 'inherit'});
+  const render = spawnSync('ffmpeg', [
+    '-hide_banner', '-loglevel', 'error', '-y', '-i', source,
+    '-filter_complex', filters, '-map', '[out]',
+    '-c:v', 'libvpx-vp9', '-crf', '24', '-b:v', '0', join(destination, 'decision.webm'),
+  ], {stdio: 'inherit'});
   if (render.status !== 0) throw render.error ?? new Error('Capture encoding failed.');
   await rm(temporary, {recursive: true, force: true});
 }
@@ -129,7 +131,6 @@ async function captureConcert(actionId, name, expectedMemory, expectedNarration)
     await topOfScene(page);
     await shot(page, name);
     await detail(page, `${name}-memory`, page.locator('.story-memory'), 5);
-    await detail(page, `${name}-dialogue`, narration.locator('.dialogue-text'), 9);
     console.log(`${name}: ${expectedMemory} · ${expectedNarration}`);
   } finally {
     await page.close();
@@ -164,14 +165,19 @@ async function captureScene(title, name, locale, configure) {
 }
 
 async function capturePlayback() {
-  await captureScene('La plaça és de tothom', 'recorded-playback', 'ca', async (page) => {
+  const page = await browser.newPage({viewport});
+  try {
+    await openSituation(page, 'La plaça és de tothom');
     const laia = page.locator('.dialogue-card').filter({hasText: 'Només vull passar.'});
     await laia.getByRole('button', {name: /Reprodueix/}).click();
     await page.locator('.narration-status').filter({hasText: /En reproducció.*Laia/}).waitFor();
     await laia.getByRole('button', {name: /Pausa/}).waitFor();
     await topOfScene(page);
     await detail(page, 'recorded-playback-detail', laia, 4);
-  });
+    console.log(`recorded-playback-detail: ${await page.locator('h1').innerText()}`);
+  } finally {
+    await page.close();
+  }
 }
 
 async function captureAccess() {
@@ -187,10 +193,10 @@ async function captureAccess() {
     await dialog.evaluate((element) => { element.scrollTop = 0; });
     const motion = await dialog.getByRole('radio', {name: 'Redueix el moviment'}).boundingBox();
     const overlay = await dialog.boundingBox();
-    const accessClip = {x: Math.floor(overlay.x - 14), y: Math.floor(overlay.y), width: Math.ceil(overlay.width + 28), height: Math.ceil(motion.y + motion.height + 35 - overlay.y)};
-    await shot(page, 'access', accessClip);
-    await shot(page, 'access-text', {x: accessClip.x, y: accessClip.y, width: accessClip.width, height: 390});
-    await shot(page, 'access-motion', {x: accessClip.x, y: Math.floor(motion.y - 128), width: accessClip.width, height: 183});
+    const x = Math.floor(overlay.x - 14);
+    const width = Math.ceil(overlay.width + 28);
+    await shot(page, 'access-text', {x, y: Math.floor(overlay.y), width, height: 390});
+    await shot(page, 'access-motion', {x, y: Math.floor(motion.y - 128), width, height: 183});
     await dialog.getByLabel('Mida del text', {exact: true}).selectOption('100');
     await page.keyboard.press('Escape');
     const reader = page.getByRole('button', {name: 'Mode de lectura', exact: true});
@@ -220,7 +226,6 @@ try {
       captureConcert('acompanyar', 'concert-detour', 'Volta compartida', "La Laia arriba amb el caminador per l'altre costat de la plaça"),
       captureScene('Calor a la biblioteca', 'library'),
       captureScene('Una gespa per a tothom', 'park'),
-      captureScene('Silenci per dormir', 'night'),
       captureScene('Silenci per dormir', 'night-evening', 'ca', async (page) => {
         await advanceWithFixture(page, 'nit_d1_mati', 'nit_passar', 'Continuo sense intervenir.');
         await page.getByRole('heading', {level: 1, name: "Dia 1, vespre · L'altaveu"}).waitFor();

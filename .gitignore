@@ -36,14 +36,8 @@ Archive.tar.gz
 /public/art/backgrounds/.exports-*/
 /public/art/illust/
 
-# Local trailer tooling and unused capture intermediates
+# Local trailer tooling
 /trailer/.agents/
 /trailer/skills-lock.json
-/trailer/public/capture/access.jpg
-/trailer/public/capture/concert-*-dialogue.jpg
-/trailer/public/capture/night.jpg
-/trailer/public/capture/proposal.jpg
-/trailer/public/capture/recorded-playback.jpg
-/trailer/public/capture/typed.jpg
 __pycache__/
 *.py[cod]

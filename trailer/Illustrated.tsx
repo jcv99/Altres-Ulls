@@ -7,8 +7,6 @@ import blockedPlaza from '../docs/ilustracio/imatges/Vell/placa-terrassa-estret-
 import paintedPlaza from '../docs/ilustracio/imatges/Vell/placa-terrassa-mestra-2304x1296.jpg';
 import masterPlaza from '../docs/ilustracio/imatges/Vell/placa-terrassa-mestra.jpg';
 import concert from '../docs/ilustracio/imatges/Vell/concert.svg';
-import timing from './audio-timing.json';
-import edit from './short-edit.json';
 
 const ink = '#152623';
 const paper = '#f9edcf';
@@ -180,7 +178,11 @@ function Portrait({name, scale}: {name: 'Ferran' | 'Mar'; scale: number}) {
   );
 }
 
-export function Conflict({speaker, short = false}: {speaker: Speaker | null; short?: boolean}) {
+export function Conflict({speaker, short = false, speakerElapsedFrames}: {
+  speaker: Speaker | null;
+  short?: boolean;
+  speakerElapsedFrames?: number;
+}) {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const seconds = frame / fps;
@@ -189,7 +191,6 @@ export function Conflict({speaker, short = false}: {speaker: Speaker | null; sho
   const isFerran = speaker === 'Ferran';
   const backdrop = isMar ? (short ? masterPlaza : concert) : blockedPlaza;
   const drift = interpolate(seconds, [0, 10], [0, 1], clamp);
-  const cueStart = timing.cues.find((cue) => cue.speaker === speaker)?.startFrame ?? edit.dialogue.sourceStart;
 
   return (
     <AbsoluteFill style={{overflow: 'hidden', backgroundColor: ink, color: paper, fontFamily: serif}}>
@@ -203,7 +204,7 @@ export function Conflict({speaker, short = false}: {speaker: Speaker | null; sho
         />
         {!short && speaker === 'Laia' && <LaiaFigure left={1150} top={67} height={884} slide={34 - 52 * drift} />}
         <AbsoluteFill style={{background: 'linear-gradient(90deg, #152623f5 1%, #152623e0 23%, #15262350 54%, transparent 76%), linear-gradient(0deg, #152623ed 0%, #1526237a 15%, transparent 37%)'}} />
-        {short && speaker && <StoryFigure name={speaker} seconds={(frame + edit.dialogue.sourceStart - cueStart) / fps} />}
+        {short && speaker && <StoryFigure name={speaker} seconds={(speakerElapsedFrames ?? frame) / fps} />}
         {!short && speaker === 'Ferran' && <Portrait name="Ferran" scale={1 + 0.08 * drift} />}
         {!short && speaker === 'Mar' && <Portrait name="Mar" scale={1 + 0.08 * drift} />}
         {speaker && (

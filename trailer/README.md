@@ -16,7 +16,7 @@ Cada exportació reserva la següent carpeta numèrica disponible a `out/`. `npm
 
 `npm run preview`, `npm run thumbnail` i `npm run teaser` també creen una carpeta numerada per al fitxer corresponent. El teaser dura 15 segons.
 
-El muntatge de 72 segons es pot obrir des de la carpeta «Arxiu» de Remotion Studio. Els fitxers d’aquest tall són a `out/archive/` i les altres revisions són a les carpetes numerades.
+El muntatge de 72 segons es pot obrir des de la carpeta «Arxiu» de Remotion Studio, amb la composició `AltresUllsTrailer72s`.
 
 ## Fonts i edició
 
@@ -25,4 +25,5 @@ El muntatge de 72 segons es pot obrir des de la carpeta «Arxiu» de Remotion St
 - El tall breu fa servir `laia1.png`, `ferran1.png` i `mar1.png` a la plaça, i els altres deu retrats numerats al pla del repartiment. Podeu substituir un PNG de `docs/ilustracio/imatges/characters-reference-style/` per un altre de proporció 2:3 amb fons transparent i conservar-ne l’encaix.
 - El tram de la decisió enregistra una proposta real a Gemini amb el text «Podríem moure una taula perquè la Laia pugui passar?». S’ha escurçat l’espera de xarxa. El jugador confirma la proposta a la UI abans que el joc mostri els efectes.
 - La comparativa del concert segueix dues partides separades a la UI real. Es reprodueix una interpretació predefinida per a cada branca i el motor aplica les conseqüències habituals després de la confirmació. El muntatge fa servir les captures, les veus i la mescla locals per renderitzar.
-- Per tornar a capturar el joc, amb el servidor engegat i Chromium disponible, executeu `npm run capture -- --b-roll` des de `trailer/`. `npm run capture -- --live-decision` enregistra el torn central amb una crida real al model. Podeu definir `CAPTURE_CHROMIUM` amb el camí del navegador i `CAPTURE_GAME_URL` amb l’adreça del servidor de captura.
+- Per tornar a capturar el joc, amb el servidor engegat i Chromium disponible, executeu `npm run capture -- --b-roll` des de `trailer/`. Podeu definir `CAPTURE_CHROMIUM` amb el camí del navegador i `CAPTURE_GAME_URL` amb l’adreça del servidor de captura.
+- Per capturar el torn central, prepareu l’enregistrador de Chromium amb `npx playwright install ffmpeg` i tingueu `ffmpeg` al `PATH` per codificar `decision.webm`. Executeu `npm run capture -- --live-decision` des de `trailer/`. Aquesta captura fa una crida real al model.

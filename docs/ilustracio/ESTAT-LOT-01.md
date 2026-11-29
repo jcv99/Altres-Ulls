@@ -4,7 +4,9 @@ Data: 2026-11-28. Prompt en anglès a `prompts/`. Els originals d’aquest lot e
 
 Els retrats del web es deriven dels PNG acabats en `1.png` del lot [`characters-reference-style`](imatges/characters-reference-style/). El retrat de la Mar prové de `mar1.png`. Les versions WebP de cos sencer i els retalls de cara són a `public/art/characters/`.
 
-Els fons del web provenen del lot local `backgrounds-reference-style`. Els prompts són a [`fons-escenes.json`](prompts/fons-escenes.json). Cada situació fa servir el WebP amb el seu identificador a `public/art/backgrounds/`. La portada fa servir el fons de la plaça.
+Els 11 fons del web provenen del lot local `imatges/backgrounds-reference-style/`. Cada PNG del lot es correspon, pel mateix identificador de situació, amb el WebP de `public/art/backgrounds/`. Totes les escenes d’una situació comparteixen el seu fons. La portada fa servir `placa.webp`.
+
+[`fons-escenes.json`](prompts/fons-escenes.json) recull 62 prompts per a il·lustracions específiques d’escena. Els identificadors d’escena es vinculen amb els de situació a `content/scenes.csv`. El registre del lot local identifica les imatges resultants per situació i no recull el text exacte dels 11 prompts de generació.
 
 ## Fet
 
