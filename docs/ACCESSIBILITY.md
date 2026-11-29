@@ -211,10 +211,9 @@ Aquest apartat no és un criteri WCAG: és un requisit de producte del projecte 
    si n'hi ha i les targetes en l'ordre visible. Fa servir els canvis efectius de la partida i
    la veu del navegador de l'idioma actiu. S'ha verificat el flux amb veu simulada a Chromium.
    Queda pendent provar la narració sintètica amb les veus del navegador en català i castellà.
-   La frase de l’observació també es pot escoltar amb la veu enregistrada del narrador.
-   El control fa servir l’identificador de l’acció confirmada i l’idioma actiu
-   per reproduir el clip que correspon exactament al text visible. S’ha comprovat a Chromium
-   que es reprodueix un clip enregistrat de cada idioma.
+   La frase de l’observació es pot escoltar amb la veu enregistrada del narrador quan el
+   servidor ofereix el clip per a l’acció confirmada i l’idioma actiu. El text i la veu
+   sintètica del navegador, si està disponible, continuen accessibles sense el clip.
 3. **Els temes són opcionals, no essencials.** El contrast alt canvia els colors, però el mode
    d'alt contrast del sistema operatiu té prioritat sobre la tria del tema.
 4. **El contrast sobre il·lustració depèn de la il·lustració.** Amb la mesura automàtica es comprova el

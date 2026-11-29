@@ -100,7 +100,6 @@ export function availableActions(catalog: Catalog, save: SaveV1, locale: Locale)
     ...(pass ? [pass] : []),
     ...remaining.filter((action) => action.sceneIds.length === 1),
     ...remaining.filter((action) => action.sceneIds.length > 1 && !action.repeatable),
-    ...remaining.filter((action) => action.sceneIds.length > 1 && action.repeatable),
   ]
     .slice(0, 4)
     .sort((left, right) => left.label[locale].localeCompare(right.label[locale], locale))

@@ -265,7 +265,9 @@ test('recorded consequence playback uses only the confirmed action clip in the a
 
   const catalan = 'Àudio enregistrat · Frase de la conseqüència (veu del narrador)';
   const spanish = 'Audio grabado · Frase de la consecuencia (voz del narrador)';
-  await button(`Reprodueix · ${catalan}`).focus();
+  const playCatalan = button(`Reprodueix · ${catalan}`);
+  await expect(playCatalan).toBeVisible();
+  await playCatalan.focus();
   await page.keyboard.press('Enter');
   await expect(audio).toHaveAttribute('src', source('ca'));
   await expect(screen.getByRole('status')).toHaveText('En reproducció');
@@ -287,6 +289,27 @@ test('recorded consequence playback uses only the confirmed action clip in the a
   await button(`Detener · ${spanish}`).click();
   expect(await audio.getAttribute('src')).toBeNull();
   await expect(playSpanish).toBeFocused();
+});
+
+test('missing consequence audio keeps only synthetic narration even when the server returns an HTML fallback', async ({ page }) => {
+  await mockSpeech(page, true);
+  const catalog = await openWelcome(page);
+  const flow = placaFlow(catalog);
+  await mockInterpretations(page, flow);
+  const source = `/narrator/consequences/ca/${flow.actionIds[0]}.mp3`;
+  await page.route(`**${source}`, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }));
+  const probe = page.waitForResponse((response) => response.url().endsWith(source) && response.request().method() === 'HEAD');
+  await startPlaca(page, catalog, flow);
+  await submitProposal(page);
+  await confirmProposal(page);
+
+  await probe;
+  const screen = page.locator('.consequence-page');
+  const synthetic = screen.getByRole('button', { name: 'Reprodueix · Veu sintètica · Conseqüències', exact: true });
+  await synthetic.click();
+  await expect(screen.getByRole('status')).toHaveText('En reproducció');
+  await expect(screen.getByRole('button', { name: /Àudio enregistrat/ })).toHaveCount(0);
+  expect(await screen.locator('audio').getAttribute('src')).toBeNull();
 });
 
 test('dictation announces listening and completion and keeps the proposal editable in both locales', async ({ page }) => {

@@ -557,11 +557,14 @@ function Game({
     () => memory && scene.audio ? buildSceneBeats(scene.id, locale, scene.script[locale], undefined, scene.audio) : undefined,
     [scene.id, locale, scene.script, memory, scene.audio],
   );
+  // Ofereix el clip de l’acció i l’idioma actius quan HEAD confirma que és un MP3 servit.
+  // Una resposta pendent, absent o obsoleta conserva només la narració sintètica.
   const consequences = useMemo(() => {
     if (save.phase !== 'consequences' || !outcome) return null;
     const action = findAction(catalog, outcome.event.actionId)!;
     const actionLabel = action.label[locale];
     const observation = action.observation[locale];
+    const recordingUrl = `/narrator/consequences/${locale}/${action.id}.mp3`;
     const { fact, deltas } = outcome.effects;
     const remembered = fact ? `${copy.consequences.remembered}: ${factLabel(catalog, fact, locale)}` : null;
     const reactions = people.map((person) => {
@@ -576,11 +579,28 @@ function Game({
     ];
     const speechBeats: ScriptBeat[] = [
       { speaker: 'narrator', paragraphs: [actionLabel], src: null },
-      { speaker: 'narrator', paragraphs: [observation], src: `/narrator/consequences/${locale}/${action.id}.mp3` },
+      { speaker: 'narrator', paragraphs: [observation], src: recordingUrl },
       ...remainingParagraphs.map((paragraphs) => ({ speaker: 'narrator', paragraphs, src: null })),
     ];
-    return { actionLabel, observation, remembered, reactions, speechBeats };
+    return { actionLabel, observation, remembered, reactions, speechBeats, recordingUrl };
   }, [save.phase, outcome, catalog, locale, copy.consequences, people]);
+  const recordingUrl = consequences?.recordingUrl;
+  const recordingRequest = useMemo(() => visible && recordingUrl ? { url: recordingUrl, sceneId: save.sceneId } : null,
+    [visible, recordingUrl, save.sceneId]);
+  const [availableRecording, setAvailableRecording] = useState<typeof recordingRequest>(null);
+  useEffect(() => {
+    if (!recordingRequest || runSignal.aborted) return;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([runSignal, controller.signal]);
+    void fetch(recordingRequest.url, { method: 'HEAD', signal }).then((response) => {
+      const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+      const length = response.headers.get('content-length');
+      if (!signal.aborted && response.ok && type === 'audio/mpeg' && (length === null || Number(length) > 0)) {
+        setAvailableRecording(recordingRequest);
+      }
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [recordingRequest, runSignal]);
   const playback = useNarration({
     beats: consequences?.speechBeats ?? beats, originalBeats: consequences ? undefined : originalBeats,
     locale, rate: preferences.narrationRate, voiceURI: preferences.narrationVoiceURI,
@@ -957,7 +977,8 @@ function Game({
           <p className="consequence-lead">{consequences.observation}</p>
           {consequences.remembered && <p className="simulation-note">{consequences.remembered}</p>}
           <div className="narration-tools">
-            <NarrationControls locale={locale} mode="recorded" label={narrationCopy.observation} showLabel playback={playback} />
+            {recordingRequest && recordingRequest === availableRecording &&
+              <NarrationControls locale={locale} mode="recorded" label={narrationCopy.observation} showLabel playback={playback} />}
             {playback.voiceAvailable && <NarrationControls locale={locale} mode="synthetic" label={copy.titles.consequences} showLabel playback={playback} />}
           </div>
           <p className="narration-note">{!playback.synthesisSupported ? narrationCopy.noSynthesis
