@@ -234,8 +234,10 @@ function App() {
     onClick={() => setHistoryOpen(true)}
   >{copy.history.title}</button> : undefined;
   const character = castMember(activeCharacter ?? '');
-  const characterName = (id: string) => available?.catalog.characters.find((c) => c.id === id)?.name
-    ?? id.charAt(0).toUpperCase() + id.slice(1);
+  const gallery = menu?.characters ?? cast.map(({ id, need }) => ({
+    id, name: id.charAt(0).toUpperCase() + id.slice(1), need,
+  }));
+  const characterAvatar = character && lookFor(character.id, 0).avatar;
   let title: string = copy.titles.welcome;
   if (screen === 'characters') title = copy.titles.characters;
   if (screen === 'situations') title = copy.titles.situations;
@@ -269,7 +271,7 @@ function App() {
         <div className="hero-note"><span className="note-line" /> {copy.welcome.note}</div>
       </section>
       <section className="hero-art" aria-label={copy.welcome.artLabel}>
-        <img src="/art/terrassa.svg" alt={copy.welcome.artAlt} />
+        <img src={artFor('placa').image} alt={copy.welcome.artAlt} />
         <div className="art-stamp"><span>{copy.welcome.artPlace}</span><strong>Sant Joan</strong><span>LLEIDA · 41°37′ N</span></div>
         <div className="art-caption"><span className="caption-number" aria-hidden="true">01</span><span><b>{copy.welcome.artCaption}</b><small>{copy.welcome.artDescription}</small></span></div>
         <span className="art-sparkle sparkle-one" aria-hidden="true">✳</span><span className="art-sparkle sparkle-two" aria-hidden="true">✳</span>
@@ -278,18 +280,23 @@ function App() {
 
     {screen === 'characters' && <main id="main-content" className="subpage character-page" tabIndex={-1}>
       <div className="subpage-heading"><button className="back-link" onClick={() => setScreen('welcome')}>{copy.common.back}</button><p className="eyebrow">{copy.characters.eyebrow}</p><h1 tabIndex={-1}>{copy.characters.titleFirst}<br /><em>{copy.characters.titleSecond}</em></h1><p className="subhead">{copy.characters.intro}</p></div>
-      <div className="character-grid">{cast.map((person, index) => {
-        const expanded = expandedCharacter === person.id;
-        const detailsId = `character-details-${person.id}`;
-        const name = characterName(person.id);
-        return <article key={person.id} className={`character-card ${person.color} ${expanded ? 'selected' : ''}`}>
-          <div className="character-art"><img src={person.portrait} alt="" /><span className="character-index" aria-hidden="true">0{index + 1}</span><span className="open-card" aria-hidden="true">{expanded ? '−' : '+'}</span></div>
-          <div className="character-body"><span className="character-role">{person.role[locale]}</span><h2>{name}</h2><p>{person.intro[locale]}</p>
-            <div id={detailsId} className="character-detail" hidden={!expanded}><div><small>{copy.characters.important}</small><p>{person.need[locale]}</p></div><div><small>{copy.characters.expectation}</small><p>{person.hope[locale]}</p></div><blockquote>“{person.quote[locale]}”</blockquote></div>
-            <div className="character-actions">
-              <button className="card-more card-expand-button" aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpandedCharacter(expanded ? null : person.id)}>{expanded ? copy.characters.collapse : copy.characters.expand} <span className="sr-only">· {name}</span><span aria-hidden="true">{expanded ? '−' : '↗'}</span></button>
-              <button className="text-button character-dialog-button" onClick={() => setActiveCharacter(person.id)}>{copy.characters.openDialog(name)}</button>
-            </div>
+      <div className="character-grid">{gallery.map(({ id, name, need }, index) => {
+        const details = castMember(id);
+        const { color, portrait } = lookFor(id, index);
+        const expanded = expandedCharacter === id;
+        const detailsId = `character-details-${id}`;
+        return <article key={id} className={`character-card ${color} ${expanded ? 'selected' : ''}`}>
+          <div className="character-art">{portrait && <img src={portrait} alt="" loading="lazy" />}</div>
+          <div className="character-body">
+            {details && <span className="character-role">{details.role[locale]}</span>}
+            <h2>{name}</h2><p>{details?.intro[locale] ?? need[locale]}</p>
+            {details && <>
+              <div id={detailsId} className="character-detail" hidden={!expanded}><div><small>{copy.characters.important}</small><p>{details.need[locale]}</p></div><div><small>{copy.characters.expectation}</small><p>{details.hope[locale]}</p></div><blockquote>“{details.quote[locale]}”</blockquote></div>
+              <div className="character-actions">
+                <button className="card-more card-expand-button" aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpandedCharacter(expanded ? null : id)}>{expanded ? copy.characters.collapse : copy.characters.expand} <span className="sr-only">· {name}</span><span aria-hidden="true">{expanded ? '−' : '↗'}</span></button>
+                <button className="text-button character-dialog-button" onClick={() => setActiveCharacter(id)}>{copy.characters.openDialog(name)}</button>
+              </div>
+            </>}
           </div>
         </article>;
       })}</div>
@@ -360,7 +367,7 @@ function App() {
     >
       {character && <>
         <button ref={dialogCloseRef} className="modal-close" onClick={() => setActiveCharacter(null)} aria-label={copy.common.close}><span aria-hidden="true">×</span></button>
-        <img src={character.portrait} alt="" /><p className="eyebrow">{character.role[locale]}</p><h2 id="character-dialog-title">{characterName(character.id)}</h2><p>{character.intro[locale]}</p><div><small>{copy.characters.important}</small><p>{character.need[locale]}</p></div><div><small>{copy.characters.modalExpectation}</small><p>{character.hope[locale]}</p></div><blockquote>“{character.quote[locale]}”</blockquote><button className="button button-primary" onClick={chooseSituation}>{copy.common.startStory} <span>→</span></button>
+        {characterAvatar && <img src={characterAvatar} alt="" />}<p className="eyebrow">{character.role[locale]}</p><h2 id="character-dialog-title">{gallery.find((person) => person.id === character.id)?.name ?? character.id}</h2><p>{character.intro[locale]}</p><div><small>{copy.characters.important}</small><p>{character.need[locale]}</p></div><div><small>{copy.characters.modalExpectation}</small><p>{character.hope[locale]}</p></div><blockquote>“{character.quote[locale]}”</blockquote><button className="button button-primary" onClick={chooseSituation}>{copy.common.startStory} <span>→</span></button>
       </>}
     </AccessibleDialog>
     {storageUnavailable && <div className="storage-toast">{copy.storage}</div>}
@@ -470,7 +477,7 @@ function Game({
   const scenePosition = scenes.findIndex((candidate) => candidate.id === scene.id) + 1;
   const people = situationCharacters(catalog, situation.id);
   const look = (id: string) => lookFor(id, people.findIndex((person) => person.id === id));
-  const art = artFor(scene.id, scene.time);
+  const art = artFor(situation.id, scene.id);
   const actionOf = (id: ActionId) => findAction(catalog, id)!;
   const characterName = (id: string) => catalog.characters.find((c) => c.id === id)?.name ?? id;
   const world = deriveWorld(catalog, save.decisions);
@@ -833,10 +840,10 @@ function Game({
         <div className="consequence-heading"><span className="day-pill">{moment} · {copy.consequences.label}</span><p className="eyebrow">{action.label[locale]}</p><h1 ref={headingRef} tabIndex={-1}>{copy.consequences.titleFirst}<br /><em>{copy.consequences.titleSecond}</em></h1><p className="consequence-lead">{action.observation[locale]}</p>{outcome.effects.fact && <p className="simulation-note">{copy.consequences.remembered}: {factLabel(catalog, outcome.effects.fact, locale)}</p>}</div>
         <div className="consequence-art"><img src={art.image} alt="" /><span className="art-caption"><span className="caption-number">✳</span><span><b>{situation.place[locale]}</b><small>{copy.consequences.artCaption}</small></span></span></div>
         <section className="reaction-section"><div className="section-title"><p className="eyebrow">{copy.consequences.voices}</p><h2>{copy.consequences.reactions}</h2></div><div className="reaction-grid">{people.map((person) => {
-          const { color, portrait, role } = look(person.id);
+          const { color, avatar, role } = look(person.id);
           const delta = outcome.effects.deltas[person.id] ?? 0;
           const changeText = delta > 0 ? copy.consequences.increase : delta < 0 ? copy.consequences.decrease : copy.consequences.unchanged;
-          return <article className={`reaction-card ${color}`} key={person.id}><div className="reaction-person">{portrait && <img src={portrait} alt="" />}<div><b>{person.name}</b><small>{role?.[locale] ?? ''}</small></div><span className={`effect ${delta > 0 ? 'positive' : delta < 0 ? 'negative' : ''}`}><span>{changeText}</span> {signed(delta)}</span></div><p>{person.need[locale]}</p></article>;
+          return <article className={`reaction-card ${color}`} key={person.id}><div className="reaction-person">{avatar && <img src={avatar} alt="" />}<div><b>{person.name}</b><small>{role?.[locale] ?? ''}</small></div><span className={`effect ${delta > 0 ? 'positive' : delta < 0 ? 'negative' : ''}`}><span>{changeText}</span> {signed(delta)}</span></div><p>{person.need[locale]}</p></article>;
         })}</div><p className="effects-footnote">{copy.consequences.footnote}</p></section>
         <div className="consequence-next"><span className="next-note">{!upcoming ? copy.consequences.end : upcoming.day === scene.day ? copy.consequences.later : copy.consequences.tomorrow}</span><button className="button button-primary" onClick={continueGame}>{!upcoming ? copy.consequences.discoverEnding : upcoming.day === scene.day ? copy.consequences.continue : copy.consequences.seeTomorrow} <span>→</span></button></div>
       </main>
@@ -848,7 +855,7 @@ function Game({
       <SkipLink label={copy.common.skip} />
       <Topbar locale={locale} onLocaleChange={setLocale} onNewGame={onNewGame} />
       <main id={visible ? 'main-content' : undefined} className="ending-page" tabIndex={-1} hidden={!visible}>
-        <div className="ending-art"><img src="/art/final.svg" alt={copy.ending.artAlt} /><span className="ending-seal">{copy.ending.sealFirst}<br />{copy.ending.sealSecond}</span></div>
+        <div className="ending-art"><img src={art.image} alt="" /><span className="ending-seal">{copy.ending.sealFirst}<br />{copy.ending.sealSecond}</span></div>
         <div className="ending-copy"><p className="eyebrow">{copy.ending.epilogue} · {situation.place[locale].toLocaleUpperCase()}</p><h1 ref={headingRef} tabIndex={-1}>{ending.title[locale]}</h1>{ending.text[locale] && <p>{ending.text[locale]}</p>}
           <div className="ending-recap"><span>{copy.ending.recap}</span>{people.map((person) => <div key={person.id}><b>{person.name} <small>{signed(world.satisfaction[person.id] ?? 0)}</small></b><small>{person.need[locale]}</small></div>)}</div>
           <p className="simulation-note">{copy.ending.facts}: {world.facts.map((fact) => factLabel(catalog, fact, locale)).join(' · ')}</p>
@@ -901,7 +908,7 @@ function Game({
             const transcript = original?.src && original.paragraphs.join('\n') !== beat.paragraphs.join('\n') ? original.paragraphs : undefined;
             const beatLabel = narrationCopy.beat(index, label);
           return <article className={`dialogue-card ${speaker?.color ?? 'narrator-card'} ${highlighted ? 'narration-highlight' : ''} ${expanded ? 'dialogue-expanded' : ''}`} aria-current={active ? 'true' : undefined} key={key}>
-              <div className="dialogue-card-head">{speaker?.portrait ? <img src={speaker.portrait} alt="" /> : <span className="narrator-mark" aria-hidden="true">{speaker ? label.charAt(0) : '✳'}</span>}<div><b>{label}</b><small>{speaker ? (speaker.role?.[locale] ?? copy.story.neighborhood).toLocaleUpperCase() : copy.story.narratorRole}</small></div></div>
+              <div className="dialogue-card-head">{speaker?.avatar ? <img src={speaker.avatar} alt="" /> : <span className="narrator-mark" aria-hidden="true">{speaker ? label.charAt(0) : '✳'}</span>}<div><b>{label}</b><small>{speaker ? (speaker.role?.[locale] ?? copy.story.neighborhood).toLocaleUpperCase() : copy.story.narratorRole}</small></div></div>
               <div id={dialogueId} className="dialogue-text">{transcript && <b>{narrationCopy.currentText}</b>}{beat.paragraphs.map((paragraph, paragraphIndex) => <GuidedParagraph key={`${scene.id}-${locale}-${paragraphIndex}`}>{paragraph}</GuidedParagraph>)}</div>
               {beat.paragraphs.length > 1 && <button className="dialogue-toggle" onClick={() => { if (!active) setExpandedDialogue(expanded ? null : key); }} aria-expanded={expanded} aria-disabled={active || undefined} aria-controls={dialogueId}><small>{expanded ? copy.story.closeText : copy.story.readDialogue} <span aria-hidden="true">{expanded ? '−' : '＋'}</span></small></button>}
               {beat.src && <NarrationControls locale={locale} mode="recorded" label={beatLabel} target={index} playback={playback} />}

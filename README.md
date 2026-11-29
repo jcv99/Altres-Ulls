@@ -42,6 +42,10 @@ npm start
 
 Scripts: `dev`, `check`, `test`, `build`, `start`, `smoke`.
 
+## Tràiler
+
+El tràiler té un projecte Remotion propi dins el repositori. [Guia del tràiler](trailer/README.md).
+
 ## Arquitectura modular
 
 ```
@@ -95,7 +99,7 @@ npm run test:a11y  # Playwright i axe, amb interpretació simulada
 
 La suite d’accessibilitat engega un servidor separat sense clau de Gemini. Si el navegador de proves no està instal·lat, executeu `npx playwright install chromium`. Podeu indicar un executable amb `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. Consulteu el recorregut amb teclat i les comprovacions manuals a [docs/DEMO.md](docs/DEMO.md#recorregut-amb-teclat-i-sense-àudio-del-joc).
 
-CI (GitHub Actions): instal·lació amb lockfile, `check`, `test` i `build` a cada push i pull request. [Workflow](.github/workflows/ci.yml).
+CI (GitHub Actions): instal·lació amb lockfile, `check`, `test`, `build` i `test:a11y` amb Chromium a cada push i pull request. [Workflow](.github/workflows/ci.yml).
 
 Prova real amb quota (servidor engegat):
 

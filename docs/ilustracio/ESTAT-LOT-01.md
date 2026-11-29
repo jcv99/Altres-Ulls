@@ -1,6 +1,10 @@
 # Estat · lot 1 (Laia + terrassa de Sant Joan)
 
-Data: 2026-11-28. Prompts en anglès a `prompts/`. Els originals d'il·lustració es conserven a [`imatges/`](imatges/) com a material de producció.
+Data: 2026-11-28. Prompt en anglès a `prompts/`. Els originals d’aquest lot es conserven a [`imatges/Vell/`](imatges/Vell/).
+
+Els retrats del web es deriven dels PNG acabats en `1.png` del lot [`characters-reference-style`](imatges/characters-reference-style/). El retrat de la Mar prové de `mar1.png`. Les versions WebP de cos sencer i els retalls de cara són a `public/art/characters/`.
+
+Els fons del web provenen del lot local `backgrounds-reference-style`. Els prompts són a [`fons-escenes.json`](prompts/fons-escenes.json). Cada situació fa servir el WebP amb el seu identificador a `public/art/backgrounds/`. La portada fa servir el fons de la plaça.
 
 ## Fet
 
