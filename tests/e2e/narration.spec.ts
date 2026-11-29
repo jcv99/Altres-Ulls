@@ -247,6 +247,9 @@ test('consequence narration reads the confirmed outcome and each reaction in ord
 });
 
 test('recorded consequence playback uses only the confirmed action clip in the active language', async ({ page }) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(AbortSignal, 'any');
+  });
   await mockRecording(page);
   const catalog = await openWelcome(page);
   const flow = placaFlow(catalog);
