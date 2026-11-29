@@ -18,6 +18,10 @@ Estats possibles: `PASS` · `FAIL` · `NOT APPLICABLE` · `NOT TESTED` · `PENDI
 
 ## 1. Mètode i entorn
 
+Tots els diàlegs modals comparteixen la regla de tancament d'`AccessibleDialog`. El component rep un gest del punter i comprova la posició a l'inici i al final respecte dels límits del diàleg. Un clic o toc principal completament al fons crida `onDismiss` i el focus torna al control d'obertura. Els gestos que comencen o acaben dins i els gestos cancel·lats mantenen el diàleg obert. A la confirmació de partida nova, tancar el diàleg conserva la partida desada.
+
+Les proves de Playwright comproven el tancament, els gestos que travessen el límit del diàleg i la restauració del focus al navegador.
+
 | Element | Detall |
 |---|---|
 | Base de codi | `src/main.tsx` (pantalla), `src/ui/accessibility/*` (ajustos, diàlegs, anunciador), `src/ui/narration.ts` i `src/ui/NarrationControls.tsx` (àudio i veu), `src/ui/i18n.ts` (textos CA/ES), `src/accessibility.css` (capa d'accessibilitat sobre `src/styles.css`) |
@@ -75,7 +79,7 @@ Cap defecte P0 (bloqueja completar la partida) s'ha detectat en aquesta auditori
 | 1.3.1 Informació i relacions | A | Estructura de totes les pantalles | Sí | **PASS** | `article` + `h1`/`h2`/`h3`, `fieldset`/`legend`, `label` associat, `aria-expanded` + `aria-controls` (`src/main.tsx:290,310,898`), `main` únic per pantalla | Escombrada axe + revisió manual de l'arbre | — | — | — |
 | 1.3.2 Seqüència significativa | A | Ordre de lectura de l'escena | Sí | **PASS** | L'ordre del DOM coincideix amb l'ordre visual; no hi ha reordenació amb `order` ni `flex-direction: row-reverse` | Revisió manual de l'ordre de lectura | — | — | — |
 | 1.3.3 Característiques sensorials | A | Instruccions de joc i text d'ajuda | Sí | **PASS** | Les instruccions anomenen el control («Escriu la teva proposta», «Enviar proposta», «Confirmar decisió»), no la forma ni la posició | Revisió dels textos (`src/ui/i18n.ts`) | — | — | — |
-| 1.4.1 Ús del color | A | Canvis de satisfacció, llengua activa, mode lectura | Sí | **PASS** | Els canvis indiquen text («Augmenta», «Disminueix», «Sense canvi») i número; llengua i mode lectura amb `aria-pressed` (`src/main.tsx:411,412`) | Revisió manual + escombrada axe | — | — | — |
+| 1.4.1 Ús del color | A | Canvis de satisfacció, llengua activa, mode lectura | Sí | **PASS** | Els canvis indiquen text («Augmenta», «Disminueix», «Sense canvi») a la pantalla de conseqüències. La llengua i el mode de lectura indiquen l’estat amb `aria-pressed` | Revisió manual + escombrada axe | — | — | — |
 | 1.4.2 Control de l'àudio | A | Reproducció de veus i narració | Sí | **PASS** | No hi ha reproducció automàtica: tot comença amb una acció del jugador; hi ha aturar, reprendre i tornar a començar (`src/ui/NarrationControls.tsx:24-31`) | Partida sense àudio + reproducció simulada | — | — | `tests/e2e/narration.spec.ts:20` |
 | 1.4.3 Contrast (mínim) | A | Tot el text, inclòs el que va sobre il·lustracions | Sí | **PASS** (després d'A-02 i A-03) | Mesura runtime sobre el fons real: 0 fallides en 12 pantalles | Mesura per píxels + escombrada axe | P1 | A-02, A-03 | `tests/e2e/readability.spec.ts:115` |
 | 1.4.4 Redimensionar el text | A | Escala de text 100–200 %, zoom del navegador 200 i 400 % | Sí | **PASS** | Preferència de mida de text (`src/ui/accessibility/preferences.ts:11`), zoom real verificat per l'equip | E2E 200 % i 400 % + sessió manual | — | — | `tests/e2e/accessibility.spec.ts:363` |
@@ -105,7 +109,7 @@ Cap defecte P0 (bloqueja completar la partida) s'ha detectat en aquesta auditori
 | 3.1.2 Idioma de les parts | A | Text de la partida | Sí | **PASS** | El contingut narratiu prové del catàleg en l'idioma triat; no hi ha passatges en una tercera llengua que s'hagin de marcar | Revisió de `content/*.csv` | — | — | — |
 | 3.2.1 En el focus | A | Selector de llengua, mode lectura, guia | Sí | **PASS** | Cap canvi de focus provoca canvi de context; la guia de lectura només assenyala un paràgraf | Revisió manual | — | — | — |
 | 3.2.2 En la entrada | A | Selector de llengua, ajustos | Sí | **PASS** | Canviar la llengua no reinicia la partida ni envia cap petició; el mode lectura només canvia la presentació | E2E de persistència | — | — | `tests/e2e/accessibility.spec.ts:569` |
-| 3.2.6 Ajuda coherent | AA | Finestra d'ajustos | Sí | **PASS** | L'ajuda viu en un únic lloc (diàleg d'accessibilitat, camp «Ajuda») i en el mateix ordre relatiu a la barra superior i a la barra de l'escena | Revisió manual | — | — | — |
+| 3.2.6 Ajuda coherent | AA | Finestra d'ajustos | Sí | **PASS** | L'ajuda d'accessibilitat és al camp «Ajuda» del diàleg d'ajustos, accessible en el mateix ordre relatiu a la barra superior i a la barra de l'escena | Revisió manual | — | — | — |
 | 3.3.1 Identificació dels errors | A | Formulari de proposta | Sí | **PASS** | Missatges en text CA/ES que diuen què ha passat, que el text es conserva i què fer (`src/ui/i18n.ts`, camp `story`) + `aria-invalid` | E2E d'error | — | — | `tests/e2e/accessibility.spec.ts:207` |
 | 3.3.2 Etiquetes o instruccions | A | Formulari i ajustos | Sí | **PASS** | El camp té etiqueta accessible amb el límit; cada ajust té etiqueta visible; instruccions del joc visibles abans del formulari | Revisió manual + E2E | — | — | `tests/e2e/readability.spec.ts:64` |
 | 3.3.3 Suggeriment d'error | A | Errors del servei | Sí | **PASS** | Els missatges proposen l'acció («Pots tornar-la a enviar», «Pots tornar al camp de proposta») | Revisió dels textos | — | — | — |
@@ -157,6 +161,8 @@ Cap defecte P0 (bloqueja completar la partida) s'ha detectat en aquesta auditori
 
 ## 6. Accessibilitat narrativa
 
+- **Ressaltat de la narració.** El reproductor indica l'índex del paràgraf actiu. La veu sintètica segueix els límits de text que comunica el navegador. En els clips enregistrats, la posició dins del clip s'estima segons la llargada dels paràgrafs de la transcripció original.
+
 Aquest apartat no és un criteri WCAG: és un requisit de producte del projecte i es revisa igual.
 
 - **Terrassa (dia 1).** El text narratiu situa la plaça, diu que les taules i les cadires deixen un pas
@@ -196,11 +202,18 @@ Aquest apartat no és un criteri WCAG: és un requisit de producte del projecte 
 
 ## 8. Riscos residuals
 
-1. **La via de text lliure depèn del servei.** Després de quatre intents consecutius (respostes `clarify`
-   o coincidències bloquejades), el jugador també pot triar una de les opcions disponibles. Aquesta via
-   encara no s'ha provat amb lector de pantalla.
+1. **La via de text lliure depèn del servei.** El jugador pot obrir les opcions disponibles amb «Ajuda».
+   La llista també apareix després de quatre intents d'aclariment consecutius. Aquesta via encara
+   no s'ha provat amb lector de pantalla.
 2. **Les gravacions són la narració per defecte del personatge.** Si un fitxer MP3 falta o falla, el joc
    ho informa i el text continua disponible: no hi ha informació que existeixi només en àudio.
+   A la pantalla de conseqüències, la lectura voluntària rep l'acció confirmada, el fet recordat
+   si n'hi ha i les targetes en l'ordre visible. Fa servir els canvis efectius de la partida i
+   la veu del navegador de l'idioma actiu. S'ha verificat el flux amb veu simulada a Chromium.
+   Queda pendent provar la narració sintètica amb les veus del navegador en català i castellà.
+   La frase de l’observació es pot escoltar amb la veu enregistrada del narrador quan el
+   servidor ofereix el clip per a l’acció confirmada i l’idioma actiu. El text i la veu
+   sintètica del navegador, si està disponible, continuen accessibles sense el clip.
 3. **Els temes són opcionals, no essencials.** El contrast alt canvia els colors, però el mode
    d'alt contrast del sistema operatiu té prioritat sobre la tria del tema.
 4. **El contrast sobre il·lustració depèn de la il·lustració.** Amb la mesura automàtica es comprova el
@@ -224,9 +237,13 @@ en mode lectura.
 
 ## Correccions de la revisió del reproductor
 
+- Les sis pantalles principals tenen títols i espais més compactes. La pantalla de conseqüències deixa que el títol salti de línia quan cal i, en pantalles estretes, situa les reaccions i el botó de continuació abans de la il·lustració. L’epíleg també situa el text i les accions abans de la imatge. Els ajustos de lectura es distribueixen en dues columnes en pantalles amples al 100% de mida de text.
+- A Chromium, les dues pantalles de conseqüències de la plaça es veuen senceres a 1366 × 768 en català i castellà, amb la disponibilitat de veu sintètica simulada per mostrar tots dos controls de narració. El botó per continuar també es veu sencer en la primera pantalla de conseqüències de cadascuna de les onze situacions, en tots dos idiomes a 1366 × 768. A 390 × 844, el botó de continuació apareix més de 500 px abans. El recorregut per l’inici, la galeria, el selector, les escenes, les conseqüències i l’epíleg no presenta desbordament horitzontal a les amplades de 320, 390, 1024, 1366 i 1920 px. També s’ha comprovat el recorregut a 390 px amb el text al 200% en català i castellà. La prova s’ha fet en un navegador d’escriptori amb mides de pantalla simulades.
 - En mode lectura o amb les imatges decoratives amagades, el reproductor conserva els textos, el lloc i els controls sense sol·licitar les il·lustracions amagades. Tornar a mostrar-les recupera les imatges de la pantalla actual i conserva el focus.
-- El formulari marca el camp com a invàlid si s'envia una proposta buida. Una interrupció del servei conserva la proposta i el termini de reintent. Els avisos visibles segueixen l'idioma actiu i l'explicació de Gemini porta la marca de l'idioma original.
+- El formulari marca el camp com a invàlid si s'envia una proposta buida. Una interrupció del servei conserva la proposta i el termini de reintent. Els avisos visibles segueixen l'idioma actiu i l'explicació de la intel·ligència artificial porta la marca de l'idioma original. Els textos propis del joc i del tràiler fan servir la denominació genèrica, localitzada en català i castellà al joc.
 - Si falla la llista de situacions, el jugador pot reintentar-ho amb teclat des de la mateixa pantalla. Quan arriba la llista, el focus passa del botó de reintent al títol. Si el jugador ja està als ajustos, el focus s'hi queda.
+- Al formulari de proposta, «Ajuda» obre la mateixa llista d'accions disponibles que apareix després de quatre intents d'aclariment. L'obertura manual porta el focus al títol de la llista i la tria segueix el flux habitual de confirmació.
+- A l’escena, el nom i el retrat de cada personatge amb fitxa obren un diàleg amb clic, toc o teclat. El focus passa a «Tanca» i torna al personatge quan es tanca la fitxa amb el botó, amb Esc o fent clic o tocant el fons. La narració i els controls d’àudio són independents.
 
 A Chromium, a 360 px amb el mode de lectura desat, una prova local amb 200 kB/s de baixada i 80 ms de latència va passar de 2,94 s a 0,22 s entre triar la plaça i poder escriure. La primera transferència del catàleg va baixar de 524.978 a 131.532 bytes. La segona va rebre un 304 sense cos i la il·lustració amagada de 248.178 bytes va deixar de generar cap petició. Els temps corresponen a aquest recorregut i perfil de xarxa.
 

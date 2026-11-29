@@ -26,6 +26,67 @@ async function submitAndWait(
   await expect(page.locator('form.story-response')).toHaveAttribute('aria-busy', 'false');
 }
 
+test('scene help shows the available options before any clarification', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'SpeechRecognition', { value: undefined });
+    Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined });
+  });
+  const catalog = await openWelcome(page);
+  const flow = placaFlow(catalog);
+  const requests = await mockInterpretations(page, flow);
+  await startPlaca(page, catalog, flow);
+  await page.setViewportSize({ width: 360, height: 800 });
+
+  const form = page.locator('form.story-response');
+  const options = page.locator('#scene-options');
+  const help = form.getByRole('button', { name: 'Ajuda', exact: true });
+  const proposal = form.getByRole('textbox');
+  await expect(form.getByRole('button', { name: 'Dicta', exact: true })).toHaveCount(0);
+  await expect(options).toBeHidden();
+  await expect(help).toHaveAttribute('aria-expanded', 'false');
+  const box = await help.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+
+  await proposal.fill('Proposta en curs');
+  await page.keyboard.press('Tab');
+  await expect(help).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(help).toHaveAttribute('aria-expanded', 'true');
+  await expect(options.getByRole('heading', { name: interfaceMessages.ca.story.optionsHeading })).toBeFocused();
+  // Un marge del 0,1% absorbeix l'arrodoniment subpíxel del desplaçament.
+  await expect(options).toBeInViewport({ ratio: 0.999 });
+  await expect(proposal).toHaveValue('Proposta en curs');
+  const expectedLabels = flow.scenes[0].actionIds.map((id) => findAction(catalog, id)!.label.ca)
+    .sort((left, right) => left.localeCompare(right, 'ca'));
+  const choices = options.getByRole('button');
+  await expect(choices).toHaveText(expectedLabels);
+  expect(requests).toHaveLength(0);
+
+  await page.getByRole('button', { name: 'ES', exact: true }).click();
+  await expect(form.getByRole('button', { name: 'Ayuda', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await expect(options.getByRole('heading', { name: interfaceMessages.es.story.optionsHeading })).toBeVisible();
+  await page.getByRole('button', { name: 'CA', exact: true }).click();
+
+  await submitAndWait(page, requests, 'clarify');
+  expect(requests[0]?.mode).toBe('strict');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await help.click();
+  await expect(options.getByRole('heading')).toBeFocused();
+  await expect(options).toBeInViewport({ ratio: 0.999 });
+  await page.keyboard.press('Tab');
+  await expect(choices.first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.matched-confirm').getByRole('heading')).toBeFocused();
+  expect(requests).toHaveLength(1);
+  await confirmProposal(page);
+  await continueToNextScene(page, flow.scenes[1]);
+  await expect(help).toHaveAttribute('aria-expanded', 'false');
+  await expect(options).toBeHidden();
+});
+
 test('four clarifications enable lenient mode and neutral preset options', async ({ page }) => {
   const catalog = await openWelcome(page);
   const flow = placaFlow(catalog);
@@ -46,9 +107,13 @@ test('four clarifications enable lenient mode and neutral preset options', async
   expect(requests[3]?.mode).toBe('lenient');
 
   const options = page.locator('section.scene-options');
-  await expect(page.getByRole('heading', {
+  const optionsHeading = page.getByRole('heading', {
     name: interfaceMessages.ca.story.optionsHeading,
-  })).toBeVisible();
+  });
+  await expect(optionsHeading).toBeVisible();
+  await expect(page.getByRole('textbox')).toBeFocused();
+  await page.locator('form.story-response').getByRole('button', { name: 'Ajuda', exact: true }).click();
+  await expect(optionsHeading).toBeFocused();
   await expect(options).toBeVisible();
   for (const labels of Object.values(verdictLabels)) {
     await expect(options).not.toContainText(labels.ca);

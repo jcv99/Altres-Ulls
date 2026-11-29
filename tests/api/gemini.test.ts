@@ -65,7 +65,7 @@ test('sends one structured request with the player text separate from instructio
   assert.equal(body.generationConfig.maxOutputTokens, 512);
   const [matchedSchema, clarifySchema] = body.generationConfig.responseJsonSchema.anyOf;
   assert.deepEqual(matchedSchema.properties.actionId.enum, [
-    'pactar_pas', 'acompanyar', 'seguir',
+    'pactar_pas', 'acompanyar', 'seguir', 'terrassa_comprovar_pas',
   ]);
   assert.deepEqual(matchedSchema.required, ['status', 'actionId', 'reason']);
   assert.match(instructions, /pactar_pas \(valoración buena\)/);
@@ -125,7 +125,7 @@ test('uses the Spanish concert catalogue and accepts clarify without an action',
   assert.match(body.systemInstruction.parts[0].text, /Ceder tu asiento a Laia/);
   assert.match(body.systemInstruction.parts[0].text, /para Laia, Ferran y Mar/);
   assert.deepEqual(body.generationConfig.responseJsonSchema.anyOf[0].properties.actionId.enum, [
-    'proposar_lateral', 'cedir_seient', 'escoltar',
+    'proposar_lateral', 'cedir_seient', 'escoltar', 'concert_fer_lloc',
   ]);
 });
 

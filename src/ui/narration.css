@@ -19,6 +19,24 @@
   font-size: .875rem;
 }
 
+.consequence-heading .narration-controls {
+  flex: 0 1 auto;
+  padding-block: 0;
+}
+
+.consequence-heading .narration-controls > span {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.consequence-heading .narration-tools:has(.narration-controls + .narration-controls) .narration-controls {
+  flex: 1 1 17rem;
+}
+
+.consequence-heading .narration-tools:has(.narration-controls + .narration-controls) .narration-controls > span {
+  flex-basis: 9rem;
+}
+
 .narration-button {
   min-height: 44px;
   min-width: 44px;
@@ -44,9 +62,20 @@
   padding: 0;
 }
 
-.dialogue-card.narration-highlight {
+.dialogue-card p.narration-highlight {
+  background: #ffe79b;
+  color: #252013;
+}
+
+.dialogue-card p.narration-highlight:not(:focus-visible) {
   outline: 2px solid currentColor;
   outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .dialogue-card p.narration-highlight:not(:focus-visible) {
+    outline-color: Highlight;
+  }
 }
 
 .recording-transcript {

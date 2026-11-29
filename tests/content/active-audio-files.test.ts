@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { contentDir, loadCatalog } from '../../server/content.ts';
@@ -30,4 +30,23 @@ test('els clips actius en català i castellà són presents, llegibles i no buit
     const file = join(contentDir, src.slice('/audio/'.length));
     assert.ok(readFileSync(file).byteLength > 0, `Clip buit: ${src}`);
   }
+});
+
+test('les conseqüències amb clips publicats tenen els dos MP3 llegibles i no buits', () => {
+  const catalog = loadCatalog();
+  const root = new URL('../../public/narrator/consequences/', import.meta.url);
+  let recorded = 0;
+
+  for (const action of catalog.actions) {
+    const files = locales.map((locale) => new URL(`${locale}/${action.id}.mp3`, root));
+    // Una acció sense gravació pot fer servir la veu del navegador.
+    if (files.every((file) => statSync(file, { throwIfNoEntry: false }) === undefined)) continue;
+    recorded++;
+    for (const file of files) {
+      assert.ok(statSync(file, { throwIfNoEntry: false })?.isFile(), `Falta el clip: ${file.pathname}`);
+      assert.ok(readFileSync(file).byteLength > 0, `Clip buit: ${file.pathname}`);
+    }
+  }
+
+  assert.ok(recorded > 0, 'El joc ha de publicar clips de conseqüències');
 });

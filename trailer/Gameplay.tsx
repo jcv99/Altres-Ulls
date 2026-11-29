@@ -68,7 +68,7 @@ function DecisionText() {
 
   return (
     <div style={storyBox}>
-      <p style={label}>{typing ? 'La teva proposta' : proposal ? 'Gemini interpreta' : 'Tu confirmes'}</p>
+      <p style={label}>{typing ? 'La teva proposta' : proposal ? 'La intel·ligència artificial interpreta' : 'Tu confirmes'}</p>
       <h2 style={headline}>{typing ? 'No tries només una resposta.' : 'Decideixes què vols fer.'}</h2>
       {typing && (
         <p style={{ margin: '33px 0 0', font: `italic 35px/1.25 ${serif}`, maxWidth: 423 }}>
@@ -260,7 +260,7 @@ export function ShortDecision() {
   const playbackRate = 1.35;
   const sourceTime = useCurrentFrame() / fps * playbackRate;
   const phase = sourceTime < 4.36 ? 0 : sourceTime < 6.76 ? 1 : 2;
-  const labels = ['La teva proposta', 'Gemini interpreta', 'Tu confirmes'];
+  const labels = ['La teva proposta', 'La intel·ligència artificial interpreta', 'Tu confirmes'];
   const titles = ['Què faries?', 'Obrir el pas.', 'Pas obert.'];
 
   return (

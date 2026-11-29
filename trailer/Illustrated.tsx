@@ -265,7 +265,7 @@ function Closing({short}: {short: boolean}) {
       </div>
       <div style={{position: 'absolute', bottom: 115, left: 100, right: 100, color: paper, textAlign: 'center', fontFamily: sans, opacity: creditsIn}}>
         <p style={{fontSize: 29, fontWeight: 700, margin: '0 0 13px'}}>HackEPS 2026 · Repte de la Paeria de Lleida</p>
-        <p style={{fontSize: 24, margin: 0}}>Amb Gemini i ElevenLabs</p>
+        <p style={{fontSize: 24, margin: 0}}>Amb intel·ligència artificial i ElevenLabs</p>
       </div>
     </AbsoluteFill>
   );

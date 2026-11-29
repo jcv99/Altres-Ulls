@@ -6,7 +6,7 @@
 | --- | --- |
 | 00,0–02,5 | La plaça i les dues frases d’obertura. |
 | 02,5–12,2 | Les rèpliques completes de la Laia, en Ferran i la Mar, amb els subtítols al nou temps. |
-| 12,2–18,6 | Captura contínua accelerada del text lliure, la proposta real de Gemini i la confirmació del jugador. |
+| 12,2–18,6 | Captura contínua accelerada del text lliure, la resposta enregistrada de la intel·ligència artificial i la confirmació del jugador. |
 | 18,6–23,2 | Les dues disposicions de la terrassa donen pas a les memòries diferents al mateix concert. |
 | 23,2–25,6 | Un pla del catàleg i l’accessibilitat del joc. |
 | 25,6–29,9 | Títol, lema i crèdits sobre la plaça al capvespre. |

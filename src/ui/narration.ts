@@ -10,6 +10,7 @@ type PlaybackState = {
   mode: NarrationMode;
   target: number | null;
   beat: number;
+  paragraph: number;
   status: NarrationStatus;
 };
 
@@ -49,6 +50,7 @@ export function useNarrationVoices(locale: Locale): SpeechSynthesisVoice[] {
 
 type NarrationOptions = {
   beats: ScriptBeat[];
+  originalBeats?: ScriptBeat[];
   locale: Locale;
   rate: number;
   voiceURI: string | null;
@@ -57,7 +59,17 @@ type NarrationOptions = {
   signal: AbortSignal;
 };
 
-export function useNarration({ beats, locale, rate, voiceURI, settingsOpen, scenePhase, signal }: NarrationOptions) {
+// Both playback modes use text offsets. Synthetic speech counts the separators between paragraphs.
+function paragraphAtOffset(paragraphs: string[], offset: number, separatorLength = 0): number {
+  let nextStart = 0;
+  for (let index = 0; index < paragraphs.length - 1; index++) {
+    nextStart += paragraphs[index].length + separatorLength;
+    if (offset < nextStart) return index;
+  }
+  return Math.max(0, paragraphs.length - 1);
+}
+
+export function useNarration({ beats, originalBeats, locale, rate, voiceURI, settingsOpen, scenePhase, signal }: NarrationOptions) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const active = useRef<Playback | null>(null);
   const [state, setState] = useState<PlaybackState>();
@@ -66,9 +78,13 @@ export function useNarration({ beats, locale, rate, voiceURI, settingsOpen, scen
   const voice = voices.find((candidate) => candidate.voiceURI === voiceURI) ?? voices[0];
   const settings = useRef({ rate, voice });
 
-  function publish(item: Playback, status: NarrationStatus) {
-    item.state = { ...item.state, status };
+  function publish(item: Playback, status: NarrationStatus, paragraph = item.state.paragraph) {
+    item.state = { ...item.state, status, paragraph };
     setState(item.state);
+  }
+
+  function trackParagraph(item: Playback, paragraph: number) {
+    if (item.state.paragraph !== paragraph) publish(item, item.state.status, paragraph);
   }
 
   function clear(audio: HTMLAudioElement | null) {
@@ -142,7 +158,7 @@ export function useNarration({ beats, locale, rate, voiceURI, settingsOpen, scen
     if (!resume) audio.src = source;
     audio.playbackRate = settings.current.rate;
     setError(undefined);
-    publish(item, 'starting');
+    publish(item, 'starting', resume ? item.state.paragraph : 0);
     const attempt = ++item.attempt;
     const isCurrent = () => active.current === item && item.attempt === attempt;
     void audio.play().then(() => {
@@ -156,7 +172,9 @@ export function useNarration({ beats, locale, rate, voiceURI, settingsOpen, scen
     const engine = speechEngine();
     const { rate, voice } = settings.current;
     if (!engine || !voice) return fail(item);
-    const utterance = new SpeechSynthesisUtterance(beats[item.state.beat].paragraphs.join('\n\n'));
+    const paragraphs = beats[item.state.beat].paragraphs;
+    const separator = '\n\n';
+    const utterance = new SpeechSynthesisUtterance(paragraphs.join(separator));
     utterance.lang = voice.lang;
     utterance.voice = voice;
     utterance.rate = rate;
@@ -168,13 +186,18 @@ export function useNarration({ beats, locale, rate, voiceURI, settingsOpen, scen
     utterance.onstart = () => {
       if (isCurrent() && item.state.status !== 'paused') publish(item, 'playing');
     };
+    utterance.onboundary = ({ charIndex }) => {
+      if (isCurrent() && item.state.status === 'playing' && Number.isFinite(charIndex)) {
+        trackParagraph(item, paragraphAtOffset(paragraphs, charIndex, separator.length));
+      }
+    };
     utterance.onend = () => {
       if (isCurrent()) advance(item);
     };
     utterance.onerror = () => {
       if (isCurrent()) fail(item);
     };
-    publish(item, 'starting');
+    publish(item, 'starting', 0);
     engine.speak(utterance);
   }
 
@@ -185,7 +208,7 @@ export function useNarration({ beats, locale, rate, voiceURI, settingsOpen, scen
       publish(item, 'ended');
       return;
     }
-    item.state = { ...item.state, beat: next };
+    item.state = { ...item.state, beat: next, paragraph: 0 };
     item.utterance = undefined;
     if (item.state.status === 'paused') {
       publish(item, 'paused');
@@ -220,7 +243,7 @@ export function useNarration({ beats, locale, rate, voiceURI, settingsOpen, scen
     });
     if (beat === undefined) return;
     stop();
-    const next: Playback = { state: { mode, target, beat, status: 'starting' }, remaining, attempt: 0 };
+    const next: Playback = { state: { mode, target, beat, paragraph: 0, status: 'starting' }, remaining, attempt: 0 };
     active.current = next;
     if (mode === 'recorded') playRecording(next, false);
     else speak(next);
@@ -233,10 +256,25 @@ export function useNarration({ beats, locale, rate, voiceURI, settingsOpen, scen
     }
   }
 
+  function onAudioTimeUpdate() {
+    const item = active.current;
+    const audio = audioRef.current;
+    if (item?.state.mode !== 'recorded' || item.state.status !== 'playing' || !audio) return;
+    const beat = beats[item.state.beat];
+    if (audio.getAttribute('src') !== beat.src) return;
+    const { currentTime, duration } = audio;
+    if (!Number.isFinite(currentTime) || !Number.isFinite(duration) || duration <= 0) return;
+
+    const paragraphs = originalBeats?.[item.state.beat]?.paragraphs ?? beat.paragraphs;
+    if (paragraphs.length < 2) return;
+    const totalLength = paragraphs.reduce((total, paragraph) => total + paragraph.length, 0);
+    if (totalLength > 0) trackParagraph(item, paragraphAtOffset(paragraphs, currentTime / duration * totalLength));
+  }
+
   function onAudioError() {
     const item = active.current;
     if (item?.state.mode === 'recorded' && audioRef.current?.error) recordingFailed(item);
   }
 
-  return { audioRef, state, error, toggle, stop, onAudioEnded, onAudioError, synthesisSupported: Boolean(speechEngine()), voiceAvailable: Boolean(voice) };
+  return { audioRef, state, error, toggle, stop, onAudioEnded, onAudioError, onAudioTimeUpdate, synthesisSupported: Boolean(speechEngine()), voiceAvailable: Boolean(voice) };
 }

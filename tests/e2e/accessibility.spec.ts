@@ -76,6 +76,46 @@ test('welcome has a first-focusable skip link and one main heading', async ({ pa
   await scanAccessibility(page, testInfo, 'welcome');
 });
 
+test('dialogue character profiles open by pointer and keyboard and return focus', async ({ page }, testInfo) => {
+  await openWelcome(page);
+  await page.getByRole('button', { name: /Començar la història/ }).click();
+  await page.getByRole('button', { name: /Començar.*Una gespa per a tothom/ }).click();
+
+  const carme = page.getByRole('button', { name: /^Carme\b/ }).first();
+  await expect(carme).toHaveAccessibleDescription('Obre la fitxa de Carme');
+  await carme.locator('img').click();
+  const profile = page.getByRole('dialog', { name: 'Carme' });
+  await expect(profile).toBeVisible();
+  await expect(profile.getByRole('button', { name: 'Tanca' })).toBeFocused();
+  await scanAccessibility(page, testInfo, 'dialogue-character-profile');
+  await profile.getByRole('heading', { name: 'Carme' }).click();
+  await expect(profile).toBeVisible();
+  await page.mouse.click(1, 1);
+  await expect(profile).toBeHidden();
+  await expect(carme).toBeFocused();
+  await carme.press('Enter');
+  await expect(profile).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(profile).toBeHidden();
+  await expect(carme).toBeFocused();
+
+  const aisha = page.getByRole('button', { name: /^Aisha\b/ }).first();
+  await tabTo(aisha);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Aisha' })).toBeVisible();
+  await page.getByRole('button', { name: 'Tanca', exact: true }).click();
+  await expect(aisha).toBeFocused();
+  await expect(page.locator('.narrator-card button[aria-haspopup="dialog"]')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Mode de lectura', exact: true }).click();
+  await page.getByRole('group', { name: 'Idioma del relat i les veus' }).getByRole('button', { name: 'ES' }).click();
+  const sergi = page.getByRole('button', { name: /^Sergi\b/ }).first();
+  await expect(sergi).toHaveAccessibleDescription('Abrir la ficha de Sergi');
+  await expect(sergi.locator('img')).toHaveCount(0);
+  await sergi.press('Space');
+  await expect(page.getByRole('dialog', { name: 'Sergi' }).getByRole('button', { name: 'Cerrar' })).toBeFocused();
+});
+
 test('character articles expand independently from the detail dialog', async ({ page }, testInfo) => {
   const catalog = await openWelcome(page);
   await page.getByRole('button', { name: /Coneix els protagonistes/ }).click();
@@ -105,6 +145,48 @@ test('character articles expand independently from the detail dialog', async ({ 
   await scanAccessibility(page, testInfo, 'characters-expanded');
   await page.getByRole('button', { name: 'ES', exact: true }).click();
   await expect(nuriaCard.getByText(nuria.need.es, { exact: true })).toBeVisible();
+});
+
+test('every catalog character has localized summary and profile controls', async ({ page }) => {
+  const catalog = await openWelcome(page);
+  await page.getByRole('button', { name: /Coneix els protagonistes/ }).click();
+  const cards = page.locator('article.character-card');
+  const cardFor = (name: string) => cards.filter({ has: page.getByRole('heading', { name, exact: true }) });
+
+  for (const { language, expand, profile } of [
+    { language: 'ca', expand: /^Obre per conèixer-la millor/, profile: 'Obre la fitxa de' },
+    { language: 'es', expand: /^Ábrelo para conocerla mejor/, profile: 'Abrir la ficha de' },
+  ]) {
+    if (language === 'es') await page.getByRole('button', { name: 'ES', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    await expect(cards).toHaveCount(catalog.characters.length);
+    for (const { id, name } of catalog.characters) {
+      const card = cardFor(name);
+      const summary = card.getByRole('button', { name: expand, expanded: false });
+      await expect(summary).toBeEnabled();
+      await expect(summary).toHaveAttribute('aria-controls', `character-details-${id}`);
+      await expect(card.getByRole('button', { name: `${profile} ${name}`, exact: true })).toBeEnabled();
+    }
+  }
+
+  const nuria = cardFor('Núria');
+  const summary = nuria.locator('button[aria-controls="character-details-nuria"]');
+  const details = nuria.locator('#character-details-nuria');
+  await expect(details).toBeHidden();
+  await tabTo(summary);
+  await page.keyboard.press('Enter');
+  await expect(summary).toHaveAttribute('aria-expanded', 'true');
+  await expect(details).toBeVisible();
+
+  const opener = nuria.getByRole('button', { name: 'Abrir la ficha de Núria', exact: true });
+  await page.keyboard.press('Tab');
+  await expect(opener).toBeFocused();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Núria' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
 });
 
 test('situation articles have separate start controls and deliberate focus', async ({ page }, testInfo) => {
@@ -211,7 +293,7 @@ test('matched proposal focuses its heading and write-else restores textarea focu
   await scanAccessibility(page, testInfo, 'matched-proposal');
 
   await page.locator('.story-hud').getByRole('button', { name: 'ES', exact: true }).click();
-  await expect(page.getByText(/Por qué \(explicación de Gemini\)/)).toBeVisible();
+  await expect(page.getByText(/Por qué \(explicación de la inteligencia artificial\)/)).toBeVisible();
   await expect(page.getByText('Resposta determinista de la prova de navegador.', { exact: true })).toHaveAttribute('lang', 'ca');
   await page.getByRole('button', { name: 'Escribir otra cosa' }).click();
   await expect(page.getByRole('textbox', { name: /Escribe tu propuesta/ })).toBeFocused();
@@ -243,11 +325,11 @@ test('clarification and provider failure use stable descriptions and live region
 
   await switchTo('CA');
   await submitProposal(page, 'failure');
-  await expect(page.locator('#proposal-error')).toContainText('Gemini no està disponible ara mateix.');
-  await expect(page.locator('#a11y-announcer-assertive')).toContainText('Gemini no està disponible ara mateix.');
+  await expect(page.locator('#proposal-error')).toContainText('La intel·ligència artificial no està disponible ara mateix.');
+  await expect(page.locator('#a11y-announcer-assertive')).toContainText('La intel·ligència artificial no està disponible ara mateix.');
   await switchTo('ES');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  await expect(page.locator('#proposal-error')).toContainText('Gemini no está disponible ahora mismo.');
+  await expect(page.locator('#proposal-error')).toContainText('La inteligencia artificial no está disponible ahora mismo.');
   await expect(page.locator('#a11y-announcer-assertive')).toHaveAttribute('lang', 'ca');
   await expect(proposal).toHaveValue('failure');
   await expect(proposal).toHaveAttribute('aria-invalid', 'false');
@@ -279,7 +361,7 @@ test('retry countdown survives a language change and availability is announced o
   await expect(countdown).toHaveText('Espera 3 s antes de volver a intentarlo.');
   await expect(page.locator('#proposal')).toHaveValue('retry');
   await expect(page.locator('#proposal')).toHaveAttribute('aria-invalid', 'false');
-  await expect(page.locator('#proposal-error')).toContainText('Gemini ha recibido demasiadas peticiones.');
+  await expect(page.locator('#proposal-error')).toContainText('La inteligencia artificial ha recibido demasiadas peticiones.');
   await expect(submit).toBeDisabled();
   const announcer = page.locator('#a11y-announcer-polite');
   await page.evaluate(() => {
@@ -317,10 +399,8 @@ test('confirming a matched proposal focuses consequences', async ({ page }, test
   await expect(page.locator('.reaction-card')).toHaveCount(3);
   await expect(page.locator('.reaction-person img')).toHaveCount(3);
   await expect(page.locator('.reaction-person img').first()).toHaveAttribute('src', '/art/characters/laia-avatar.webp');
-  for (const effect of await page.locator('.effect').all()) {
-    await expect(effect).toContainText(/Augmenta|Disminueix|Sense canvi/);
-    await expect(effect).toContainText(/[+-]?\d/);
-  }
+  const reactionLabel = /^(Augmenta|Disminueix|Sense canvi)$/;
+  await expect(page.locator('.effect')).toHaveText([reactionLabel, reactionLabel, reactionLabel]);
   await expect(mainHeading(page)).toBeFocused();
   await expect(page.locator('#a11y-announcer-polite')).toHaveText('Conseqüències de la decisió.');
   await scanAccessibility(page, testInfo, 'consequences');
@@ -647,8 +727,22 @@ test('settings survive reload, Spanish locale and a confirmed New Game', async (
   await expect(warning.getByRole('button', { name: 'Conservar la partida actual' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(start).toBeFocused();
-  await page.getByRole('button', { name: /Tornar a la partida actual/ }).click();
+
+  await start.click();
+  await warning.getByRole('button', { name: 'Tanca', exact: true }).click();
+  await expect(warning).toBeHidden();
+  await expect(start).toBeFocused();
+
+  await start.click();
+  await page.mouse.click(1, 1);
+  await expect(warning).toBeHidden();
+  await expect(start).toBeFocused();
+
+  await start.click();
+  await warning.getByRole('button', { name: 'Conservar la partida actual' }).press('Enter');
+  await expect(warning).toBeHidden();
   await expect(page.getByRole('textbox')).toHaveValue(draft);
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeFocused();
   const currentRun = await page.evaluate(() => localStorage.getItem('altres-ulls.save'));
 
   await newGame.click();
@@ -660,7 +754,15 @@ test('settings survive reload, Spanish locale and a confirmed New Game', async (
   await page.locator('.story-hud').getByRole('button', { name: 'ES', exact: true }).click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  await page.getByRole('button', { name: 'Continuar partida' }).click();
+  await page.getByRole('button', { name: /Comenzar la historia/ }).click();
+  await page.locator('.situation-card').filter({
+    has: page.getByRole('heading', { name: situation.title.es, exact: true }),
+  }).getByRole('button', { name: /Comenzar/ }).click();
+  const spanishWarning = page.getByRole('dialog', { name: '¿Quieres sustituir la partida actual?' });
+  await expect(spanishWarning.getByRole('button', { name: 'Cerrar', exact: true })).toBeVisible();
+  await spanishWarning.getByRole('button', { name: 'Conservar la partida actual' }).click();
+  await expect(spanishWarning).toBeHidden();
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeFocused();
   await expect(page.getByRole('button', { name: 'Modo de lectura', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast');
   await page.getByRole('button', { name: 'Accesibilidad', exact: true }).click();
@@ -695,6 +797,10 @@ test('story history displays confirmed catalog entries and returns focus to sett
   await expect(history.getByText(action.observation.ca, { exact: true })).toBeVisible();
   await expect(history.getByText(/Resposta determinista|Aquest text lliure/)).toHaveCount(0);
   await scanAccessibility(page, testInfo, 'confirmed-history');
+  await page.mouse.click(1, 1);
+  await expect(history).toBeHidden();
+  await expect(settings).toBeVisible();
+  await expect(historyButton).toBeFocused();
 });
 
 test('story controls and text pass axe in each theme with and without reader mode', async ({ page }, testInfo) => {
@@ -715,7 +821,37 @@ test('story controls and text pass axe in each theme with and without reader mod
   }
 });
 
-test('narrow touchscreen can open settings and return to the story', async ({ browser }) => {
+test('settings dismiss on a backdrop click and restore focus', async ({ page }) => {
+  await openWelcome(page);
+  const settings = page.getByRole('button', { name: 'Accessibilitat', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Accessibilitat' });
+  await settings.click();
+  await expect(dialog).toBeVisible();
+  const bounds = (await dialog.boundingBox())!;
+  const inside = { x: bounds.x + 3, y: bounds.y + 3 };
+  await page.mouse.click(inside.x, inside.y);
+  await expect(dialog).toBeVisible();
+  await page.mouse.move(inside.x, inside.y);
+  await page.mouse.down();
+  await page.mouse.move(1, 1);
+  await page.mouse.up();
+  await expect(dialog).toBeVisible();
+  await page.mouse.move(1, 1);
+  await page.mouse.down();
+  await page.mouse.move(inside.x, inside.y);
+  await page.mouse.up();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(1, 1);
+  await expect(dialog).toBeHidden();
+  await expect(settings).toBeFocused();
+  await settings.press('Enter');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(settings).toBeFocused();
+});
+
+test('narrow touchscreen dismisses settings, history and character profiles on outside taps', async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 360, height: 800 } });
   try {
     const page = await context.newPage();
@@ -723,13 +859,31 @@ test('narrow touchscreen can open settings and return to the story', async ({ br
     await startPlaca(page, catalog, placaFlow(catalog));
     const controls = page.locator('.story-tools .accessibility-controls button');
     await expectMinimumTargets(controls);
+    const settings = page.getByRole('dialog', { name: 'Accessibilitat' });
+    const historyButton = settings.getByRole('button', { name: 'Historial de la història' });
+    const history = page.getByRole('dialog', { name: 'Historial de la història' });
     await controls.first().tap();
-    await expect(page.getByRole('dialog', { name: 'Accessibilitat' })).toBeVisible();
+    await expect(settings).toBeVisible();
     await expectNoHorizontalOverflow(page);
-    await page.getByRole('dialog').getByRole('button', { name: 'Tanca' }).tap();
+    await historyButton.tap();
+    await expect(history).toBeVisible();
+    await page.touchscreen.tap(1, 1);
+    await expect(history).toBeHidden();
+    await expect(settings).toBeVisible();
+    await expect(historyButton).toBeFocused();
+    await page.touchscreen.tap(1, 1);
+    await expect(settings).toBeHidden();
+    await expect(controls.first()).toBeFocused();
     await controls.nth(1).tap();
     await expect(controls.nth(1)).toHaveAttribute('aria-pressed', 'true');
     await expectNoHorizontalOverflow(page);
+    const laia = page.getByRole('button', { name: /^Laia\b/ }).first();
+    const profile = page.getByRole('dialog', { name: 'Laia' });
+    await laia.tap();
+    await expect(profile).toBeVisible();
+    await page.touchscreen.tap(1, 1);
+    await expect(profile).toBeHidden();
+    await expect(laia).toBeFocused();
   } finally {
     await context.close();
   }

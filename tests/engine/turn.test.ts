@@ -5,6 +5,7 @@ import { findAction, findScene } from '../../src/content/catalog.ts';
 import {
   applyDecision,
   availableActions,
+  blockingDecision,
   continueAfterConsequences,
   deriveWorld,
   newGame,
@@ -90,7 +91,7 @@ test('escoltar depèn del pas obert el dia 1', () => {
   assert.equal(volta.effects.satisfaction.laia, 0);
 });
 
-test('les nou combinacions coincideixen amb el càlcul reconstruït i respecten −3..+3', () => {
+test('les combinacions de la plaça coincideixen amb el càlcul reconstruït i respecten −3..+3', () => {
   for (const day1 of findScene(catalog, 'terrassa')!.actionIds) {
     for (const day2 of findScene(catalog, 'concert')!.actionIds) {
       const first = decide(start(`${day1}-${day2}`), 'terrassa', day1, 'preset');
@@ -98,7 +99,10 @@ test('les nou combinacions coincideixen amb el càlcul reconstruït i respecten 
       const rebuilt = deriveWorld(catalog, second.save.decisions);
 
       assert.deepEqual(rebuilt.satisfaction, second.effects.satisfaction);
-      assert.equal(rebuilt.facts.length, 2);
+      assert.deepEqual(rebuilt.facts, [day1, day2].flatMap((id) => {
+        const fact = findAction(catalog, id)!.addsFact;
+        return fact ? [fact] : [];
+      }));
       for (const value of Object.values(rebuilt.satisfaction)) {
         assert.ok(value >= -3 && value <= 3);
       }
@@ -126,10 +130,7 @@ test('availableActions exclou accions decidides o rivals i conserva les repetibl
   const actions = availableActions(catalog, nextScene, 'ca');
 
   assert.equal(nextScene.sceneId, 'vor_d1_vespre');
-  assert.equal(actions.includes('vor_pacte'), false);
-  assert.equal(actions.includes('vor_queixa'), false);
-  assert.equal(actions.includes('vor_passar'), true);
-  assert.equal(actions.includes('vor_carta'), true);
+  assert.deepEqual(new Set(actions), new Set(['vor_passar', 'vor_lema', 'vor_carta', 'vor_boicot']));
 
   const afterRepeatable = next(decide(
     newGame(catalog, 'opcions-repetibles', 'ca', 'vorera_rapida'),
@@ -147,4 +148,78 @@ test('availableActions ordena per etiqueta localitzada', () => {
     findAction(catalog, left)!.label.es.localeCompare(findAction(catalog, right)!.label.es, 'es'));
 
   assert.deepEqual(actions, expected);
+});
+
+test('availableActions reserva una plaça a passar encara que una altra acció repetible aparegui abans', () => {
+  const save = newGame(catalog, 'opcions-reserva', 'ca', 'vorera_rapida');
+  const catalogWithAnotherRepeatable = {
+    ...catalog,
+    actions: catalog.actions.map((action) => action.id === 'vor_pacte'
+      ? { ...action, repeatable: true }
+      : action),
+    scenes: catalog.scenes.map((scene) => scene.id === save.sceneId
+      ? { ...scene, actionIds: ['vor_pacte', ...scene.actionIds.filter((id) => id !== 'vor_pacte')] }
+      : scene),
+  };
+
+  assert.ok(availableActions(catalogWithAnotherRepeatable, save, 'ca').includes('vor_passar'));
+});
+
+test('només es pot repetir passar entre escenes, tant per botó com per Gemini', () => {
+  for (const situation of catalog.situations) {
+    const initialSave = newGame(catalog, 'opcions-repetibles', 'ca', situation.id);
+    const actions = catalog.actions.filter((action) => action.situationId === situation.id);
+    for (const action of actions) {
+      assert.equal(action.repeatable, action.id.endsWith('_passar'), action.id);
+    }
+
+    const pass = actions.find((action) => action.id.endsWith('_passar'));
+    if (!pass) continue;
+    const afterPass = next(decide(initialSave, initialSave.sceneId, pass.id, 'preset').save);
+    assert.ok(availableActions(catalog, afterPass, 'ca').includes(pass.id));
+
+    const shared = actions.find((action) => !action.repeatable && action.sceneIds.length > 1)!;
+    const first = { ...initialSave, sceneId: shared.sceneIds[0] };
+    const confirmed = decide(first, first.sceneId, shared.id, 'gemini');
+    const later = { ...next(confirmed.save), sceneId: shared.sceneIds[1] };
+    assert.ok(!availableActions(catalog, later, 'ca').includes(shared.id));
+    for (const origin of ['preset', 'gemini'] as const) {
+      decide(afterPass, afterPass.sceneId, pass.id, origin);
+      const repeated = applyDecision(catalog, later, later.sceneId, shared.id, origin);
+      assert.deepEqual(repeated, { ok: false, reason: 'ACTION_BLOCKED', save: later, blockedBy: shared.id });
+    }
+  }
+});
+
+test('availableActions ofereix quatre opcions legals en català i castellà a totes les escenes', () => {
+  for (const situation of catalog.situations) {
+    const situationActions = catalog.actions.filter((action) => action.situationId === situation.id);
+    const pending = [newGame(catalog, 'opcions-totes', 'ca', situation.id)];
+    const visited = new Set<string>();
+    for (const save of pending) {
+      const blocked = situationActions.filter(({ id }) => blockingDecision(catalog, save.decisions, id));
+      // Els bloquejos i l'escena determinen les opcions. Historials equivalents només es proven un cop.
+      const key = [save.sceneId, ...blocked.map(({ id }) => id)].join('|');
+      if (visited.has(key)) continue;
+      visited.add(key);
+
+      const ca = new Set(availableActions(catalog, save, 'ca'));
+      const es = new Set(availableActions(catalog, save, 'es'));
+      assert.equal(ca.size, 4, key);
+      assert.deepEqual(ca, es, key);
+
+      const scene = findScene(catalog, save.sceneId)!;
+      const legal = scene.actionIds.flatMap((id) => {
+        const result = applyDecision(catalog, save, scene.id, id, 'gemini');
+        return result.ok ? [result] : [];
+      });
+      const legalIds = new Set(legal.map(({ event }) => event.actionId));
+      assert.ok([...ca].every((id) => legalIds.has(id)), key);
+
+      for (const { save: decided } of legal) {
+        const following = next(decided);
+        if (following.phase === 'decision') pending.push(following);
+      }
+    }
+  }
 });

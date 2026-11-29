@@ -127,9 +127,9 @@ p, li, blockquote {
 
 .topbar {
   height: auto;
-  min-height: 4.75rem;
+  min-height: 4rem;
   padding-block: .5rem;
-  gap: 1rem;
+  gap: .5rem 1rem;
   flex-wrap: wrap;
   background: var(--paper);
 }
@@ -148,7 +148,7 @@ p, li, blockquote {
 }
 
 .text-button, .cast-link, .back-link, .card-more, .story-new-game,
-.response-clear, .response-mic, .audio-button, .modal-close, .dialogue-toggle {
+.response-clear, .response-mic, .response-help, .audio-button, .modal-close, .dialogue-toggle {
   min-width: var(--control-target);
   min-height: var(--control-target);
 }
@@ -164,16 +164,16 @@ p, li, blockquote {
 }
 
 .back-link {
-  margin-bottom: 1.5rem;
+  margin-bottom: .5rem;
 }
 
 .eyebrow, .hero-note, .art-stamp span, .art-caption small, .character-role,
 .character-detail small, .character-modal small, .character-footer,
-.situation-cast, .match-kicker, .matched-confirm small, .effects-footnote,
+.situation-cast, .match-kicker, .matched-confirm small,
 .next-note, .ending-recap>span, .ending-recap small, .storage-toast,
 .dock-heading b, .dock-heading small, .dialogue-card-head small,
 .dialogue-toggle>small, .player-prompt b, .response-actions>span,
-.response-clear, .response-mic, .story-privacy, .audio-error,
+.response-clear, .response-mic, .response-help, .story-privacy, .audio-error,
 .form-error, .form-notice, .story-brand, .story-progress, .story-kicker,
 .story-memory, .story-memory b, .language-switch>span, .language-switch button,
 .story-new-game, .character-dialog-button, .card-more, .response-send,
@@ -185,7 +185,7 @@ p, li, blockquote {
 .eyebrow, .hero-lead, .hero-note, .subhead, .character-role,
 .character-body>p, .character-detail small, .character-detail p,
 .character-footer, .situation-cast, .matched-confirm small,
-.effects-footnote, .next-note, .ending-copy>p:not(.eyebrow),
+.next-note, .ending-copy>p:not(.eyebrow),
 .ending-recap>span, .ending-recap small, .character-modal>p:not(.eyebrow),
 .character-modal>div p, .character-modal small, .storage-toast {
   color: var(--muted) !important;
@@ -280,7 +280,7 @@ p, li, blockquote {
 }
 
 .story-hud {
-  min-height: 4.5rem;
+  min-height: 4rem;
   padding: .5rem clamp(.75rem, 5vw, 4.875rem);
   gap: .75rem;
   flex-wrap: wrap;
@@ -352,20 +352,21 @@ p, li, blockquote {
 }
 
 .story-heading {
-  width: min(47.5rem, calc(100% - 2rem));
-  margin: 2rem auto;
-  padding: 1.25rem;
+  width: min(94rem, calc(100% - 2rem));
+  margin: .625rem auto;
+  padding: .75rem 1.25rem;
   background: var(--story-surface);
   text-shadow: none;
 }
 
 .story-heading h1 {
-  font-size: clamp(2.25rem, 5.5vw, 4.625rem);
+  font-size: clamp(1.875rem, 5vw, 3rem);
   line-height: 1.05;
 }
 
 .story-kicker {
   letter-spacing: .08em;
+  margin-block-end: .375rem;
 }
 
 .story-memory {
@@ -375,6 +376,7 @@ p, li, blockquote {
   background: #000;
   color: #fff;
   backdrop-filter: none;
+  margin-block-start: .625rem;
 }
 
 .story-memory b, .story-memory>span {
@@ -393,8 +395,55 @@ p, li, blockquote {
   backdrop-filter: none;
 }
 
+/* Reading layouts keep their single flow for larger text. */
+@media (min-width: 56rem) {
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) :is(.story-heading, .dialogue-dock) {
+    width: min(108rem, calc(100% - 2rem));
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .dialogue-dock {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+  }
+}
+
+/* The desktop dock fills the space below the scene title, with a small
+   viewport gutter. Long dialogue scrolls inside the dock. */
+@media (min-width: 56rem) and (min-height: 42rem) {
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .story-stage {
+    display: flex;
+    flex-direction: column;
+    padding-block-end: 5px;
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .story-stage > main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .dialogue-dock {
+    flex: 1 0 auto;
+    margin-block-end: 0;
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .dock-dialogues {
+    align-self: stretch;
+    min-block-size: 24rem;
+    /* Let the dock size to the available space and the decision content. */
+    contain: size;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: .375rem;
+    scroll-padding-block: .375rem;
+  }
+}
+
 .dock-heading {
   flex-wrap: wrap;
+  padding-block-end: .375rem;
   border-color: var(--border);
 }
 
@@ -425,8 +474,24 @@ p, li, blockquote {
   flex-wrap: wrap;
 }
 
-.dialogue-card-head>div {
+.dialogue-speaker-label {
   min-width: min(10rem, 100%);
+}
+
+.dialogue-character-button {
+  width: 100%;
+  min-height: var(--control-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dialogue-character-button b {
+  text-decoration: underline;
+  text-underline-offset: .15em;
 }
 
 .dialogue-card-head b, .dialogue-card-head small {
@@ -490,7 +555,7 @@ p, li, blockquote {
 }
 
 .story-response textarea {
-  min-height: 7rem;
+  min-height: 6rem;
   max-height: none;
   padding: .75rem;
   border: 1px solid var(--border);
@@ -518,7 +583,7 @@ p, li, blockquote {
   white-space: normal;
 }
 
-.response-clear, .response-mic {
+.response-clear, .response-mic, .response-help {
   padding: .5rem .75rem;
   color: var(--text);
   border-color: var(--border);
@@ -548,14 +613,17 @@ p, li, blockquote {
   min-height: 0;
 }
 
-.consequence-art>img, .ending-art img, .hero-art>img {
-  height: auto;
-  min-height: 0;
-  max-height: 70svh;
+.hero-art>img, .ending-art img {
+  display: block;
+  height: clamp(11rem, 48svh, 29rem);
+}
+
+.consequence-art>img {
+  height: clamp(9rem, 30svh, 16rem);
 }
 
 .consequence-heading .eyebrow, .consequence-lead, .simulation-note,
-.section-title .eyebrow, .reaction-person small, .effects-footnote,
+.section-title .eyebrow, .reaction-person small,
 .next-note, .header-location {
   color: var(--muted);
 }
@@ -606,18 +674,37 @@ dialog.character-modal {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .welcome-page, .topbar, .story-hud {
+    padding-inline: 1rem;
+  }
+
+  .topbar, .story-hud {
+    justify-content: flex-start;
+    gap: .375rem;
+    align-items: center;
+  }
+
+  /* Let the controls share the available width and wrap in source order. */
+  .topbar-right, .story-tools, :is(.topbar, .story-hud) .accessibility-controls {
+    display: contents;
+  }
+
+  .topbar .text-button > [aria-hidden='true'] {
+    display: none;
+  }
+
   .subpage, .ending-page, .consequence-page {
     padding-inline: 1rem;
+  }
+
+  .hero-art>img, .ending-art img {
+    height: clamp(9rem, 31svh, 17rem);
   }
 
   .art-caption {
     position: static;
     min-width: 0;
     box-shadow: none;
-  }
-
-  .story-hud {
-    align-items: flex-start;
   }
 
   .story-progress {
@@ -628,12 +715,7 @@ dialog.character-modal {
 
   .story-heading {
     width: calc(100% - 1rem);
-    margin: 1rem auto;
-    padding: 1rem;
-  }
-
-  .story-heading h1 {
-    font-size: clamp(2.25rem, 12vw, 3.5rem);
+    padding: .625rem .75rem;
   }
 
   .dialogue-dock {
@@ -659,11 +741,6 @@ dialog.character-modal {
 
   .story-privacy {
     font-size: var(--font-size-small) !important;
-  }
-
-  .consequence-next {
-    align-items: flex-start;
-    gap: 1rem;
   }
 }
 
@@ -721,7 +798,7 @@ dialog.character-modal {
 
   .character-card, .situation-card, .dialogue-card, .story-response,
   .matched-confirm, .reaction-card, .character-modal, .language-switch,
-  .audio-button, .response-mic, textarea, input, select {
+  .audio-button, .response-mic, .response-help, textarea, input, select {
     border: 1px solid ButtonBorder;
   }
 
@@ -844,13 +921,30 @@ button, .story-brand, .story-progress span, .language-switch>span,
 }
 
 .hero-copy h1, .subpage-heading h1, .consequence-heading h1, .ending-copy h1 {
-  font-size: clamp(1.5rem, 8vw, 5.5rem);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.06;
   overflow-wrap: anywhere;
+}
+
+.consequence-heading h1 {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+}
+
+.hero-copy .eyebrow {
+  margin-bottom: .5rem;
 }
 
 .character-body h2, .section-title h2, .character-modal h2 {
   font-size: 1.75rem;
   overflow-wrap: anywhere;
+}
+
+.character-body h2, .section-title h2 {
+  font-size: 1.375rem;
+}
+
+.situation-card .character-body h2 {
+  margin-block: .25rem .375rem;
 }
 
 .dialogue-text {
@@ -966,6 +1060,16 @@ button, .story-brand, .story-progress span, .language-switch>span,
   font-weight: 700;
 }
 
+@media (min-width: 36rem) {
+  .accessibility-form fieldset[data-reading-columns='two'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-reading-columns='two'] > :not(.accessibility-select, legend) {
+    grid-column: 1 / -1;
+  }
+}
+
 .accessibility-form p, .accessibility-settings-notice {
   margin-block: 0 .5em;
 }
@@ -1028,6 +1132,10 @@ button, .story-brand, .story-progress span, .language-switch>span,
   display: none;
 }
 
+:root[data-decorative-images='hidden'] :is(.consequence-page, .ending-page) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Reader mode drops the illustration but keeps the information it carried:
    the place label stays as a plain chip in the flow. */
 :root:is([data-reader='true'], [data-decorative-images='hidden']) .hero-art {
@@ -1070,6 +1178,10 @@ button, .story-brand, .story-progress span, .language-switch>span,
   margin-inline: auto;
   padding-inline: clamp(.5rem, 3vw, 1rem);
   grid-template-columns: minmax(0, 1fr);
+}
+
+:root:is([data-content-width='narrow'], [data-content-width='wide']) .consequence-art {
+  grid-area: auto;
 }
 
 :root:is([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide'])
