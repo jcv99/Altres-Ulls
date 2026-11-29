@@ -44,7 +44,10 @@ npm run build
 npm start
 ```
 
-## Tràiler
+## Tràiler i demostració
+
+- [Veure el tràiler a YouTube](https://youtu.be/RzgE1EQ3PIg)
+- [Veure la demostració del joc a YouTube](https://youtu.be/SoeaY1l-8PA)
 
 El tràiler té un projecte Remotion propi dins el repositori. [Guia del tràiler](trailer/README.md).
 
