@@ -46,7 +46,7 @@ function applyPreferences(preferences: AccessibilityPreferencesV1): void {
     reducedTransparency: String(preferences.reducedTransparency),
     readingGuide: preferences.readingGuide,
   });
-  root.style.setProperty('--text-scale', `${preferences.textScale}%`);
+  root.style.setProperty('--text-scale', String(preferences.textScale / 100));
 }
 
 export function AccessibilityProvider({ children }: { children: ReactNode }) {

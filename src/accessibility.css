@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --paper: #f7f5ed;
   --surface: #fffdf8;
   --surface-muted: #eeeee5;
@@ -12,9 +13,23 @@
   --olive-dark: #273323;
   --clay: #8b442f;
   --on-primary: #fffdf5;
-  --story-surface: #17251f;
-  --story-text: #fff8e9;
-  --story-muted: #f0e7d5;
+  --cool-accent: #355968;
+  --positive: #354e32;
+  --positive-surface: #eef4e8;
+  --negative: #8a3427;
+  --negative-surface: #fff0e9;
+  --highlight: #ffe79b;
+  --highlight-text: #252013;
+  --story-surface: var(--paper);
+  --story-text: var(--text);
+  --story-muted: var(--muted);
+  --story-focus: var(--focus);
+  --selected-surface: var(--text);
+  --selected-text: var(--surface);
+  --surface-hover: color-mix(in srgb, var(--surface-muted), var(--text) 8%);
+  --artwork-shade: color-mix(in srgb, var(--paper) 72%, transparent);
+  --dialog-backdrop: color-mix(in srgb, var(--paper) 82%, transparent);
+  --effect-shadow: #141b1826;
   --font-size-body: 1rem;
   --font-size-small: .875rem;
   --font-size-label: .875rem;
@@ -44,6 +59,14 @@
   --olive-dark: #d7e6ca;
   --clay: #f0ad8e;
   --on-primary: #1b2419;
+  --cool-accent: #a8d4e0;
+  --positive: #d0e6be;
+  --positive-surface: #283a29;
+  --negative: #ffc4b5;
+  --negative-surface: #482d27;
+  --highlight: #493a1b;
+  --highlight-text: #ffe79b;
+  --effect-shadow: #0007;
 }
 
 :root[data-theme='sepia'] {
@@ -60,6 +83,13 @@
   --olive: #3f4d32;
   --olive-dark: #2c3922;
   --clay: #84432e;
+  --cool-accent: #3e555b;
+  --positive: #324626;
+  --positive-surface: #e6e2c3;
+  --negative: #7c3624;
+  --negative-surface: #efd7bd;
+  --highlight: #e7c889;
+  --highlight-text: #392c21;
 }
 
 :root[data-theme='high-contrast'] {
@@ -77,9 +107,16 @@
   --olive-dark: #ff0;
   --clay: #ff0;
   --on-primary: #000;
-  --story-surface: #000;
-  --story-text: #fff;
-  --story-muted: #fff;
+  --cool-accent: #fff;
+  --positive: #fff;
+  --positive-surface: #000;
+  --negative: #fff;
+  --negative-surface: #000;
+  --highlight: #ff0;
+  --highlight-text: #000;
+  --artwork-shade: var(--paper);
+  --dialog-backdrop: var(--paper);
+  --effect-shadow: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -98,6 +135,14 @@
     --olive-dark: #d7e6ca;
     --clay: #f0ad8e;
     --on-primary: #1b2419;
+    --cool-accent: #a8d4e0;
+    --positive: #d0e6be;
+    --positive-surface: #283a29;
+    --negative: #ffc4b5;
+    --negative-surface: #482d27;
+    --highlight: #493a1b;
+    --highlight-text: #ffe79b;
+    --effect-shadow: #0007;
   }
 }
 
@@ -187,7 +232,7 @@ p, li, blockquote {
 .character-footer, .situation-cast, .matched-confirm small,
 .next-note, .ending-copy>p:not(.eyebrow),
 .ending-recap>span, .ending-recap small, .character-modal>p:not(.eyebrow),
-.character-modal>div p, .character-modal small, .storage-toast {
+.character-modal>div p, .character-modal small {
   color: var(--muted) !important;
 }
 
@@ -246,14 +291,91 @@ p, li, blockquote {
   white-space: normal;
 }
 
-.form-error {
-  color: #8a3427;
-  background: #fff0e9;
+:is(.button, .response-clear, .response-mic, .response-help, .narration-button) {
+  border: 1px solid var(--border);
 }
 
-.form-notice {
-  color: #354e32;
-  background: #eef4e8;
+:is(.button-secondary, .response-clear, .response-mic, .response-help, .narration-button):hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--surface-hover);
+  text-decoration: underline;
+}
+
+:is(.brand, .text-button, .cast-link, .back-link, .card-more, .story-brand,
+  .story-new-game, .dialogue-character-button, .dialogue-toggle, .modal-close,
+  .language-switch button, .accessibility-controls button):hover:not(:disabled, [aria-disabled='true']) {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+:is(.button, .scene-option, .response-clear, .response-mic, .response-help,
+  .back-link, .card-more, .dialogue-toggle, .language-switch button):is(:disabled, [aria-disabled='true']) {
+  color: var(--muted);
+  background: var(--surface-muted);
+  border: 1px dashed var(--border);
+  cursor: default;
+}
+
+.response-mic.listening {
+  border-color: var(--negative);
+  background: var(--negative-surface);
+}
+
+.story-response textarea[aria-invalid='true'] {
+  border-color: var(--negative);
+  border-style: dashed;
+}
+
+.matched-confirm {
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--olive);
+}
+
+:is(.form-error, .audio-error, .form-notice):not(:empty) {
+  border-inline-start: 3px solid currentColor;
+}
+
+.scene-options {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.scene-options h2 {
+  color: var(--text);
+}
+
+.scene-options > p {
+  color: var(--muted);
+}
+
+.scene-option {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: .8125rem;
+}
+
+.scene-option:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--focus);
+  background: var(--surface-hover);
+}
+
+.skip-link {
+  border: 1px solid var(--border);
+}
+
+/* Every text surface stays opaque over the illustration. Removing effects
+   leaves borders and outlines available to communicate state. */
+:root[data-reduced-transparency='true'] {
+  --artwork-filter: none;
+  --artwork-shade: var(--paper);
+  --dialog-backdrop: var(--paper);
+}
+
+:root[data-reduced-transparency='true'] #root :where(*, *::before, *::after) {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
 }
 
 :where(a, button, textarea, input, select, summary, [tabindex]):focus-visible {
@@ -275,16 +397,12 @@ p, li, blockquote {
   position: fixed;
 }
 
-.story-shade {
-  background: #17251fd9;
-}
-
 .story-hud {
   min-height: 4rem;
   padding: .5rem clamp(.75rem, 5vw, 4.875rem);
   gap: .75rem;
   flex-wrap: wrap;
-  border-bottom-color: var(--story-muted);
+  border-bottom-color: var(--border);
   background: var(--story-surface);
 }
 
@@ -327,9 +445,9 @@ p, li, blockquote {
 }
 
 .language-switch button.active {
-  background: var(--story-text);
-  color: var(--story-surface);
-  border: 2px solid currentColor;
+  background: var(--selected-surface);
+  color: var(--selected-text);
+  border: 2px solid var(--selected-surface);
 }
 
 .language-switch-topbar {
@@ -338,11 +456,6 @@ p, li, blockquote {
 
 .language-switch-topbar>span, .language-switch-topbar button {
   color: var(--text);
-}
-
-.language-switch-topbar button.active {
-  background: var(--text);
-  color: var(--surface);
 }
 
 .story-new-game {
@@ -373,14 +486,10 @@ p, li, blockquote {
   align-items: flex-start;
   flex-wrap: wrap;
   max-width: none;
-  background: #000;
-  color: #fff;
+  background: var(--surface-muted);
+  color: var(--text);
   backdrop-filter: none;
   margin-block-start: .625rem;
-}
-
-.story-memory b, .story-memory>span {
-  color: #fff;
 }
 
 .dialogue-dock {
@@ -599,11 +708,6 @@ p, li, blockquote {
   color: var(--muted);
 }
 
-.audio-error {
-  color: #8a3427;
-  background: #fff0e9;
-}
-
 .consequence-page, .ending-page {
   min-height: 0;
 }
@@ -628,8 +732,7 @@ p, li, blockquote {
   color: var(--muted);
 }
 
-.effect, .effect.positive, .effect.negative {
-  color: var(--text);
+.effect {
   white-space: normal;
   text-align: right;
 }
@@ -645,9 +748,9 @@ p, li, blockquote {
   height: auto;
   min-height: 7rem;
   padding: .75rem;
-  border-color: #fff;
-  color: #fff;
-  background: #26392c;
+  border-color: var(--border);
+  color: var(--text);
+  background: var(--surface);
   font-size: var(--font-size-small);
 }
 
@@ -775,8 +878,7 @@ dialog.character-modal {
 }
 
 @media (forced-colors: active) {
-  :root, :root[data-theme][data-reader] {
-    color-scheme: light dark;
+  :root, :root[data-theme], :root[data-reduced-transparency='true'] {
     --paper: Canvas;
     --surface: Canvas;
     --surface-muted: Canvas;
@@ -790,10 +892,19 @@ dialog.character-modal {
     --olive-dark: ButtonFace;
     --clay: CanvasText;
     --on-primary: ButtonText;
-    --story-surface: Canvas;
-    --story-text: CanvasText;
-    --story-muted: CanvasText;
-    --story-focus: Highlight;
+    --cool-accent: CanvasText;
+    --positive: CanvasText;
+    --positive-surface: Canvas;
+    --negative: CanvasText;
+    --negative-surface: Canvas;
+    --highlight: Highlight;
+    --highlight-text: HighlightText;
+    --selected-surface: Highlight;
+    --selected-text: HighlightText;
+    --surface-hover: Canvas;
+    --artwork-shade: Canvas;
+    --dialog-backdrop: Canvas;
+    --effect-shadow: transparent;
   }
 
   .character-card, .situation-card, .dialogue-card, .story-response,
@@ -802,13 +913,13 @@ dialog.character-modal {
     border: 1px solid ButtonBorder;
   }
 
-  .language-switch button.active, button[aria-pressed='true'] {
-    border: 2px solid Highlight;
+  .language-switch button.active, .accessibility-controls button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
   }
 
-  .story-shade, .story-heading, .story-hud, .story-memory, .ending-seal {
-    background: Canvas;
-    color: CanvasText;
+  .response-help[aria-expanded='true'] {
+    border-color: Highlight;
   }
 
   :where(a, button, textarea, input, select, summary, [tabindex]):focus-visible {
@@ -869,7 +980,8 @@ button, .story-brand, .story-progress span, .language-switch>span,
 }
 
 :root {
-  font-size: var(--text-scale, 100%);
+  --text-scale: 1;
+  font-size: calc(100% * var(--text-scale));
   --reading-measure: 68ch;
   --paragraph-gap: .75em;
   --reading-letter-spacing: normal;
@@ -895,18 +1007,74 @@ button, .story-brand, .story-progress span, .language-switch>span,
 :root[data-content-width='narrow'] { --reading-measure: 52ch; }
 :root[data-content-width='wide'] { --reading-measure: 84ch; }
 
-:root :is(p, blockquote, li, .dialogue-text, .story-response textarea, .accessibility-form label) {
+:root:is([data-letter-spacing='wide'], [data-letter-spacing='wider']) #root :where(*) {
   letter-spacing: var(--reading-letter-spacing);
+}
+
+:root[data-word-spacing='wide'] #root :where(*) {
   word-spacing: var(--reading-word-spacing);
 }
 
-:root[data-line-spacing]:not([data-line-spacing='normal'])
-  :is(p, li, blockquote, .story-response textarea, .accessibility-form label) {
+:root:is([data-line-spacing='relaxed'], [data-line-spacing='large']) #root :where(*) {
   line-height: var(--line-height-body);
+}
+
+:root:is([data-line-spacing='relaxed'], [data-line-spacing='large']) .simulation-note {
+  line-height: var(--line-height-body) !important;
 }
 
 :root[data-paragraph-spacing='large'] p + p {
   margin-block-start: var(--paragraph-gap);
+}
+
+/* Keep the default type hierarchy while scaling fixed text sizes on every screen. */
+.brand, .art-caption b, .scene-options h2, .matched-confirm h2 {
+  font-size: .9375rem;
+}
+
+.subhead {
+  font-size: .875rem;
+}
+
+.button, .text-button, .matched-confirm .text-button, .back-link, .cast-link,
+.header-location, .ending-recap b {
+  font-size: .75rem;
+}
+
+.button-primary span, .text-button span {
+  font-size: 1.0625rem;
+}
+
+.character-footer span {
+  font-size: 1.125rem;
+}
+
+.art-stamp strong {
+  font-size: 1.375rem;
+}
+
+.character-modal blockquote, .reaction-person b {
+  font-size: 1rem;
+}
+
+.modal-close {
+  font-size: 1.5625rem;
+}
+
+/* As the type grows, keep controls in-flow even when their labels need several lines. */
+.accessibility-controls button, .button, .scene-option {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.language-switch button, .modal-close {
+  block-size: auto;
+  min-block-size: var(--control-target);
+}
+
+.language-switch button {
+  inline-size: auto;
+  min-inline-size: var(--control-target);
 }
 
 .hero-lead, .hero-note, .character-body > p, .character-detail p,
@@ -921,13 +1089,17 @@ button, .story-brand, .story-progress span, .language-switch>span,
 }
 
 .hero-copy h1, .subpage-heading h1, .consequence-heading h1, .ending-copy h1 {
-  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-size: clamp(2rem, calc(5vw * var(--text-scale)), 3.25rem);
   line-height: 1.06;
   overflow-wrap: anywhere;
 }
 
 .consequence-heading h1 {
-  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-size: clamp(2rem, calc(3.5vw * var(--text-scale)), 3rem);
+}
+
+.story-heading h1 {
+  font-size: clamp(1.875rem, calc(5vw * var(--text-scale)), 3rem);
 }
 
 .hero-copy .eyebrow {
@@ -993,12 +1165,12 @@ button, .story-brand, .story-progress span, .language-switch>span,
 }
 
 .story-tools {
-  --focus: var(--story-focus, #ffd166);
+  --focus: var(--story-focus);
 }
 
 .story-tools .accessibility-controls button[aria-pressed='true'] {
-  background: var(--story-text);
-  color: var(--story-surface);
+  background: var(--selected-surface);
+  color: var(--selected-text);
 }
 
 .accessibility-settings {
@@ -1014,7 +1186,7 @@ button, .story-brand, .story-progress span, .language-switch>span,
 }
 
 .accessibility-settings::backdrop {
-  background: #151a16bf;
+  background: var(--dialog-backdrop);
 }
 
 .accessibility-settings-heading {
@@ -1165,7 +1337,7 @@ button, .story-brand, .story-progress span, .language-switch>span,
 }
 
 :root[data-reduced-transparency='true'] dialog::backdrop {
-  background: var(--story-surface);
+  background: var(--dialog-backdrop);
 }
 
 :root[data-theme='high-contrast'] {
@@ -1193,6 +1365,12 @@ button, .story-brand, .story-progress span, .language-switch>span,
 :root:is([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide'])
   :is(.story-heading, .dialogue-dock) {
   width: min(calc(100% - 1rem), var(--reading-measure));
+}
+
+:root:is([data-content-width='narrow'], [data-content-width='wide'])
+  :is(.accessibility-settings, .story-support-dialog, dialog.character-modal) {
+  width: min(calc(100% - 1rem), var(--reading-measure));
+  max-width: none;
 }
 
 :root:is([data-reader='true'], [data-content-width='narrow']) :is(.dialogue-rail, .character-grid, .reaction-grid) {

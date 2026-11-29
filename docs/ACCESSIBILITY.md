@@ -250,3 +250,9 @@ A Chromium, a 360 px amb el mode de lectura desat, una prova local amb 200 kB/s 
 En una sessió aïllada d'Orca amb Chromium s'ha comprovat al registre de sortida de parla l'avís d'una fallada 503 simulada en català i castellà, i el nom del botó de reintent en enfocar-lo amb teclat. La pronúncia de la veu, NVDA i VoiceOver queden pendents de prova.
 
 Han passat el build de producció, les 107 proves de Node i les 41 proves de navegador. Les 39 escombrades axe no han retornat infraccions. Un recorregut per cadascuna de les 11 situacions en cada idioma ha arribat als 22 epílegs corresponents, amb 124 decisions confirmades i interpretacions simulades.
+
+### Aplicació dels ajustos a totes les pantalles
+
+Els components del jugador reben les preferències actives del document. La superfície, el text, les vores, el focus i els estats interactius han de seguir la paleta efectiva, també quan s’obre l’ajuda, un diàleg o una confirmació. La mida i l’espaiat triats s’han d’aplicar tant al text com a les etiquetes i als controls. Les proves de regressió han de canviar les preferències i comprovar els estils calculats i la navegació del panell ja obert.
+
+Verificació del 29/11: `tests/e2e/appearance-preferences.spec.ts` conté 10 regressions que recorren l’inici, la galeria i els detalls, les situacions, l’escena, l’ajuda, els avisos i errors, la confirmació, les conseqüències, l’epíleg, els ajustos, el perfil de personatge, la confirmació de partida nova i l’historial. Comproven els estils calculats, el canvi de tema en viu, l’escala i l’espaiat del text, el focus i la conservació de l’esborrany. Han passat `npm run build`, les 111 proves de Node i les 61 proves de navegador, sense infraccions greus o crítiques d’axe. També s’han inspeccionat a Chromium l’ajuda en contrast alt i un perfil de personatge en sèpia.

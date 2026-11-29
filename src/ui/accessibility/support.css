@@ -13,7 +13,7 @@
 }
 
 .story-support-dialog::backdrop {
-  background: #0009;
+  background: var(--dialog-backdrop);
 }
 
 .story-support-dialog h2 {
