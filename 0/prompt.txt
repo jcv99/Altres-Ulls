@@ -1,0 +1,2 @@
+create a thumbnail: JPG, PNG or GIF format, 5 MB max file size. For best results, use a 3:2 ratio.\
+\
