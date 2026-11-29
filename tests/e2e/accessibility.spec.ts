@@ -88,11 +88,18 @@ test('dialogue character profiles open by pointer and keyboard and return focus'
   await expect(profile).toBeVisible();
   await expect(profile.getByRole('button', { name: 'Tanca' })).toBeFocused();
   await scanAccessibility(page, testInfo, 'dialogue-character-profile');
+  const lluna = profile.getByRole('button', { name: 'Lluna', exact: true });
+  await lluna.hover();
+  await expect(lluna).toHaveCSS('cursor', /lluna-cursor\.png.*pointer/);
+  await tabTo(lluna);
+  await page.keyboard.press('Enter');
+  await expect(lluna).toHaveAttribute('aria-pressed', 'true');
   await profile.getByRole('heading', { name: 'Carme' }).click();
   await expect(profile).toBeVisible();
   await page.mouse.click(1, 1);
   await expect(profile).toBeHidden();
   await expect(carme).toBeFocused();
+  await expect(carme).toHaveCSS('cursor', /lluna-cursor\.png/);
   await carme.press('Enter');
   await expect(profile).toBeVisible();
   await page.keyboard.press('Escape');
@@ -109,11 +116,20 @@ test('dialogue character profiles open by pointer and keyboard and return focus'
 
   await page.getByRole('button', { name: 'Mode de lectura', exact: true }).click();
   await page.getByRole('group', { name: 'Idioma del relat i les veus' }).getByRole('button', { name: 'ES' }).click();
+  await carme.press('Enter');
+  await expect(profile).toContainText('Vive sola con Lluna');
+  await expect(page.locator('.app-shell')).not.toHaveCSS('cursor', /lluna-cursor\.png/);
+  await page.keyboard.press('Escape');
   const sergi = page.getByRole('button', { name: /^Sergi\b/ }).first();
   await expect(sergi).toHaveAccessibleDescription('Abrir la ficha de Sergi');
   await expect(sergi.locator('img')).toHaveCount(0);
   await sergi.press('Space');
   await expect(page.getByRole('dialog', { name: 'Sergi' }).getByRole('button', { name: 'Cerrar' })).toBeFocused();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Modo de lectura', exact: true }).click();
+  await expect(page.locator('.app-shell')).toHaveCSS('cursor', /lluna-cursor\.png/);
+  await page.reload();
+  await expect(page.locator('.app-shell')).not.toHaveCSS('cursor', /lluna-cursor\.png/);
 });
 
 test('character articles expand independently from the detail dialog', async ({ page }, testInfo) => {

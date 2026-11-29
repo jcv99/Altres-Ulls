@@ -86,6 +86,28 @@ function SkipLink({ label }: { label: string }) {
   }}>{label}</a>;
 }
 
+// Render the first “Lluna” in Carme’s localized intro as the cursor activation control.
+// Its activation lasts for the current page load and follows the artwork preference.
+function renderCharacterIntro(intro: string, characterId: string, cursorActive: boolean, activateCursor?: () => void) {
+  if (characterId !== 'carme' || !activateCursor) return intro;
+
+  const match = /(?<![\p{L}\p{M}\p{N}_])Lluna(?![\p{L}\p{M}\p{N}_])/u.exec(intro);
+  if (!match) return intro;
+
+  const [name] = match;
+  return <>
+    {intro.slice(0, match.index)}
+    <button
+      type="button"
+      className="lluna-cursor-button"
+      aria-pressed={cursorActive}
+      aria-disabled={cursorActive || undefined}
+      onClick={cursorActive ? undefined : activateCursor}
+    >{name}</button>
+    {intro.slice(match.index + name.length)}
+  </>;
+}
+
 type DictationSession = { controller: AbortController; started: boolean; stop?: () => void };
 
 async function fetchCatalog(signal: AbortSignal): Promise<Catalog> {
@@ -105,6 +127,7 @@ function App() {
   const [storageUnavailable, setStorageUnavailable] = useState(false);
   const [activeCharacter, setActiveCharacter] = useState<string | null>(null);
   const [expandedCharacter, setExpandedCharacter] = useState<string | null>(null);
+  const [llunaCursor, setLlunaCursor] = useState(false);
   const [menu, setMenu] = useState<Catalog | null>(null);
   const [replacement, setReplacement] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -284,7 +307,7 @@ function App() {
         : scene?.title[locale] ?? copy.common.brand;
   }
 
-  return <div className="app-shell">
+  return <div className={`app-shell${showArtwork && llunaCursor ? ' lluna-cursor-active' : ''}`}>
     <DocumentPresentation locale={locale} title={`${title} · ${copy.common.brand}`} />
     {screen !== 'game' && <SkipLink label={copy.common.skip} />}
     {screen !== 'game' && <Topbar locale={locale} onLocaleChange={setLocale} onGoHome={goHome} />}
@@ -422,7 +445,13 @@ function App() {
     >
       {character && <>
         <button ref={dialogCloseRef} className="modal-close" onClick={() => setActiveCharacter(null)} aria-label={copy.common.close}><span aria-hidden="true">×</span></button>
-        {showArtwork && characterAvatar && <img src={characterAvatar} alt="" />}<p className="eyebrow">{character.role[locale]}</p><h2 id="character-dialog-title">{characterList?.find((person) => person.id === character.id)?.name ?? character.name}</h2><p>{character.intro[locale]}</p><div><small>{copy.characters.important}</small><p>{character.need[locale]}</p></div><div><small>{copy.characters.expectation}</small><p>{character.hope[locale]}</p></div><blockquote>“{character.quote[locale]}”</blockquote>
+        {showArtwork && characterAvatar && <img src={characterAvatar} alt="" />}
+        <p className="eyebrow">{character.role[locale]}</p>
+        <h2 id="character-dialog-title">{characterList?.find((person) => person.id === character.id)?.name ?? character.name}</h2>
+        <p>{renderCharacterIntro(character.intro[locale], character.id, llunaCursor, showArtwork ? () => setLlunaCursor(true) : undefined)}</p>
+        <div><small>{copy.characters.important}</small><p>{character.need[locale]}</p></div>
+        <div><small>{copy.characters.expectation}</small><p>{character.hope[locale]}</p></div>
+        <blockquote>“{character.quote[locale]}”</blockquote>
         {screen === 'characters' && <button className="button button-primary" onClick={chooseSituation}>{copy.common.startStory} <span>→</span></button>}
       </>}
     </AccessibleDialog>

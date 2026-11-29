@@ -63,8 +63,8 @@
 }
 
 .dialogue-card p.narration-highlight {
-  background: #ffe79b;
-  color: #252013;
+  background: var(--highlight);
+  color: var(--highlight-text);
 }
 
 .dialogue-card p.narration-highlight:not(:focus-visible) {
