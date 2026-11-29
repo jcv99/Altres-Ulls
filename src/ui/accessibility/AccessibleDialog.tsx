@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, type PointerEvent, type ReactNode, type RefObject } from 'react';
 
 type AccessibleDialogProps = {
   open: boolean;
@@ -10,6 +10,12 @@ type AccessibleDialogProps = {
   initialFocusRef?: RefObject<HTMLElement | null>;
   children: ReactNode;
 };
+
+function isBackdropEvent(event: PointerEvent<HTMLDialogElement>): boolean {
+  if (event.target !== event.currentTarget) return false;
+  const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+  return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+}
 
 export function AccessibleDialog({
   open,
@@ -23,6 +29,7 @@ export function AccessibleDialog({
 }: AccessibleDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const capturedOpenerRef = useRef<HTMLElement | null>(null);
+  const backdropPress = useRef<{ pointerId: number; releasedOutside: boolean } | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -33,6 +40,7 @@ export function AccessibleDialog({
       dialog.showModal();
       initialFocusRef?.current?.focus();
     } else if (!open && dialog.open) {
+      backdropPress.current = null;
       dialog.close();
       capturedOpenerRef.current?.focus();
     }
@@ -51,6 +59,27 @@ export function AccessibleDialog({
     onCancel={(event) => {
       event.preventDefault();
       onDismiss();
+    }}
+    onPointerDown={(event) => {
+      if (!event.isPrimary) return;
+      backdropPress.current = event.button === 0 && isBackdropEvent(event)
+        ? { pointerId: event.pointerId, releasedOutside: false }
+        : null;
+    }}
+    onPointerUp={(event) => {
+      const press = backdropPress.current;
+      if (press?.pointerId === event.pointerId) {
+        // Touch can keep the dialog as its target even after the pointer moves inside.
+        press.releasedOutside = isBackdropEvent(event);
+      }
+    }}
+    onPointerCancel={(event) => {
+      if (backdropPress.current?.pointerId === event.pointerId) backdropPress.current = null;
+    }}
+    onClick={(event) => {
+      const press = backdropPress.current;
+      backdropPress.current = null;
+      if (press?.releasedOutside && event.detail > 0 && event.target === event.currentTarget) onDismiss();
     }}
     onKeyDown={(event) => {
       if (event.key !== 'Tab') return;

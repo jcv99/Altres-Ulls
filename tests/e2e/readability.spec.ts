@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { findSituation } from '../../src/content/catalog.ts';
 import {
+  confirmProposal,
+  continueToNextScene,
   mockInterpretations,
   openWelcome,
   placaFlow,
@@ -60,6 +62,46 @@ const contrast = (a: number[], b: number[]): number => {
 };
 
 const parseRgb = (value: string): number[] => (value.match(/[\d.]+/g) ?? []).map(Number);
+
+test('the story and proposal controls are visible together at 1920 × 1080', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const catalog = await openWelcome(page);
+  const flow = placaFlow(catalog);
+  await mockInterpretations(page, flow);
+  await startPlaca(page, catalog, flow);
+
+  const expectStoryAndProposalInView = async () => {
+    for (const selector of ['.story-heading', '.dock-dialogues', '.story-response']) {
+      const bounds = await page.locator(selector).boundingBox();
+      expect(bounds, selector).not.toBeNull();
+      expect(bounds!.y, selector).toBeGreaterThanOrEqual(0);
+      expect(bounds!.y + bounds!.height, selector).toBeLessThanOrEqual(page.viewportSize()!.height);
+    }
+    const dock = await page.locator('.dialogue-dock').boundingBox();
+    expect(dock).not.toBeNull();
+    const bottomGap = page.viewportSize()!.height - (dock!.y + dock!.height);
+    expect(bottomGap).toBeGreaterThanOrEqual(3);
+    expect(bottomGap).toBeLessThanOrEqual(8);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  };
+
+  await expectStoryAndProposalInView();
+  await testInfo.attach('story-1920x1080.png', { body: await page.screenshot(), contentType: 'image/png' });
+  await submitProposal(page);
+  await confirmProposal(page);
+  await continueToNextScene(page, flow.scenes[1]);
+  await expectStoryAndProposalInView();
+
+  const dialogues = page.locator('.dock-dialogues');
+  await dialogues.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => dialogues.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expectStoryAndProposalInView();
+
+  // Browser chrome can leave less vertical room on a 1080p monitor.
+  await page.setViewportSize({ width: 1920, height: 949 });
+  await expectStoryAndProposalInView();
+});
 
 test('the proposal field does not re-announce the character counter', async ({ page }) => {
   const catalog = await openWelcome(page);

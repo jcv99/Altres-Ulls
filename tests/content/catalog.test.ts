@@ -43,7 +43,7 @@ test('el contingut del repositori és vàlid i la versió depèn del text', () =
   assert.equal(catalog.memory.length, 3);
   assert.deepEqual(
     catalog.scenes.filter((scene) => scene.situationId === 'placa').map((scene) => [scene.id, scene.actionIds.length]),
-    [['terrassa', 3], ['concert', 3]],
+    [['terrassa', 4], ['concert', 4]],
   );
   assert.equal(buildCatalog(sources()).version, catalog.version);
   const edited = sources();

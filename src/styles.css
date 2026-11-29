@@ -46,6 +46,7 @@ button{
 .brand{
   border:0;
   background:none;
+  padding:0;
   display:flex;
   align-items:center;
   gap:10px;
@@ -70,6 +71,7 @@ button{
   font-style:italic;
   font-size:17px
 }
+.brand-mark::before{content:'C'}
 .topbar-right{
   display:flex;
   align-items:center;
@@ -946,11 +948,6 @@ button{
   margin:14px 0 0;
   min-height:40px
 }
-.effects-footnote{
-  font-size:9px;
-  color:#8b8c81;
-  margin:11px 0
-}
 .consequence-next{
   grid-column:1/-1;
   border-top:1px solid var(--line);
@@ -1674,7 +1671,7 @@ button{
   border-bottom:1px solid #ffffff32;
   background:#18251e32
 }
-.story-brand{display:flex;align-items:center;gap:10px;font-size:9px;line-height:1.15;font-weight:700;letter-spacing:.13em}
+.story-brand{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;text-align:start;font-size:9px;line-height:1.15;font-weight:700;letter-spacing:.13em}
 .story-brand i{font-style:normal;font-family:var(--serif);font-weight:500;letter-spacing:.2em}
 .story-progress{display:flex;align-items:center;gap:13px;color:#f5eedb;font-size:9px;font-weight:700;letter-spacing:.16em}
 .story-progress i{width:56px;height:1px;background:#e5d8be80;position:relative}
@@ -1721,7 +1718,7 @@ button{
 .dialogue-card-head{display:flex;align-items:center;gap:8px;min-height:35px}
 .dialogue-card-head img,.narrator-mark{width:31px;height:31px;border-radius:50%;object-fit:cover;background:#e2e5d8}
 .narrator-mark{display:grid;place-items:center;background:#dce0d1;color:#627257;font-size:16px}
-.dialogue-card-head>div{min-width:0;flex:1}.dialogue-card-head b,.dialogue-card-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dialogue-speaker-label{min-width:0;flex:1}.dialogue-card-head b,.dialogue-card-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dialogue-card-head b{font:600 13px var(--serif);color:#303a30}.dialogue-card-head small{margin-top:2px;font-size:7px;letter-spacing:.1em;color:#858477}
 .audio-button{flex:0 0 29px;width:29px;height:29px;border:1px solid #c9c7b9;border-radius:50%;background:#f6f3e9;color:#485541;font-size:10px;cursor:pointer}
 .audio-button:hover,.audio-playing .audio-button{background:#50634a;border-color:#50634a;color:#fff9e9}
@@ -1736,7 +1733,7 @@ button{
 .story-response{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:9px;padding:9px 10px 8px;border:1px solid #c9c8bb;background:#fffdf8}
 .story-response textarea{width:100%;min-height:40px;max-height:100px;resize:vertical;border:0;outline:none;background:transparent;padding:5px 3px;color:#32382f;font:13px/1.4 var(--serif)}
 .story-response textarea::placeholder{color:#929185}.response-actions{display:flex;align-items:center;gap:11px}.response-actions>span{font-size:8px;color:#89897d;white-space:nowrap}.response-clear{border:0;background:none;color:#77796e;font-size:9px;cursor:pointer}.response-clear:disabled{opacity:.35;cursor:default}
-.response-mic{display:inline-flex;align-items:center;gap:4px;border:1px solid #c9c8bb;border-radius:999px;background:none;color:#4c5246;font-size:9px;padding:4px 9px;cursor:pointer}.response-mic svg{width:12px;height:12px;fill:currentColor}.response-mic:disabled{opacity:.35;cursor:default}.response-mic.listening{border-color:#b5523b;color:#b5523b;animation:mic-pulse 1.2s ease-in-out infinite}
+.response-mic,.response-help{display:inline-flex;align-items:center;gap:4px;border:1px solid #c9c8bb;border-radius:999px;background:none;color:#4c5246;font-size:9px;padding:4px 9px;cursor:pointer}.response-mic svg{width:12px;height:12px;fill:currentColor}.response-mic:disabled,.response-help:disabled{opacity:.35;cursor:default}.response-mic.listening{border-color:#b5523b;color:#b5523b;animation:mic-pulse 1.2s ease-in-out infinite}
 @keyframes mic-pulse{50%{box-shadow:0 0 0 4px #b5523b33}}@media(prefers-reduced-motion:reduce){.response-mic.listening{animation:none}}
 .response-send{min-height:38px;padding:0 14px;gap:12px;font-size:10px;white-space:nowrap}.response-send span{font-size:15px}
 .dialogue-dock .form-error,.dialogue-dock .form-notice{grid-column:1/-1;margin:0}.story-privacy{margin:7px 2px 0;text-align:right;font-size:8px;color:#8a887b}.audio-error{margin:0 0 8px;padding:7px 10px;background:#f3e2d9;color:#8d4c39;font-size:10px}

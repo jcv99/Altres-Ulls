@@ -83,14 +83,27 @@ export function blockingDecision(
     (decision.actionId === actionId && !action.repeatable) || action.blocks.includes(decision.actionId))?.actionId;
 }
 
-// Opcions que la partida encara permet, en ordre alfabètic neutre per a la llengua activa.
+// Reserva una plaça a la primera acció repetible del catàleg («no intervenir»).
+// Després prioritza les accions pròpies de l’escena i les compartides pendents.
 export function availableActions(catalog: Catalog, save: SaveV1, locale: Locale): ActionId[] {
   if (save.phase !== 'decision') return [];
-  return [...(findScene(catalog, save.sceneId)?.actionIds ?? [])]
-    .filter((actionId) => blockingDecision(catalog, save.decisions, actionId) === undefined)
-    .sort((left, right) =>
-      (findAction(catalog, left)?.label[locale] ?? left)
-        .localeCompare(findAction(catalog, right)?.label[locale] ?? right, locale));
+
+  const actions = (findScene(catalog, save.sceneId)?.actionIds ?? [])
+    .map((id) => findAction(catalog, id))
+    .filter((action) => action !== undefined)
+    .filter((action) => blockingDecision(catalog, save.decisions, action.id) === undefined);
+  const pass = actions.find((action) => action.repeatable);
+  const remaining = actions.filter((action) => action !== pass);
+
+  return [
+    ...(pass ? [pass] : []),
+    ...remaining.filter((action) => action.sceneIds.length === 1),
+    ...remaining.filter((action) => action.sceneIds.length > 1 && !action.repeatable),
+    ...remaining.filter((action) => action.sceneIds.length > 1 && action.repeatable),
+  ]
+    .slice(0, 4)
+    .sort((left, right) => left.label[locale].localeCompare(right.label[locale], locale))
+    .map((action) => action.id);
 }
 
 // effects.csv: un personatge sense fila no canvia. Amb if_fact, si el fet ja existeix

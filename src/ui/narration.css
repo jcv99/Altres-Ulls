@@ -44,9 +44,20 @@
   padding: 0;
 }
 
-.dialogue-card.narration-highlight {
+.dialogue-card p.narration-highlight {
+  background: #ffe79b;
+  color: #252013;
+}
+
+.dialogue-card p.narration-highlight:not(:focus-visible) {
   outline: 2px solid currentColor;
   outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .dialogue-card p.narration-highlight:not(:focus-visible) {
+    outline-color: Highlight;
+  }
 }
 
 .recording-transcript {

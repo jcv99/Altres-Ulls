@@ -148,7 +148,7 @@ p, li, blockquote {
 }
 
 .text-button, .cast-link, .back-link, .card-more, .story-new-game,
-.response-clear, .response-mic, .audio-button, .modal-close, .dialogue-toggle {
+.response-clear, .response-mic, .response-help, .audio-button, .modal-close, .dialogue-toggle {
   min-width: var(--control-target);
   min-height: var(--control-target);
 }
@@ -169,11 +169,11 @@ p, li, blockquote {
 
 .eyebrow, .hero-note, .art-stamp span, .art-caption small, .character-role,
 .character-detail small, .character-modal small, .character-footer,
-.situation-cast, .match-kicker, .matched-confirm small, .effects-footnote,
+.situation-cast, .match-kicker, .matched-confirm small,
 .next-note, .ending-recap>span, .ending-recap small, .storage-toast,
 .dock-heading b, .dock-heading small, .dialogue-card-head small,
 .dialogue-toggle>small, .player-prompt b, .response-actions>span,
-.response-clear, .response-mic, .story-privacy, .audio-error,
+.response-clear, .response-mic, .response-help, .story-privacy, .audio-error,
 .form-error, .form-notice, .story-brand, .story-progress, .story-kicker,
 .story-memory, .story-memory b, .language-switch>span, .language-switch button,
 .story-new-game, .character-dialog-button, .card-more, .response-send,
@@ -185,7 +185,7 @@ p, li, blockquote {
 .eyebrow, .hero-lead, .hero-note, .subhead, .character-role,
 .character-body>p, .character-detail small, .character-detail p,
 .character-footer, .situation-cast, .matched-confirm small,
-.effects-footnote, .next-note, .ending-copy>p:not(.eyebrow),
+.next-note, .ending-copy>p:not(.eyebrow),
 .ending-recap>span, .ending-recap small, .character-modal>p:not(.eyebrow),
 .character-modal>div p, .character-modal small, .storage-toast {
   color: var(--muted) !important;
@@ -393,6 +393,67 @@ p, li, blockquote {
   backdrop-filter: none;
 }
 
+/* On desktop, give the scene heading and two-column dock the same width.
+   Keep the heading compact so more of the dialogue fits above the fold.
+   Reading layouts keep their single flow for larger text. */
+@media (min-width: 75rem) {
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) :is(.story-heading, .dialogue-dock) {
+    width: min(108rem, calc(100% - 2rem));
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .story-heading {
+    margin-block: .625rem;
+    padding-block: .75rem;
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .story-heading h1 {
+    font-size: 3rem;
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .story-kicker {
+    margin-block-end: .375rem;
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .dialogue-dock {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+}
+
+/* The desktop dock fills the space below the scene title, with a small
+   viewport gutter. Long dialogue scrolls inside the dock. */
+@media (min-width: 75rem) and (min-height: 52rem) {
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .story-stage {
+    display: flex;
+    flex-direction: column;
+    padding-block-end: 5px;
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .story-stage > main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .dialogue-dock {
+    flex: 1 0 auto;
+    margin-block-end: 0;
+  }
+
+  :root:not([data-reader='true'], [data-content-width='narrow'], [data-content-width='wide']) .dock-dialogues {
+    align-self: stretch;
+    min-block-size: 24rem;
+    /* Let the dock size to the available space and the decision content. */
+    contain: size;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: .375rem;
+    scroll-padding-block: .375rem;
+  }
+}
+
 .dock-heading {
   flex-wrap: wrap;
   border-color: var(--border);
@@ -425,8 +486,24 @@ p, li, blockquote {
   flex-wrap: wrap;
 }
 
-.dialogue-card-head>div {
+.dialogue-speaker-label {
   min-width: min(10rem, 100%);
+}
+
+.dialogue-character-button {
+  width: 100%;
+  min-height: var(--control-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dialogue-character-button b {
+  text-decoration: underline;
+  text-underline-offset: .15em;
 }
 
 .dialogue-card-head b, .dialogue-card-head small {
@@ -518,7 +595,7 @@ p, li, blockquote {
   white-space: normal;
 }
 
-.response-clear, .response-mic {
+.response-clear, .response-mic, .response-help {
   padding: .5rem .75rem;
   color: var(--text);
   border-color: var(--border);
@@ -555,7 +632,7 @@ p, li, blockquote {
 }
 
 .consequence-heading .eyebrow, .consequence-lead, .simulation-note,
-.section-title .eyebrow, .reaction-person small, .effects-footnote,
+.section-title .eyebrow, .reaction-person small,
 .next-note, .header-location {
   color: var(--muted);
 }
@@ -721,7 +798,7 @@ dialog.character-modal {
 
   .character-card, .situation-card, .dialogue-card, .story-response,
   .matched-confirm, .reaction-card, .character-modal, .language-switch,
-  .audio-button, .response-mic, textarea, input, select {
+  .audio-button, .response-mic, .response-help, textarea, input, select {
     border: 1px solid ButtonBorder;
   }
 

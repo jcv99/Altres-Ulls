@@ -21,6 +21,17 @@
   font-size: 1.5rem;
 }
 
+.story-support-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .75rem;
+}
+
+.story-support-heading .modal-close {
+  position: static;
+}
+
 .story-support-dialog .button {
   max-width: 100%;
   padding: .5rem .75rem;

@@ -1,6 +1,6 @@
 # Altres Ulls
 
-Videojoc narratiu per al repte «Convivència en joc» (HackEPS 2026 · Paeria de Lleida): dues situacions a la plaça, tres perspectives, decisions en text lliure interpretades per Gemini i conseqüències que tornen l’endemà.
+Videojoc narratiu per al repte «Convivència en joc» (HackEPS 2026 · Paeria de Lleida): dues situacions a la plaça, tres perspectives, decisions en text lliure interpretades per intel·ligència artificial i conseqüències que tornen l’endemà.
 
 [![CI](https://github.com/jcv99/Altres-Ulls/actions/workflows/ci.yml/badge.svg)](https://github.com/jcv99/Altres-Ulls/actions/workflows/ci.yml)
 
