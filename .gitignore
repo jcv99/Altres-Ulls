@@ -5,6 +5,12 @@ Archive.tar.gz
 .env.*
 !.env.example
 
+# Local agent tooling
+.claude/
+.codex/
+.entire/
+.agents/
+
 # Non-runtime project material
 /AGENTS.md
 /CLAUDE.md
@@ -37,7 +43,6 @@ Archive.tar.gz
 /public/art/illust/
 
 # Local trailer tooling
-/trailer/.agents/
 /trailer/skills-lock.json
 __pycache__/
 *.py[cod]
