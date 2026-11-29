@@ -1,0 +1,1 @@
+quan digui push o commit o algo semblant i entire, es perque facis el trail i entiri miri el commit sencer, i si esta eprfecte que pasi a main autoamticament, recorda-ho
