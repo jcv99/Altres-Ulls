@@ -1,0 +1,8 @@
+<environment_context>
+  <current_date>2026-11-29</current_date>
+  <timezone>Europe/Madrid</timezone>
+  <filesystem><workspace_roots><root>/home/j/.codex/visualizations/2026/11/29/01a22592-62ac-7572-8822-b1211f3d70c0</root></workspace_roots><permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile></filesystem>
+  <subagents>
+    <agent name="/root/narration" />
+  </subagents>
+</environment_context>
