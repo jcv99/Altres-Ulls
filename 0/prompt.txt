@@ -1,0 +1,1 @@
+Mira que tots els pop ups si es toca fora d'aquestos es puguin tancar, intenta crear una regla amb bend per aixo
