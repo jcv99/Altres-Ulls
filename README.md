@@ -11,6 +11,7 @@ Videojoc narratiu per al repte «Convivència en joc» (HackEPS 2026 · Paeria d
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | Contracte compartit (API, CSV, efectes) |
 | [docs/DEMO.md](docs/DEMO.md) | Guió de 3 min, riscos i reserva local |
 | [docs/HACKEPS.md](docs/HACKEPS.md) | Evidència dels criteris de hackató (tests, CI, aprenentatge, incidències) |
+| [Presentació de HackEPS 2026 (PowerPoint, 53 MB)](https://raw.githubusercontent.com/jcv99/Altres-Ulls/f7ed20f283537136b03c9548b4de908ecc27ebd9/Altres%20Ulls%20-%20HackEPS%202026.pptx) | Diapositives del projecte |
 | [HANDOFF.md](HANDOFF.md) | Com reproduir un torn a la pantalla |
 
 ## Equip
