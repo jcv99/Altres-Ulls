@@ -1,6 +1,6 @@
 # Altres Ulls
 
-Videojoc narratiu per al repte «Convivència en joc» (HackEPS 2026 · Paeria de Lleida): dues situacions a la plaça, tres perspectives, decisions en text lliure interpretades per intel·ligència artificial i conseqüències que tornen l’endemà.
+Videojoc narratiu en català i castellà per al repte «Convivència en joc» de HackEPS 2026 (Paeria de Lleida). Explora 11 situacions de convivència a Lleida, amb tres perspectives per situació i 62 escenes en total. Pots escriure una proposta perquè Gemini la interpreti o triar una acció des d’«Ajuda». La decisió que confirmes canvia les reaccions dels personatges i pot tenir conseqüències en escenes posteriors.
 
 [![CI](https://github.com/jcv99/Altres-Ulls/actions/workflows/ci.yml/badge.svg)](https://github.com/jcv99/Altres-Ulls/actions/workflows/ci.yml)
 
@@ -10,6 +10,7 @@ Videojoc narratiu per al repte «Convivència en joc» (HackEPS 2026 · Paeria d
 | [TASKS.md](TASKS.md) | Pla, rols A/B i estat de cada lliurable |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | Contracte compartit (API, CSV, efectes) |
 | [docs/DEMO.md](docs/DEMO.md) | Guió de 3 min, riscos i reserva local |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | Auditoria WCAG 2.2, comprovacions i criteris pendents |
 | [docs/HACKEPS.md](docs/HACKEPS.md) | Evidència dels criteris de hackató (tests, CI, aprenentatge, incidències) |
 | [Presentació de HackEPS 2026 (PowerPoint, 53 MB)](https://raw.githubusercontent.com/jcv99/Altres-Ulls/f7ed20f283537136b03c9548b4de908ecc27ebd9/Altres%20Ulls%20-%20HackEPS%202026.pptx) | Diapositives del projecte |
 | [HANDOFF.md](HANDOFF.md) | Com reproduir un torn a la pantalla |
@@ -25,14 +26,16 @@ Només A integra canvis de contracte. B pot editar contingut i pantalla sobre el
 
 ## Arrencada
 
-Entorn provat: **Node.js 24.22.0** i **npm 12.2.3**.
+El projecte requereix **Node.js 24.x**. Entorn provat amb Node.js 24.22.0 i npm 12.2.3.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Obriu http://127.0.0.1:5173. El servidor exposa `GET /api/health`. En desenvolupament, Vite serveix les actualitzacions en calent al mateix port HTTP que el joc. Podeu establir `PORT` per executar una segona instància de proves.
+Obriu [el joc al port 5173](http://127.0.0.1:5173), trieu una situació i llegiu l’escena. Podeu completar la partida sense clau de Gemini si trieu les accions des d’«Ajuda» i les confirmeu.
+
+En desenvolupament, Vite serveix les actualitzacions en calent al mateix port HTTP que el joc. Podeu establir `PORT` per executar una segona instància de proves.
 
 Versió compilada:
 
@@ -41,8 +44,6 @@ npm run build
 npm start
 ```
 
-Scripts: `dev`, `check`, `test`, `build`, `start`, `smoke`.
-
 ## Tràiler
 
 El tràiler té un projecte Remotion propi dins el repositori. [Guia del tràiler](trailer/README.md).
@@ -50,7 +51,7 @@ El tràiler té un projecte Remotion propi dins el repositori. [Guia del tràile
 ## Arquitectura modular
 
 ```
-content/*.csv          →  catàleg validat (personatges, escenes, accions, memòria, finals)
+content/*.csv          →  catàleg validat (situacions, personatges, escenes, accions, memòria, finals)
 src/contracts/         →  esquemes compartits client ↔ servidor (Zod)
 server/                →  Express: catàleg, /api/interpret (Gemini), límits, àudio estàtic
 src/engine/            →  torn, sessió localStorage, selecció de final (TS + prova Bend)
@@ -59,11 +60,11 @@ public/art/            →  il·lustracions i retrats (l’àudio es serveix des
 tests/                 →  API, motor, contingut i fallades d’IA (sense clau real)
 ```
 
-La IA **interpreta**; el motor **confirma**. Les partides scriptades o amb proveïdor simulat es distingeixen de les crides en viu. Justificació de cada decisió: [PROJECT.md](PROJECT.md#decisions-darquitectura).
+Gemini interpreta la proposta, el jugador la confirma i el motor n’aplica els efectes. Les partides scriptades o amb proveïdor simulat es distingeixen de les crides en viu. [Decisions d’arquitectura](PROJECT.md#decisions-darquitectura).
 
 ## Contingut del joc en CSV
 
-Personatges, escenes, accions, efectes, fets, memòria i finals són a `content/*.csv` (UTF-8, `,` o `;`). Afegir una escena o personatge és afegir files; no cal tocar codi. Columnes: [docs/CONTRACTS.md](docs/CONTRACTS.md#contingut-en-csv).
+Situacions, personatges, escenes, accions, efectes, fets, memòria i finals són a `content/*.csv` (UTF-8, `,` o `;`). Les files enllacen els elements del catàleg per identificador i el text es publica en català i castellà. [Columnes i regles del catàleg](docs/CONTRACTS.md#contingut-en-csv).
 
 En arrencar, el servidor valida els CSV i s’atura amb fitxer i línia si fallen. Amb `npm run dev`, desar un CSV el recarrega; si és invàlid, es manté la versió anterior. «Nova partida» o recarregar la pàgina agafa el catàleg nou; la partida en curs conserva la versió amb què va començar.
 
@@ -71,7 +72,7 @@ En arrencar, el servidor valida els CSV i s’atura amb fitxer i línia si falle
 
 ## Interpretació amb Gemini
 
-Copieu `.env.example` a `.env`, ompliu `GEMINI_API_KEY` i `GEMINI_MODEL`, i reinicieu. `GET /api/health` indica si estan configurades. Sense clau es pot jugar la demo local i passar tots els tests.
+Copieu `.env.example` a `.env`, configureu `GEMINI_API_KEY` i `GEMINI_MODEL`, i reinicieu el servidor. `GET /api/health` mostra la configuració local. Per verificar l’accés al model, feu una interpretació real.
 
 ```sh
 curl -i http://127.0.0.1:5173/api/interpret \
@@ -85,11 +86,11 @@ Límits per defecte: 10 crides/IP/minut (`INTERPRET_PER_IP_PER_MINUTE`) i 100 pe
 
 ## Accessibilitat
 
-Obriu «Accessibilitat» des de la barra de cada pantalla per ajustar el text, l’espaiat, l’amplada, el tema, el moviment i la narració. «Mode de lectura» mostra els diàlegs complets en una columna. Els ajustos se separen de la partida desada. L’historial recull les decisions que heu confirmat.
+Obriu «Accessibilitat» des de la barra de cada pantalla per ajustar el text, l’espaiat, l’amplada, el moviment i la narració, o per triar entre els temes clar, fosc, sèpia i contrast alt. Els ajustos de presentació s’apliquen també als avisos, diàlegs i confirmacions, i es desen independentment de la partida. «Mode de lectura» mostra els diàlegs complets en una columna. L’historial recull les decisions que heu confirmat.
 
 Podeu jugar tota la partida amb el teclat i el text de l’escena. La reproducció de les gravacions i la narració sintètica comencen quan les demaneu. Les veus sintètiques i el dictat depenen del navegador i de la llengua. El navegador o el servei de veu pot processar dades en línia. Sempre podeu llegir l’escena i escriure la proposta.
 
-A la pantalla de conseqüències es pot escoltar la frase de l’acció confirmada amb la mateixa veu enregistrada que narra les escenes si el clip està disponible en l’idioma actiu. Per a les accions sense clip, es pot fer servir la veu sintètica del navegador quan està disponible. Els clips en català i castellà es publiquen amb el joc des de `public/narrator/consequences/`. Per generar clips pendents, executeu `node --env-file-if-exists=.env scripts/narrate.ts --consequences` amb la clau d’ElevenLabs configurada. Si editeu una frase d’una acció existent, afegiu `--action ID --force` per actualitzar-ne els dos clips.
+A la pantalla de conseqüències, la veu sintètica del navegador pot llegir l’acció confirmada, el fet recordat i les reaccions quan hi ha una veu disponible. Si hi ha un clip en l’idioma actiu, també podeu escoltar l’acció confirmada amb la veu enregistrada del narrador. Els clips en català i castellà es publiquen amb el joc des de `public/narrator/consequences/`. Per generar clips pendents, executeu `node --env-file-if-exists=.env scripts/narrate.ts --consequences` amb `ELEVENLABS_API_KEY` configurada. Si editeu una frase d’una acció existent, afegiu `--action ID --force` per actualitzar-ne els dos clips.
 
 ## Proves i CI
 
@@ -100,7 +101,7 @@ npm run build   # check + Vite
 npm run test:a11y  # Playwright i axe, amb interpretació simulada
 ```
 
-La suite d’accessibilitat engega un servidor separat sense clau de Gemini. Si el navegador de proves no està instal·lat, executeu `npx playwright install chromium`. Podeu indicar un executable amb `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. Consulteu el recorregut amb teclat i les comprovacions manuals a [docs/DEMO.md](docs/DEMO.md#recorregut-amb-teclat-i-sense-àudio-del-joc).
+La suite d’accessibilitat engega un servidor separat al port 5178 sense clau de Gemini. Si el port està ocupat, indiqueu-ne un altre amb `PLAYWRIGHT_DEV_PORT`. Si el navegador de proves no està instal·lat, executeu `npx playwright install chromium`. Podeu indicar un executable amb `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. [Recorregut amb teclat i comprovacions manuals](docs/DEMO.md#recorregut-amb-teclat-i-sense-àudio-del-joc).
 
 CI (GitHub Actions): instal·lació amb lockfile, `check`, `test`, `build` i `test:a11y` amb Chromium a cada push i pull request. [Workflow](.github/workflows/ci.yml).
 
