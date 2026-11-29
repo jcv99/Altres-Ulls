@@ -17,6 +17,7 @@ const ca = {
   stop: 'Atura',
   replay: 'Torna a reproduir',
   scene: 'Escena sencera',
+  observation: 'Frase de la conseqüència (veu del narrador)',
   beat: (index: number, speaker: string) => `Fragment ${index + 1} · ${speaker}`,
   status: {
     starting: 'S’està preparant',
@@ -52,6 +53,7 @@ const es: typeof ca = {
   stop: 'Detener',
   replay: 'Volver a reproducir',
   scene: 'Escena completa',
+  observation: 'Frase de la consecuencia (voz del narrador)',
   beat: (index, speaker) => `Fragmento ${index + 1} · ${speaker}`,
   status: {
     starting: 'Preparando',

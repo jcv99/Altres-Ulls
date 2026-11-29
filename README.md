@@ -89,6 +89,8 @@ Obriu «Accessibilitat» des de la barra de cada pantalla per ajustar el text, l
 
 Podeu jugar tota la partida amb el teclat i el text de l’escena. La reproducció de les gravacions i la narració sintètica comencen quan les demaneu. Les veus sintètiques i el dictat depenen del navegador i de la llengua. El navegador o el servei de veu pot processar dades en línia. Sempre podeu llegir l’escena i escriure la proposta.
 
+A la pantalla de conseqüències es pot escoltar la frase de l’acció confirmada amb la mateixa veu enregistrada que narra les escenes. Els clips en català i castellà es publiquen amb el joc des de `public/narrator/consequences/`. Per generar clips pendents, executeu `node --env-file-if-exists=.env scripts/narrate.ts --consequences` amb la clau d’ElevenLabs configurada. Si editeu una frase d’una acció existent, afegiu `--action ID --force` per actualitzar-ne els dos clips.
+
 ## Proves i CI
 
 ```sh

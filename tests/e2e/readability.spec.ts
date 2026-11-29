@@ -103,6 +103,35 @@ test('the story and proposal controls are visible together at 1920 × 1080', asy
   await expectStoryAndProposalInView();
 });
 
+test('the consequences are actionable without page scrolling on a laptop', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const catalog = await openWelcome(page);
+  const flow = placaFlow(catalog);
+  await mockInterpretations(page, flow);
+  await startPlaca(page, catalog, flow);
+  await submitProposal(page);
+  await confirmProposal(page);
+
+  const heading = page.getByRole('heading', { level: 1 });
+  const continueButton = page.getByRole('button', { name: 'Veure què passa demà' });
+  await expect(heading).toHaveAccessibleName('Què ha canviat per a cadascú?');
+  await expect(continueButton).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  await page.setViewportSize({ width: 320, height: 720 });
+  const mobileLayout = await page.locator('.consequence-page').evaluate((main) => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth,
+    reactionsBottom: main.querySelector('.reaction-section')!.getBoundingClientRect().bottom,
+    continueTop: main.querySelector('.consequence-next')!.getBoundingClientRect().top,
+    continueBottom: main.querySelector('.consequence-next')!.getBoundingClientRect().bottom,
+    artworkTop: main.querySelector('.consequence-art')!.getBoundingClientRect().top,
+  }));
+  expect(mobileLayout.scrollWidth).toBeLessThanOrEqual(mobileLayout.viewportWidth);
+  expect(mobileLayout.reactionsBottom).toBeLessThanOrEqual(mobileLayout.continueTop);
+  expect(mobileLayout.continueBottom).toBeLessThanOrEqual(mobileLayout.artworkTop);
+});
+
 test('the proposal field does not re-announce the character counter', async ({ page }) => {
   const catalog = await openWelcome(page);
   const flow = placaFlow(catalog);

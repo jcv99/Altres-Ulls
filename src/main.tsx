@@ -312,14 +312,14 @@ function App() {
     </main>}
 
     {screen === 'characters' && <main id="main-content" className="subpage character-page" tabIndex={-1}>
-      <div className="subpage-heading"><button className="back-link" onClick={() => setScreen('welcome')}>{copy.common.back}</button><p className="eyebrow">{copy.characters.eyebrow}</p><h1 tabIndex={-1}>{copy.characters.titleFirst}<br /><em>{copy.characters.titleSecond}</em></h1><p className="subhead">{copy.characters.intro}</p></div>
+      <div className="subpage-heading"><button className="back-link" onClick={() => setScreen('welcome')}>{copy.common.back}</button><p className="eyebrow">{copy.characters.eyebrow}</p><h1 tabIndex={-1}>{copy.characters.titleFirst} <em>{copy.characters.titleSecond}</em></h1><p className="subhead">{copy.characters.intro}</p></div>
       <div className="character-grid">{gallery.map(({ id, name, need }, index) => {
         const details = castMember(id);
         const { color, portrait } = lookFor(id, index);
         const expanded = expandedCharacter === id;
         const detailsId = `character-details-${id}`;
         return <article key={id} className={`character-card ${color} ${expanded ? 'selected' : ''}`}>
-          <div className="character-art">{showArtwork && portrait && <img src={portrait} alt="" loading="lazy" />}</div>
+          {showArtwork && portrait && <div className="character-art"><img src={portrait} alt="" loading="lazy" /></div>}
           <div className="character-body">
             {details && <span className="character-role">{details.role[locale]}</span>}
             <h2>{name}</h2><p>{details?.intro[locale] ?? need[locale]}</p>
@@ -338,7 +338,7 @@ function App() {
     </main>}
 
     {screen === 'situations' && <main id="main-content" className="subpage situation-page" tabIndex={-1}>
-      <div className="subpage-heading"><button className="back-link" disabled={loading} onClick={run ? resumeGame : () => setScreen('welcome')}>{run ? copy.replacement.back : copy.common.back}</button><p className="eyebrow">{copy.situations.eyebrow}</p><h1 ref={situationsHeadingRef} tabIndex={-1}>{copy.situations.titleFirst}<br /><em>{copy.situations.titleSecond}</em></h1><p className="subhead">{copy.situations.intro}</p></div>
+      <div className="subpage-heading"><button className="back-link" disabled={loading} onClick={run ? resumeGame : () => setScreen('welcome')}>{run ? copy.replacement.back : copy.common.back}</button><p className="eyebrow">{copy.situations.eyebrow}</p><h1 ref={situationsHeadingRef} tabIndex={-1}>{copy.situations.titleFirst} <em>{copy.situations.titleSecond}</em></h1><p className="subhead">{copy.situations.intro}</p></div>
       {loadMessage && <p className="form-error">{loadMessage}</p>}
       {loading && <p>{copy.common.loading}</p>}
       {!menu && loadError === 'catalog' && <button
@@ -570,12 +570,15 @@ function Game({
         : delta < 0 ? copy.consequences.decrease : copy.consequences.unchanged;
       return { person, delta, changeText, need: person.need[locale] };
     });
-    const paragraphs = [
-      [actionLabel, observation],
+    const remainingParagraphs = [
       ...(remembered ? [[remembered]] : []),
       ...reactions.map(({ person, changeText, need }) => [`${person.name}. ${changeText}.`, need]),
     ];
-    const speechBeats: ScriptBeat[] = paragraphs.map((text) => ({ speaker: 'narrator', paragraphs: text, src: null }));
+    const speechBeats: ScriptBeat[] = [
+      { speaker: 'narrator', paragraphs: [actionLabel], src: null },
+      { speaker: 'narrator', paragraphs: [observation], src: `/narrator/consequences/${locale}/${action.id}.mp3` },
+      ...remainingParagraphs.map((paragraphs) => ({ speaker: 'narrator', paragraphs, src: null })),
+    ];
     return { actionLabel, observation, remembered, reactions, speechBeats };
   }, [save.phase, outcome, catalog, locale, copy.consequences, people]);
   const playback = useNarration({
@@ -637,7 +640,8 @@ function Game({
       proposalFocusPending.current = false;
       return;
     }
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
+    headingRef.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     if (save.phase === 'ended') announce(copy.announcements.ending);
     else if (save.phase === 'consequences') announce(copy.announcements.consequences);
     else announce(copy.announcements.scene(copy.story.progress(scenePosition, scenes.length)));
@@ -949,23 +953,26 @@ function Game({
         <div className="consequence-heading">
           <span className="day-pill">{moment} · {copy.consequences.label}</span>
           <p className="eyebrow">{consequences.actionLabel}</p>
-          <h1 ref={headingRef} tabIndex={-1}>{copy.consequences.titleFirst}<br /><em>{copy.consequences.titleSecond}</em></h1>
+          <h1 ref={headingRef} tabIndex={-1}>{copy.consequences.titleFirst} <em>{copy.consequences.titleSecond}</em></h1>
           <p className="consequence-lead">{consequences.observation}</p>
           {consequences.remembered && <p className="simulation-note">{consequences.remembered}</p>}
-          {playback.voiceAvailable && <div className="narration-tools">
-            <NarrationControls locale={locale} mode="synthetic" label={copy.titles.consequences} playback={playback} />
-          </div>}
+          <div className="narration-tools">
+            <NarrationControls locale={locale} mode="recorded" label={narrationCopy.observation} showLabel playback={playback} />
+            {playback.voiceAvailable && <NarrationControls locale={locale} mode="synthetic" label={copy.titles.consequences} showLabel playback={playback} />}
+          </div>
           <p className="narration-note">{!playback.synthesisSupported ? narrationCopy.noSynthesis
             : playback.voiceAvailable ? narrationCopy.available : narrationCopy.noVoice}</p>
           <p className="narration-status" role="status">{playback.state && narrationCopy.status[playback.state.status]}</p>
-          <p className="audio-error" role="alert">{playback.error === 'synthetic' ? narrationCopy.synthesisError : ''}</p>
+          <p className="audio-error" role="alert">{playback.error === 'recorded' ? narrationCopy.recordingError
+            : playback.error === 'synthetic' ? narrationCopy.synthesisError : ''}</p>
         </div>
-        <div className="consequence-art">{showArtwork && <img src={art.image} alt="" />}<span className="art-caption"><span className="caption-number">✳</span><span><b>{situation.place[locale]}</b><small>{copy.consequences.artCaption}</small></span></span></div>
         <section className="reaction-section"><div className="section-title"><p className="eyebrow">{copy.consequences.voices}</p><h2>{copy.consequences.reactions}</h2></div><div className="reaction-grid">{consequences.reactions.map(({ person, delta, changeText, need }) => {
           const { color, avatar, role } = look(person.id);
           return <article className={`reaction-card ${color}`} key={person.id}><div className="reaction-person">{showArtwork && avatar && <img src={avatar} alt="" />}<div><b>{person.name}</b><small>{role?.[locale] ?? ''}</small></div><span className={`effect ${delta > 0 ? 'positive' : delta < 0 ? 'negative' : ''}`}><span>{changeText}</span></span></div><p>{need}</p></article>;
         })}</div></section>
         <div className="consequence-next"><span className="next-note">{!upcoming ? copy.consequences.end : upcoming.day === scene.day ? copy.consequences.later : copy.consequences.tomorrow}</span><button className="button button-primary" onClick={continueGame}>{!upcoming ? copy.consequences.discoverEnding : upcoming.day === scene.day ? copy.consequences.continue : copy.consequences.seeTomorrow} <span>→</span></button></div>
+        <div className="consequence-art">{showArtwork && <img src={art.image} alt="" />}<span className="art-caption"><span className="caption-number" aria-hidden="true">✳</span><span><b>{situation.place[locale]}</b><small>{copy.consequences.artCaption}</small></span></span></div>
+        <audio ref={playback.audioRef} hidden preload="none" onEnded={playback.onAudioEnded} onError={playback.onAudioError} onTimeUpdate={playback.onAudioTimeUpdate} />
       </main>
     </>;
   }
@@ -975,13 +982,13 @@ function Game({
       <SkipLink label={copy.common.skip} />
       <Topbar locale={locale} onLocaleChange={setLocale} onGoHome={onGoHome} onNewGame={onNewGame} />
       <main id={visible ? 'main-content' : undefined} className="ending-page" tabIndex={-1} hidden={!visible}>
-        <div className="ending-art">{showArtwork && <img src={art.image} alt="" />}<span className="ending-seal">{copy.ending.sealFirst}<br />{copy.ending.sealSecond}</span></div>
         <div className="ending-copy"><p className="eyebrow">{copy.ending.epilogue} · {situation.place[locale].toLocaleUpperCase()}</p><h1 ref={headingRef} tabIndex={-1}>{ending.title[locale]}</h1>{ending.text[locale] && <p>{ending.text[locale]}</p>}
           <div className="ending-recap"><span>{copy.ending.recap}</span>{people.map((person) => <div key={person.id}><b>{person.name} <small>{signed(world.satisfaction[person.id] ?? 0)}</small></b><small>{person.need[locale]}</small></div>)}</div>
           <p className="simulation-note">{copy.ending.facts}: {world.facts.map((fact) => factLabel(catalog, fact, locale)).join(' · ')}</p>
           <button className="button button-primary" onClick={onNewGame}>{copy.ending.playAgain} <span>↺</span></button>
           <button className="text-button" onClick={onShowCharacters}>{copy.ending.meetAgain}</button>
         </div>
+        <div className="ending-art">{showArtwork && <img src={art.image} alt="" />}<span className="ending-seal">{copy.ending.sealFirst}<br />{copy.ending.sealSecond}</span></div>
       </main>
     </>;
   }

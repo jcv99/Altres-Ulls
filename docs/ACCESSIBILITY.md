@@ -20,7 +20,7 @@ Estats possibles: `PASS` · `FAIL` · `NOT APPLICABLE` · `NOT TESTED` · `PENDI
 
 Tots els diàlegs modals comparteixen la regla de tancament d'`AccessibleDialog`. El component rep un gest del punter i comprova la posició a l'inici i al final respecte dels límits del diàleg. Un clic o toc principal completament al fons crida `onDismiss` i el focus torna al control d'obertura. Els gestos que comencen o acaben dins i els gestos cancel·lats mantenen el diàleg obert. A la confirmació de partida nova, tancar el diàleg conserva la partida desada.
 
-El model en Bend rep dos booleans. El primer indica si el clic o toc principal ha començat al fons i no s'ha cancel·lat, i el segon indica si ha acabat al fons. La regla retorna cert únicament quan tots dos són certs. `bend src/ui/accessibility/dialog-dismissal.bend --verdict` comprova les quatre combinacions. Les proves de Playwright comproven els esdeveniments i el focus al navegador.
+Les proves de Playwright comproven el tancament, els gestos que travessen el límit del diàleg i la restauració del focus al navegador.
 
 | Element | Detall |
 |---|---|
@@ -209,7 +209,12 @@ Aquest apartat no és un criteri WCAG: és un requisit de producte del projecte 
    ho informa i el text continua disponible: no hi ha informació que existeixi només en àudio.
    A la pantalla de conseqüències, la lectura voluntària rep l'acció confirmada, el fet recordat
    si n'hi ha i les targetes en l'ordre visible. Fa servir els canvis efectius de la partida i
-   la veu del navegador de l'idioma actiu.
+   la veu del navegador de l'idioma actiu. S'ha verificat el flux amb veu simulada a Chromium.
+   Queda pendent provar la narració sintètica amb les veus del navegador en català i castellà.
+   La frase de l’observació també es pot escoltar amb la veu enregistrada del narrador.
+   El control fa servir l’identificador de l’acció confirmada i l’idioma actiu
+   per reproduir el clip que correspon exactament al text visible. S’ha comprovat a Chromium
+   que es reprodueix un clip enregistrat de cada idioma.
 3. **Els temes són opcionals, no essencials.** El contrast alt canvia els colors, però el mode
    d'alt contrast del sistema operatiu té prioritat sobre la tria del tema.
 4. **El contrast sobre il·lustració depèn de la il·lustració.** Amb la mesura automàtica es comprova el
@@ -233,6 +238,8 @@ en mode lectura.
 
 ## Correccions de la revisió del reproductor
 
+- Les sis pantalles principals tenen títols i espais més compactes. La pantalla de conseqüències deixa que el títol salti de línia quan cal i, en pantalles estretes, situa les reaccions i el botó de continuació abans de la il·lustració. L’epíleg també situa el text i les accions abans de la imatge. Els ajustos de lectura es distribueixen en dues columnes en pantalles amples al 100% de mida de text.
+- A Chromium, les dues pantalles de conseqüències de la plaça es veuen senceres a 1366 × 768 en català i castellà, amb la disponibilitat de veu sintètica simulada per mostrar tots dos controls de narració. El botó per continuar també es veu sencer en la primera pantalla de conseqüències de cadascuna de les onze situacions, en tots dos idiomes a 1366 × 768. A 390 × 844, el botó de continuació apareix més de 500 px abans. El recorregut per l’inici, la galeria, el selector, les escenes, les conseqüències i l’epíleg no presenta desbordament horitzontal a les amplades de 320, 390, 1024, 1366 i 1920 px. També s’ha comprovat el recorregut a 390 px amb el text al 200% en català i castellà. La prova s’ha fet en un navegador d’escriptori amb mides de pantalla simulades.
 - En mode lectura o amb les imatges decoratives amagades, el reproductor conserva els textos, el lloc i els controls sense sol·licitar les il·lustracions amagades. Tornar a mostrar-les recupera les imatges de la pantalla actual i conserva el focus.
 - El formulari marca el camp com a invàlid si s'envia una proposta buida. Una interrupció del servei conserva la proposta i el termini de reintent. Els avisos visibles segueixen l'idioma actiu i l'explicació de la intel·ligència artificial porta la marca de l'idioma original. Els textos propis del joc i del tràiler fan servir la denominació genèrica, localitzada en català i castellà al joc.
 - Si falla la llista de situacions, el jugador pot reintentar-ho amb teclat des de la mateixa pantalla. Quan arriba la llista, el focus passa del botó de reintent al títol. Si el jugador ja està als ajustos, el focus s'hi queda.

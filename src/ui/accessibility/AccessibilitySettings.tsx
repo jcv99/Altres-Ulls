@@ -98,7 +98,7 @@ export function AccessibilitySettings({ locale, history }: { locale: Locale; his
       {storageUnavailable ? copy.storageUnavailable : ''}
     </p>
     <form className="accessibility-form" onSubmit={(event) => event.preventDefault()}>
-      <fieldset>
+      <fieldset data-reading-columns={preferences.textScale === 100 ? 'two' : 'one'}>
         <legend>{copy.reading}</legend>
         <CheckSetting label={copy.readerMode} checked={preferences.readerMode}
           onChange={(value) => updatePreference('readerMode', value)} />

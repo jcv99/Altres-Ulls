@@ -83,7 +83,8 @@ export function blockingDecision(
     (decision.actionId === actionId && !action.repeatable) || action.blocks.includes(decision.actionId))?.actionId;
 }
 
-// Reserva una plaça a la primera acció repetible del catàleg («no intervenir»).
+// Donats el catàleg, la partida i l’idioma, retorna fins a quatre accions confirmables.
+// Reserva una plaça a «no intervenir», identificada per l’id <prefix>_passar.
 // Després prioritza les accions pròpies de l’escena i les compartides pendents.
 export function availableActions(catalog: Catalog, save: SaveV1, locale: Locale): ActionId[] {
   if (save.phase !== 'decision') return [];
@@ -92,7 +93,7 @@ export function availableActions(catalog: Catalog, save: SaveV1, locale: Locale)
     .map((id) => findAction(catalog, id))
     .filter((action) => action !== undefined)
     .filter((action) => blockingDecision(catalog, save.decisions, action.id) === undefined);
-  const pass = actions.find((action) => action.repeatable);
+  const pass = actions.find((action) => action.id.endsWith('_passar'));
   const remaining = actions.filter((action) => action !== pass);
 
   return [

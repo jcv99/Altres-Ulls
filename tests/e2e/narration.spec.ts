@@ -17,7 +17,7 @@ declare global {
   }
 }
 
-test('recorded playback pauses in place, respects settings, and recovers from playback failure', async ({ page }) => {
+async function mockRecording(page: Page) {
   await page.addInitScript(() => {
     let time = 0;
     let ended = false;
@@ -39,6 +39,10 @@ test('recorded playback pauses in place, respects settings, and recovers from pl
       } },
     });
   });
+}
+
+test('recorded playback pauses in place, respects settings, and recovers from playback failure', async ({ page }) => {
+  await mockRecording(page);
   const catalog = await openWelcome(page);
   await startPlaca(page, catalog, placaFlow(catalog));
   const sceneAudio = (name: string) => page.getByRole('button', { name: `${name} · Àudio enregistrat · Escena sencera`, exact: true });
@@ -208,7 +212,7 @@ test('consequence narration reads the confirmed outcome and each reaction in ord
       const need = card.querySelector('p')!.textContent;
       return `${name}. ${change}.\n\n${need}`;
     }));
-    return [`${label}\n\n${observation}`, remembered, ...reactions];
+    return [label, observation, remembered, ...reactions];
   };
   const spoken = () => page.evaluate(() => window.speechMock.utterances.map(({ text, lang }) => ({ text, lang })));
   const control = (name: string) => heading.getByRole('button', { name, exact: true });
@@ -240,6 +244,49 @@ test('consequence narration reads the confirmed outcome and each reaction in ord
   await page.locator('.consequence-next button').click();
   await expect(page.getByRole('heading', { level: 1, name: flow.scenes[1].title.es })).toBeVisible();
   expect(await page.evaluate(() => window.speechMock.cancellations)).toBe(3);
+});
+
+test('recorded consequence playback uses only the confirmed action clip in the active language', async ({ page }) => {
+  await mockRecording(page);
+  const catalog = await openWelcome(page);
+  const flow = placaFlow(catalog);
+  await mockInterpretations(page, flow);
+  await startPlaca(page, catalog, flow);
+  await submitProposal(page);
+  await confirmProposal(page);
+
+  const screen = page.locator('.consequence-page');
+  const audio = screen.locator('audio');
+  const button = (name: string) => screen.getByRole('button', { name, exact: true });
+  const source = (locale: string) => `/narrator/consequences/${locale}/${flow.actionIds[0]}.mp3`;
+  const plays = () => page.evaluate(() => window.recordingMock.plays.length);
+  expect(await plays()).toBe(0);
+  expect(await audio.getAttribute('src')).toBeNull();
+
+  const catalan = 'Àudio enregistrat · Frase de la conseqüència (veu del narrador)';
+  const spanish = 'Audio grabado · Frase de la consecuencia (voz del narrador)';
+  await button(`Reprodueix · ${catalan}`).focus();
+  await page.keyboard.press('Enter');
+  await expect(audio).toHaveAttribute('src', source('ca'));
+  await expect(screen.getByRole('status')).toHaveText('En reproducció');
+  await page.evaluate(() => window.recordingMock.end());
+  await expect(screen.getByRole('status')).toHaveText('Reproducció acabada');
+  expect(await plays()).toBe(1);
+
+  await button(`Torna a reproduir · ${catalan}`).click();
+  await page.getByRole('button', { name: 'ES', exact: true }).click();
+  expect(await audio.getAttribute('src')).toBeNull();
+  const playSpanish = button(`Reproducir · ${spanish}`);
+  await page.evaluate(() => { window.recordingMock.reject = true; });
+  await playSpanish.click();
+  await expect(screen.getByRole('alert')).toContainText('No se ha podido reproducir el audio grabado');
+  await page.evaluate(() => { window.recordingMock.reject = false; });
+  await button(`Vuelve a intentarlo · ${spanish}`).click();
+  await expect(audio).toHaveAttribute('src', source('es'));
+  await expect(screen.getByRole('status')).toHaveText('En reproducción');
+  await button(`Detener · ${spanish}`).click();
+  expect(await audio.getAttribute('src')).toBeNull();
+  await expect(playSpanish).toBeFocused();
 });
 
 test('dictation announces listening and completion and keeps the proposal editable in both locales', async ({ page }) => {

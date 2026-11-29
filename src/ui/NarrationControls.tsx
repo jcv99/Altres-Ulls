@@ -7,11 +7,12 @@ type Props = {
   locale: Locale;
   mode: NarrationMode;
   label: string;
+  showLabel?: boolean;
   target?: number;
   playback: ReturnType<typeof useNarration>;
 };
 
-export function NarrationControls({ locale, mode, label, target, playback }: Props) {
+export function NarrationControls({ locale, mode, label, showLabel, target, playback }: Props) {
   const copy = narrationMessages[locale];
   const primary = useRef<HTMLButtonElement>(null);
   const scope = target ?? null;
@@ -22,7 +23,7 @@ export function NarrationControls({ locale, mode, label, target, playback }: Pro
   const hasStop = active && active.status !== 'ended';
 
   return <div className="narration-controls" role="group" aria-label={`${modeLabel} · ${label}`}>
-    <span>{modeLabel}</span>
+    <span>{showLabel ? `${modeLabel} · ${label}` : modeLabel}</span>
     <button type="button" className="narration-button" ref={primary} aria-label={`${action} · ${modeLabel} · ${label}`} onClick={() => playback.toggle(mode, scope)}>{action}</button>
     {hasStop && <button type="button" className="narration-button" aria-label={`${copy.stop} · ${modeLabel} · ${label}`} onClick={() => {
       playback.stop();
