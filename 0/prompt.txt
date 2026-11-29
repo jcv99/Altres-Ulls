@@ -1,0 +1,1 @@
+Al costat de dicata fica un boto per a mostrar totes les opcions que surten al fallar 4 cops,"Ajuda"
