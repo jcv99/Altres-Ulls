@@ -1,7 +1,7 @@
-import type { Locale } from '../content/catalog.ts';
-import { interfaceMessages } from './i18n.ts';
-
-export type InterpretationFailure = { message: string; retryAt?: number };
+export type InterpretationFailure = {
+  messageKey: 'rateLimited' | 'unavailable' | 'timeout' | 'sendError' | 'invalidResponse' | 'connectionError';
+  retryAt?: number;
+};
 
 function retryAfterDeadline(header: string | null, now: number): number | undefined {
   if (!header) return;
@@ -16,23 +16,19 @@ function retryAfterDeadline(header: string | null, now: number): number | undefi
   if (Number.isFinite(timestamp) && new Date(timestamp).toUTCString() === header) return timestamp;
 }
 
-export function interpretationHttpFailure(
-  response: Response,
-  now = Date.now(),
-  locale: Locale = 'ca',
-): InterpretationFailure {
-  const copy = interfaceMessages[locale].story;
+// Maps an HTTP response and receipt time to localizable feedback and an absolute retry deadline.
+export function interpretationHttpFailure(response: Response, now = Date.now()): InterpretationFailure {
   switch (response.status) {
     case 429:
       return {
-        message: copy.rateLimited,
+        messageKey: 'rateLimited',
         retryAt: retryAfterDeadline(response.headers.get('Retry-After'), now),
       };
     case 503:
-      return { message: copy.unavailable };
+      return { messageKey: 'unavailable' };
     case 504:
-      return { message: copy.timeout };
+      return { messageKey: 'timeout' };
     default:
-      return { message: copy.sendError };
+      return { messageKey: 'sendError' };
   }
 }

@@ -210,8 +210,11 @@ test('matched proposal focuses its heading and write-else restores textarea focu
   expect(requests.map((request) => request.sceneId)).toEqual([flow.scenes[0].id]);
   await scanAccessibility(page, testInfo, 'matched-proposal');
 
-  await page.getByRole('button', { name: 'Escriure una altra cosa' }).click();
-  await expect(page.getByRole('textbox', { name: 'Escriu la teva proposta' })).toBeFocused();
+  await page.locator('.story-hud').getByRole('button', { name: 'ES', exact: true }).click();
+  await expect(page.getByText(/Por qué \(explicación de Gemini\)/)).toBeVisible();
+  await expect(page.getByText('Resposta determinista de la prova de navegador.', { exact: true })).toHaveAttribute('lang', 'ca');
+  await page.getByRole('button', { name: 'Escribir otra cosa' }).click();
+  await expect(page.getByRole('textbox', { name: /Escribe tu propuesta/ })).toBeFocused();
 });
 
 test('clarification and provider failure use stable descriptions and live regions', async ({ page }, testInfo) => {
@@ -219,54 +222,84 @@ test('clarification and provider failure use stable descriptions and live region
   const flow = placaFlow(catalog);
   await mockInterpretations(page, flow);
   await startPlaca(page, catalog, flow);
-  const proposal = page.getByRole('textbox', { name: 'Escriu la teva proposta' });
+  const proposal = page.locator('#proposal');
+  const switchTo = (name: 'CA' | 'ES') => page.locator('.story-hud').getByRole('button', { name, exact: true }).click();
 
   await submitProposal(page, '');
   await expect(proposal).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('#a11y-announcer-assertive')).toHaveText('Escriu una proposta abans d’enviar-la.');
+  await switchTo('ES');
+  await expect(page.locator('#proposal-status')).toHaveText('Escribe una propuesta antes de enviarla.');
+  await expect(proposal).toHaveAttribute('aria-invalid', 'true');
+  await switchTo('CA');
   await submitProposal(page, 'clarify');
   await expect(page.locator('#proposal-status')).toContainText('No s’ha identificat una acció concreta.');
   await expect(proposal).toHaveValue('clarify');
+  await expect(proposal).toHaveAttribute('aria-invalid', 'false');
   await expect(proposal).toHaveAttribute('aria-describedby', /proposal-status/);
+  await switchTo('ES');
+  await expect(page.locator('#proposal-status')).toContainText('No se ha identificado una acción concreta.');
   await scanAccessibility(page, testInfo, 'clarification');
 
+  await switchTo('CA');
   await submitProposal(page, 'failure');
   await expect(page.locator('#proposal-error')).toContainText('Gemini no està disponible ara mateix.');
   await expect(page.locator('#a11y-announcer-assertive')).toContainText('Gemini no està disponible ara mateix.');
+  await switchTo('ES');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.locator('#proposal-error')).toContainText('Gemini no está disponible ahora mismo.');
+  await expect(page.locator('#a11y-announcer-assertive')).toHaveAttribute('lang', 'ca');
   await expect(proposal).toHaveValue('failure');
-  await expect(proposal).toHaveAttribute('aria-invalid', 'true');
+  await expect(proposal).toHaveAttribute('aria-invalid', 'false');
   await expect(proposal).toHaveAttribute('aria-describedby', /proposal-error/);
   await expect(page.locator('form.story-response button[type="submit"]')).toBeEnabled();
   await scanAccessibility(page, testInfo, 'interpretation-failure');
 });
 
-test('retry countdown is not live and availability is announced once', async ({ page }) => {
+test('retry countdown survives a language change and availability is announced once', async ({ page }) => {
   const catalog = await openWelcome(page);
   const flow = placaFlow(catalog);
-  await mockInterpretations(page, flow);
+  await mockInterpretations(page, flow, (route) => route.fulfill({ status: 429, headers: { 'Retry-After': '5' } }));
   await startPlaca(page, catalog, flow);
+  const start = new Date('2026-11-28T12:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
   await submitProposal(page, 'retry');
 
   const countdown = page.locator('form.story-response .form-notice');
-  await expect(countdown).toContainText(/Espera \d+ s/);
+  await expect(countdown).toHaveText('Espera 5 s abans de tornar-ho a provar.');
   await expect(countdown).not.toHaveAttribute('role', /.*/);
   await expect(countdown).not.toHaveAttribute('aria-live', /.*/);
-  await expect(page.locator('form.story-response button[type="submit"]')).toBeDisabled();
-  const retryAnnouncements = await page.evaluate(async () => {
+  const submit = page.locator('form.story-response button[type="submit"]');
+  await expect(submit).toBeDisabled();
+  await page.clock.runFor(2000);
+  await expect(countdown).toHaveText('Espera 3 s abans de tornar-ho a provar.');
+  const switchTo = (name: 'CA' | 'ES') => page.locator('.story-hud').getByRole('button', { name, exact: true }).click();
+  await switchTo('ES');
+  await expect(countdown).toHaveText('Espera 3 s antes de volver a intentarlo.');
+  await expect(page.locator('#proposal')).toHaveValue('retry');
+  await expect(page.locator('#proposal')).toHaveAttribute('aria-invalid', 'false');
+  await expect(page.locator('#proposal-error')).toContainText('Gemini ha recibido demasiadas peticiones.');
+  await expect(submit).toBeDisabled();
+  const announcer = page.locator('#a11y-announcer-polite');
+  await page.evaluate(() => {
     const region = document.getElementById('a11y-announcer-polite')!;
-    let count = 0;
     const observer = new MutationObserver(() => {
-      if (region.textContent === 'Ja pots tornar a enviar la proposta.') count++;
+      if (/^(Ja pots tornar a enviar la proposta|Ya puedes volver a enviar la propuesta)\.$/.test(region.textContent ?? '')) {
+        region.dataset.retryAnnouncements = String(Number(region.dataset.retryAnnouncements ?? '0') + 1);
+      }
     });
     observer.observe(region, { childList: true, characterData: true, subtree: true });
-    await new Promise((resolve) => setTimeout(resolve, 1400));
-    observer.disconnect();
-    return count;
   });
-  expect(retryAnnouncements).toBe(1);
+  await page.clock.runFor(3100);
   await expect(countdown).toHaveCount(0);
-  await expect(page.locator('form.story-response button[type="submit"]')).toBeEnabled();
-  await expect(page.locator('#a11y-announcer-polite')).toHaveText('Ja pots tornar a enviar la proposta.');
+  await expect(submit).toBeEnabled();
+  await page.clock.runFor(100);
+  await expect(announcer).toHaveText('Ya puedes volver a enviar la propuesta.');
+  await switchTo('CA');
+  await page.clock.runFor(1100);
+  await expect(announcer).toHaveAttribute('lang', 'es');
+  await expect(announcer).toHaveAttribute('data-retry-announcements', '1');
 });
 
 test('confirming a matched proposal focuses consequences', async ({ page }, testInfo) => {
