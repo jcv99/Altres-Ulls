@@ -1,0 +1,1 @@
+activada la funciona d'accesibilitat "Ressalta el text que s’està narrant" Obviament no podem resaltar la paraula exacta , pero no em resaltes ni el parragraf, fes-ho
