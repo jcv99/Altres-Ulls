@@ -1,0 +1,438 @@
+{
+  "requests": [
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nPlaça de Sant Joan in afternoon sunlight, seen diagonally across honey-stone paving toward the café and tall façades. Arrange cups and saucers on the café tables, with a single pulled-out chair pinching the natural route between terrace rows. At the far side, a music stand and coiled cable suggest rehearsal. Make the narrow gap and the longer way around legible in the same frame.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "terrassa"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nPlaça de Sant Joan at blue hour, with the same honey-stone paving, tall façades and café frontage. An improvised low stage with microphones, instruments and warm amber lamps faces the square. Café tables remain along one side. Frame the natural viewing area and the route beside it together, with a conspicuously shallow place to pause between the stage apron and terrace furniture.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "concert"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nAt 8:30 in the morning on narrow Carrer Major in Lleida's old town, look obliquely across the cobbles at the small grocer's half-raised ribbed shutter. A delivery trolley loaded with rattling produce crates rests at the threshold, with a van just beyond it. Frame the building high enough to show the closed third-floor blind directly above the shop.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "nit_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nCarrer Major at eight in the evening, looking across to the grocer's shallow doorstep and the closed third-floor blind on the cream façade above. A compact portable speaker and an open bag of crisps sit together on the steps. Warm shop light reaches the cobbles below while the upper flat remains in cool shadow.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "nit_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nMorning on Carrer Major. A single unsigned sheet with indistinct dark marker strokes is taped crookedly to the grocer's silver roller shutter. Keep the sheet visible from street level and include the produce trolley, delivery van and the third-floor blind straight above, with cool early light skimming the shutter ribs.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "nit_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nA small eighteenth-birthday setup on Carrer Major at dusk. Paper garlands sag between two streetlamps, a birthday cake sits on an upturned fruit crate by the grocer's steps, and a compact speaker sits nearby. Look across the warm pool of light toward the closed upper blind, with space on the cobbles in front of the steps.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "nit_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nSaturday at nine on Carrer Major. A returning delivery van and a loaded trolley flank the grocer's threshold. A few crushed cans, scraps of cake and slack garland ends remain by the steps from the night before. Flat morning light picks out the contrast between the grocery delivery and the leftover party.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "nit_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nSaturday twilight on Carrer Major. The grocer's door stands open with one chair set beside it, within speaking distance of the shallow steps. A zipped backpack rests against the stoop. Frame the open doorway, the steps and the upper flat in the same quiet view, with warm light falling across a short stretch of cobbles.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "nit_d3_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nThe Camps Elisis park at eight in the morning. A low oblique view follows the damp grass from the playground fence toward the open lawn, with a post-and-rail boundary, gravel path and mature shade trees. Low sun catches the dew. Make the playground entrance and the unfenced approach from the grass visible together.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gos_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nCamps Elisis park at evening rush hour. Worn grass runs directly up to the sandpit and swing set. Leave a couple of sand toys by the sandpit and an unattended ball near the lawn edge. Golden light stretches across the path where the playground and open lawn meet, with both areas recognizable at a glance.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gos_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nMorning by the Camps Elisis playground. A homemade paper notice with large indistinct brush marks is attached askew to its low metal fence. A few small dark clumps are suggested on the grass below. Angle the view so the swing set behind the fence and the lawn outside are both legible in brisk morning light.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gos_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nAt the quieter end of Camps Elisis at dusk, frame the shaded space below a wooden bench, the playground edge and the path to the street in a single diagonal. A small spent paper firecracker casing lies near the street-side curb. Cool tree shadows and a sliver of low amber light make the familiar park feel abruptly still.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gos_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nA grey morning at the Camps Elisis playground entrance. Beyond the gravel path, place the familiar bench by the lawn and the sandpit just inside the low fence. Near the bench, show a small paper bag of biscuits and an unopened sticking plaster packet where they can be read as quiet details. Misty soft light, with open ground between bench and gate.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gos_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nThe Camps Elisis park at sunset. Follow a curved maintenance path past the familiar playground and its slide toward fresh stripes in the mown lawn. A small maintenance cart pauses near a bend among the trees. Set the warm setting sun behind the tree line, with the lawn and play area both open and easy to read.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gos_d3_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nLate morning on Carrer Major in Lleida's Eix Comercial, with close shopfronts opening directly onto stone paving. A delivery bicycle has come to a stop at an angle near the walking line. Several bright oranges spill from a tipped shopping bag across the shared surface. Make the narrow margin between the front wheel and the natural foot route clear from a pedestrian's height.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "vor_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nDusk on Carrer de Sant Antoni. A broad hand-painted cloth banner with indistinct marks hangs from the neighborhood association's balcony. Four delivery bicycles lean along the wall outside a warmly lit burger shop, filling half the pavement. Keep the front wheels and the remaining space beside them readable together at street level.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "vor_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nMidmorning at the corner of Plaça de la Paeria. An open notebook with small tally strokes sits on a folding chair beside the stone corner, facing the route into the Eix Comercial. Frame the direct pedestrian route as it passes through the middle of the street, with a side opening hinting at the longer way round.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "vor_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nHeavy rain on Carrer Major, viewed diagonally beneath the deep stone porticoes. Umbrellas and shopping bags cluster at the sheltered edge, and the front wheel of a delivery bicycle waits between two columns. Silver rain cuts across the open street, with ochre reflections on slick paving. Keep the tight sheltered passage between the columns as the main subject.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "vor_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nMorning after the rain on Carrer Major. At the same shop-lined stretch where oranges spilled, set a half-built neighborhood stall to one side of the wet promenade. Folded tablecloths and boxes are stacked under it, and unlit Christmas strings hang above. Leave a clear stretch of reflective paving past the stall.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "vor_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nA cold evening on the Eix Comercial a few minutes before the Christmas lights are switched on. Keep the overhead holiday bulbs dark while shop windows and a chestnut stand light the street. At the neighborhood stall, display a simple unlabeled route map beside a blank contribution sheet. Park a delivery bike with a square insulated bag near the restaurant edge and keep the route to the viewing area readable.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "vor_d3_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nA hot early-September morning near the Cappont university campus. A familiar row of street containers sits below apartment windows. Flattened and open cardboard cartons crowd the curb, torn sacks spill around their bases, and an old mattress rests against the wall. Frame the corner wide enough to show the upstairs window immediately above it and the strip of pavement left to walk on.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "con_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nTen at night on the same Cappont block. The grocer's shutter is halfway down, casting a stripe of warm light across a stack of that day's boxes. Three tied sacks sit on the pile at the container corner. A distant bus shelter at the end of the pavement gives a sense of the short route past the bins.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "con_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nThe Cappont container corner the next morning. Split bags, fruit peel and paper are scattered from the bin bases across the pavement. A street broom and dustpan wait at one edge. Render the sweep line and the upstairs windows in hard morning light, with the mess concentrated near the walking strip.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "con_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nOn moving-out evening in Cappont, a discarded sofa faces the street beside the containers, flanked by two broken chairs and a second mattress. Modest student apartment balconies rise behind the pile, and a streetlamp washes the fabric and cardboard in pale amber. Make the sofa and the path forced around it readable in the center of the composition.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "con_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nFriday morning at the Cappont container corner. A cleaning cart with a simple route sheet clipped to the handle stands by the same apartment wall and row of bins. Some residual cartons and bags still narrow the corner. Frame the cart and curb together, in clear morning light, with abstract route marks and no printed words.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "con_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nFriday evening seen from just inside the Cappont grocer's front window. Warm light falls across the simple checkout and a few produce trays. Through the glass, show the same container corner and a weekend-sized stack of cardboard under a cool streetlamp. The window makes the shop and the street problem part of one continuous view.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "con_d3_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nFirst light on Carrer Cavallers in the old town, looking uphill along three metal shop shutters carrying fresh black and red abstract tags. Put one smaller mark on the old pale stone corner façade. A pressure-washer cart and looped hose sit at the edge of the paving. Let the marks follow the shutter ribs and the texture of stone.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gra_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nEvening at the steps at the end of Carrer Cavallers. An open sketchbook of loose mural shapes and a partly zipped backpack with a few capped paint cans rest on a broad step. Keep the wrought-iron balcony overlooking the steps in frame, with warm last light above and cool stone below.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gra_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nMorning seen obliquely from the pavement on Carrer Cavallers. A broad dark abstract tag crosses the old corner portal and bleeds visibly into the rough honey-colored stone. Include a strip of ribbed metal shutter nearby for scale and texture. Raking daylight brings out the pores of the masonry and the shape of the portal.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gra_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nA compact neighborhood meeting room off Carrer Cavallers at night. Twenty simple mismatched chairs squeeze around a front table, some turned toward the open doorway. A water jug and plain papers sit on the table. The meeting room is warm under fluorescent lights, and the hallway outside is dim.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gra_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nThe fenced vacant lot at the end of Carrer Cavallers in quiet morning light. Its long, grey, windowless party wall stretches across the frame with a single small abstract paint mark placed low on it. A simple fence and worn paving anchor the foreground. Let the blank wall and the scale of that one small mark carry the scene.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gra_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nA quiet final evening uphill on Carrer Cavallers. Bring back the same old corner stone and lowered metal shutters, with their wear subdued by amber streetlamps. A small maintenance cart is parked near the bend. Let the narrow cobbled strip run naturally out of sight between the closed shops.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "gra_d3_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nEarly morning in Plaça de Ricard Viñes. Look across the flat paving at the fountain and closest pale stone bench. Show shiny wax along the wearing edge and black scrape lines where boards have passed. Morning light on the fountain water and the clear surrounding paving establish the layout for later visits.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "ska_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nPlaça de Ricard Viñes at six in the evening. A loose skateboard has stopped in the broad paved crossing between the waxed bench and the play side of the square. Include the fountain and a small scooter at the edge for scale. Use the paving joints and late sun to make the board's route across the shared space clear.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "ska_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nThe same Plaça de Ricard Viñes fountain in morning light. Angle the view so a fresh hairline crack in the pale stone rim catches the light and the scuffed bench is visible beyond it. Keep the fountain rim continuous and the nearby pavement open. Show the condition of the stone before any new fixtures appear.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "ska_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nDusk at Plaça de Ricard Viñes. A portable speaker rests by the fountain lip, with an abandoned skateboard on the paving and an empty harness near the route to the curb. A car sits just beyond the edge of the square. Connect the fountain, clear diagonal crossing and street edge in one view, with dusk reflections on stone.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "ska_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nFirst light at the fountain in Plaça de Ricard Viñes. Put one familiar stone bench at the center of the gentle oblique view, with a lightly worn waxed edge and room around it. Damp paving reflects the fountain; the rest of the square is quiet. Keep the ground at the foot of the bench open for the scene's meeting.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "ska_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nFriday evening in Plaça de Ricard Viñes. Use the same fountain and pale benches to orient the space. Place a ball and two small scooters near the play side, and skateboards in the far corner away from the water. Make the diagonal crossing between these uses legible from the entry corner, with cool twilight and a few lit shop windows.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "ska_d3_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nJune 22 morning in a small residential square in Pardinyes. An unlit pile of pallets and old wood furniture sits near a residential portal, with a balcony directly above. Across the square, a few stage boards and a rolled cable mark a second area. Set the two sites apart with a broad view of the paving between them.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "rev_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nThe same Pardinyes square at twilight. A microphone stand, music stands and plugged-in rehearsal lamps mark the low stage. At the far street corner, a small scattering of spent firecracker papers lies in a separate pool of light. The unlit wood pile and balcony help connect this view to the morning setup.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "rev_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nJune 23 morning in the Pardinyes square. Place bakery boxes holding Catalan coca, including one open enough to reveal candied fruit, on the rear rack of a delivery bicycle by the side of the square. The unlit wood pile and modest stage stand ready across the paving under bright early summer light.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "rev_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nAt ten at night for the Sant Joan revetlla in Pardinyes. An amber bonfire illuminates the small square and the lower balconies. A working stage with instruments and warm lamps occupies the opposite side, and a few brief sparks are visible at a distant corner. Keep the closed residential doorway in the same continuous frame with the fire and stage.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "rev_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nThe Pardinyes square the morning after Sant Joan. A broad, cold ash patch marks the bonfire site. Empty bottles, paper casings and a few glass glints sit at the paving edge. The low stage is still half assembled with its cables set aside. Make the familiar square feel quiet in pale, clear morning light.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "rev_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nThe same small Pardinyes square at evening, with the pavement swept and the familiar residential portal back in view. An open band van at the edge holds a few coiled cables, beside a delivery bicycle propped for repair. Warm window light and empty space at the old bonfire site give the square an everyday rhythm again.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "rev_d3_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nFive minutes before nine outside a Pardinyes primary school. The school gate, double-parked cars with indicators and the grocer's delivery van with its rear open share a single narrow street. A couple of crates sit at the unloading edge. Angle the view so the route from pavement to gate visibly threads between the vehicles.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "esc_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nHalf past eight inside the Pardinyes neighborhood grocer. View the shop from the checkout line, with bread at the counter, milk on a shelf and a lit drinks fridge farther in. The front window opens onto the same dark school street, with the shop's amber glow the only bright patch along the pavement.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "esc_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nSchool excursion morning on the same Pardinyes street. Two coaches angle toward the school gate, hemmed in by double-parked cars and the grocery van. Keep the school entrance and the intended boarding space between the bus doors and the pavement visible together. Crisp morning light and believable vehicle scale.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "esc_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nSeven at night on the Pardinyes school street. A dead corner streetlamp leaves a dark gap between the illuminated grocer and the school gate. A wall of empty crates occupies half the pavement, casting long shadows past a puddle. Put the remaining walking strip and the dark step around the crates where they read clearly in silhouette.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "esc_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nFive minutes before nine on the Pardinyes school street. A double-parked car door stands open into the narrow delivery lane, and a fallen delivery bicycle lies beside it with a square bag near the rear wheel. Keep the school gate and the gap between the door and the curb in frame. Use plain morning light on the objects and street geometry.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "esc_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nEvening in the Pardinyes school gym. Little chairs stand in tight rows toward a simple front table, with the back row visible from an aisle. PE mats and small cones are stacked against the walls; painted court lines continue beneath the chairs. Include the doorway and the open area for the neighborhood meeting.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "esc_d3_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nWinter morning in the Biblioteca Pública de Lleida on Rambla d'Aragó. Look into the warm reading room through a clear aisle, toward a soft armchair beside a cast-iron radiator. An open crossword newspaper lies on the armchair, and study tables crowd the other side. Dense blue-grey fog is visible through tall windows.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "bib_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nTen minutes before closing at the same library. A study table is scattered with chemistry notes and pencil marks, with the radiator armchair recognizable deeper in the room. Through the open vestibule door, show a bank of lockers and a small coffee machine. Night fog and an illuminated pharmacy window show faintly through the glass.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "bib_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nA second foggy morning at the library. Frame the suggestion box by the fogged glass entrance, with an anonymous slip showing indistinct pen strokes on the nearby counter. Through the entrance to the reading room, let the familiar radiator chair remain visible at a distance from a quieter seat along the wall.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "bib_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nLate evening during the cold snap at the library. A folded municipal leaflet with small abstract print marks sits at one end of a reading table, near an old small radio at the counter. Keep the familiar armchair, warm lamps and the deep blue of the fogged glass in the same frame. Concentrate the warm light around the table.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "bib_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nExam morning at the library after a bitter night. A tightly rolled notice lies on the librarian's desk, with a plain edge visible. Beyond it sit the radiator and the familiar armchair. Set notebooks and bags on several chairs at the crowded study tables and leave the main aisle clear. Frosty diffuse light reaches the desk from the Rambla windows.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "bib_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nEvening after the exams in the same reading room. A small stack of returned books is on the counter, the study tables are mostly bare, and an open crossword with a chewed pen sits beside the familiar radiator chair. Through the windows, Rambla d'Aragó streetlamps are soft circles in the fog.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "bib_d3_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nAn early March morning at the Secà de Sant Pere vacant lot. Frame the shortcut through a gap in a rusted wire fence between modest apartment blocks. There is rubble in the weeds and a worn dirt path leading toward a closed green tent beneath the old almond tree. Keep the gap, path and tent within a single oblique view.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "hor_d1_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nEvening in the Secà de Sant Pere neighborhood association hall. A hand-drawn schematic of twelve garden plots, a water tank and a tool shed is pinned to a chalkboard. About fifteen chairs face it, with children's loose drawings near the aisle. The open doorway is visible at the side, across the room from the plan.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "hor_d1_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nEarly morning at the same Secà de Sant Pere lot. A laminated municipal notice, with indistinct lines of print, is tied to the rusted fence beside the gap and lifting in the wind. Beyond it, show the weeds, rubble, almond tree and the closed green tent. Compose the notice and tent as visual counterparts at different depths.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "hor_d2_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nA strong evening rainstorm over Secà de Sant Pere. At the same lot, muddy water pools below the old almond tree and around a green tent buckled to one side. Wet fence wire and apartment windows catch stray light beyond. Make the flooded path and tilted tent the most readable shapes within the slanting rain.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "hor_d2_vespre"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nNine in the morning at the Secà de Sant Pere lot. A compact municipal works truck and tools are staged by the rubble at the fence. Show the dry reach of ground between the work area and the green tent beneath the old almond tree, with its partly bare branches. The same apartment blocks and fence opening orient the view.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "hor_d3_mati"
+    },
+    {
+      "prompt": "Create one horizontal 16:9 background illustration for Altres Ulls, an everyday Catalan story set in present-day Lleida. Draw in fine sepia ink with thicker lines at turns, transparent watercolour washes and discreet paper grain. Use honey stone, terracotta and paper cream as the base palette, with olive green, muted Prussian blue and soft mauve shadows. Suggest volume with overlapping washes and use lighting appropriate to the scene.\n\nTwilight at the Secà de Sant Pere lot after the rubble has been cleared. Beyond the old fence, the open ground feels broad enough to cross freely. The familiar green tent remains beneath the old almond tree, and the apartment-block streetlamps are beginning to glow. Leave the cleared center open, with the tree and tent anchoring one side.\n\nUse a wide, slightly oblique eye-level view with clear foreground, middle distance and background. Keep the main visual cue near the middle so it survives a centered mobile crop. Keep the lower foreground quiet enough for the game's dialogue overlay. The frame contains scenery and props only, with no people, animals, silhouettes, human reflections, readable lettering, logos, interface or watermarks.",
+      "aspect_ratio": "16:9",
+      "area": "2K",
+      "output_format": "jpeg",
+      "output_file": "hor_d3_vespre"
+    }
+  ]
+}

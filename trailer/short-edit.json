@@ -1,0 +1,9 @@
+{
+  "fps": 30,
+  "opening": { "from": 0, "to": 75 },
+  "dialogue": { "from": 75, "to": 366, "sourceStart": 210 },
+  "decision": { "from": 366, "to": 558, "scoreStart": 543 },
+  "outcomes": { "from": 558, "to": 696 },
+  "access": { "from": 696, "to": 768 },
+  "reveal": { "from": 768, "to": 897, "scoreStart": 2031 }
+}

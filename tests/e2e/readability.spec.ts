@@ -83,7 +83,12 @@ test('decorative glyphs stay out of the accessibility tree', async ({ page }) =>
   }
 
   await page.locator('.cast-link').click();
-  await expect(page.locator('.character-index').first()).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.character-index')).toHaveCount(0);
+  const expand = page.locator('.card-expand-button').first();
+  const arrow = expand.getByText('↗', { exact: true });
+  await expect(arrow).toBeVisible();
+  await expect(arrow).toHaveAttribute('aria-hidden', 'true');
+  await expect(expand).toHaveAccessibleName('Obre per conèixer-la millor · Laia');
 });
 
 test('no essential label is rendered below a readable size', async ({ page }) => {
@@ -93,7 +98,7 @@ test('no essential label is rendered below a readable size', async ({ page }) =>
 
   expect(await page.evaluate(readableText), 'welcome').toEqual([]);
   await page.locator('.cast-link').click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('plaça de Sant Joan');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Abans de començar');
   expect(await page.evaluate(readableText), 'characters').toEqual([]);
 
   await page.goto('/');

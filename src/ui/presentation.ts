@@ -13,7 +13,6 @@ export type CastMember = {
   need: LocalizedText;
   hope: LocalizedText;
   quote: LocalizedText;
-  portrait: string;
   color: 'olive' | 'clay' | 'blue';
 };
 
@@ -34,7 +33,6 @@ export const cast: CastMember[] = [
       es: 'Llegar a la plaza y participar con autonomía.',
     },
     quote: { ca: 'Vull arribar-hi pel meu compte.', es: 'Quiero llegar por mi cuenta.' },
-    portrait: '/art/laia.svg',
     color: 'olive',
   },
   {
@@ -56,7 +54,6 @@ export const cast: CastMember[] = [
       ca: 'La plaça és de tothom; també és on treballem.',
       es: 'La plaza es de todos; también es donde trabajamos.',
     },
-    portrait: '/art/ferran.svg',
     color: 'clay',
   },
   {
@@ -78,7 +75,6 @@ export const cast: CastMember[] = [
       ca: 'M’agradaria que hi hagués lloc per a tothom.',
       es: 'Me gustaría que hubiera sitio para todos.',
     },
-    portrait: '/art/mar.svg',
     color: 'blue',
   },
 ];
@@ -86,29 +82,41 @@ export const cast: CastMember[] = [
 export const castMember = (id: string): CastMember | undefined => cast.find((member) => member.id === id);
 
 const colors: CastMember['color'][] = ['olive', 'clay', 'blue'];
+const illustratedCharacters = new Set([
+  'laia', 'ferran', 'mar', 'nuria', 'omar', 'pep', 'aisha', 'toni', 'carme', 'wei', 'sergi', 'rosa', 'joan',
+]);
 
-// Personatges sense fitxa (afegits només amb CSV): color segons la posició a la situació, sense retrat.
+// El retrat s’associa a l’identificador del personatge; una il·lustració el mostra de cos sencer
+// i un retall quadrat en mostra la cara en diàlegs i reaccions. Els identificadors sense art
+// mantenen el color assignat per posició. Els retrats visuals no canvien la versió del catàleg.
 export const lookFor = (
   id: string,
   index: number,
-): { color: CastMember['color']; portrait?: string; role?: LocalizedText } => {
+): { color: CastMember['color']; portrait?: string; avatar?: string; role?: LocalizedText } => {
   const member = castMember(id);
-  return member ?? { color: colors[Math.max(0, index) % colors.length] };
+  const art = illustratedCharacters.has(id) ? `/art/characters/${id}` : undefined;
+  return {
+    color: member?.color ?? colors[Math.max(0, index) % colors.length],
+    role: member?.role,
+    portrait: art ? `${art}.webp` : undefined,
+    avatar: art ? `${art}-avatar.webp` : undefined,
+  };
 };
 
 type SceneArt = { image: string; kicker?: LocalizedText };
 
-const sceneArt: Record<string, SceneArt> = {
-  terrassa: {
-    image: '/art/terrassa.svg',
-    kicker: { ca: 'UNA TARDA A LLEIDA', es: 'UNA TARDE EN LLEIDA' },
-  },
-  concert: {
-    image: '/art/concert.svg',
-    kicker: { ca: 'L’ENDEMÀ · LA PLAÇA TORNA A TROBAR-SE', es: 'AL DÍA SIGUIENTE · LA PLAZA VUELVE A ENCONTRARSE' },
-  },
-};
+const illustratedSituations = new Set([
+  'placa', 'nit_carrer', 'gossos_parc', 'vorera_rapida', 'contenidors', 'grafits',
+  'skate_placa', 'revetlla', 'porta_escola', 'biblioteca', 'hort_solar',
+]);
+const sceneKickers = new Map<string, LocalizedText>([
+  ['terrassa', { ca: 'UNA TARDA A LLEIDA', es: 'UNA TARDE EN LLEIDA' }],
+  ['concert', { ca: 'L’ENDEMÀ · LA PLAÇA TORNA A TROBAR-SE', es: 'AL DÍA SIGUIENTE · LA PLAZA VUELVE A ENCONTRARSE' }],
+]);
 
-// Una escena nova afegida només amb CSV es mostra amb un fons genèric de dia o de capvespre.
-export const artFor = (sceneId: string, time?: string): SceneArt =>
-  sceneArt[sceneId] ?? { image: time === 'vespre' || time === 'nit' ? '/art/final.svg' : '/art/terrassa.svg' };
+// El fons s’escull per situació i es manté al llarg dels torns. L’identificador de l’escena
+// només determina el subtítol. Les situacions sense fons propi fan servir el de la plaça.
+export const artFor = (situationId: string, sceneId?: string): SceneArt => ({
+  image: `/art/backgrounds/${illustratedSituations.has(situationId) ? situationId : 'placa'}.webp`,
+  kicker: sceneId === undefined ? undefined : sceneKickers.get(sceneId),
+});

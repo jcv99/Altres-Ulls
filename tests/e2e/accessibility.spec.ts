@@ -77,13 +77,19 @@ test('welcome has a first-focusable skip link and one main heading', async ({ pa
 });
 
 test('character articles expand independently from the detail dialog', async ({ page }, testInfo) => {
-  await openWelcome(page);
-  await page.getByRole('button', { name: 'Coneix els protagonistes de la plaça de Sant Joan' }).click();
-  await expect(mainHeading(page)).toContainText('plaça de Sant Joan');
-  await expect(page).toHaveTitle(/^Protagonistes de la plaça de Sant Joan ·/);
+  const catalog = await openWelcome(page);
+  await page.getByRole('button', { name: /Coneix els protagonistes/ }).click();
   const cards = page.locator('article.character-card');
   const expand = cards.first().getByRole('button', { name: /Obre per conèixer-la millor/ });
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(catalog.characters.length);
+  await expect(cards.locator('.character-art img')).toHaveCount(catalog.characters.length);
+  const nuria = catalog.characters.find((person) => person.id === 'nuria')!;
+  const nuriaCard = cards.filter({ has: page.getByRole('heading', { name: nuria.name, exact: true }) });
+  await expect(nuriaCard.getByText(nuria.need.ca, { exact: true })).toBeVisible();
+  const portrait = nuriaCard.locator('img');
+  await portrait.scrollIntoViewIfNeeded();
+  await expect(portrait).toHaveAttribute('src', '/art/characters/nuria.webp');
+  await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalHeight / image.naturalWidth)).toBe(1.5);
   await expect(expand).toHaveAttribute('aria-expanded', 'false');
   const detailsId = await expand.getAttribute('aria-controls');
   const expandedControl = cards.first().locator(`[aria-controls="${detailsId}"]`);
@@ -97,12 +103,8 @@ test('character articles expand independently from the detail dialog', async ({ 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(cards.first().getByRole('button', { name: 'Obre la fitxa de Laia' })).toBeVisible();
   await scanAccessibility(page, testInfo, 'characters-expanded');
-
   await page.getByRole('button', { name: 'ES', exact: true }).click();
-  await expect(mainHeading(page)).toContainText('plaza de Sant Joan');
-  await expect(page).toHaveTitle(/^Protagonistas de la plaza de Sant Joan ·/);
-  await page.getByRole('button', { name: /Inicio/ }).click();
-  await expect(page.getByRole('button', { name: 'Conoce a los protagonistas de la plaza de Sant Joan' })).toBeVisible();
+  await expect(nuriaCard.getByText(nuria.need.es, { exact: true })).toBeVisible();
 });
 
 test('situation articles have separate start controls and deliberate focus', async ({ page }, testInfo) => {
@@ -272,12 +274,16 @@ test('confirming a matched proposal focuses consequences', async ({ page }, test
   const flow = placaFlow(catalog);
   await mockInterpretations(page, flow);
   await startPlaca(page, catalog, flow);
+  const dialogueAvatars = page.locator('.dialogue-card-head img[src="/art/characters/laia-avatar.webp"]');
+  await expect(dialogueAvatars.first()).toBeVisible();
   await submitProposal(page);
   await confirmProposal(page);
 
   const action = catalog.actions.find((candidate) => candidate.id === flow.actionIds[0])!;
   await expect(page.locator('.consequence-lead')).toHaveText(action.observation.ca);
   await expect(page.locator('.reaction-card')).toHaveCount(3);
+  await expect(page.locator('.reaction-person img')).toHaveCount(3);
+  await expect(page.locator('.reaction-person img').first()).toHaveAttribute('src', '/art/characters/laia-avatar.webp');
   for (const effect of await page.locator('.effect').all()) {
     await expect(effect).toContainText(/Augmenta|Disminueix|Sense canvi/);
     await expect(effect).toContainText(/[+-]?\d/);
@@ -308,9 +314,6 @@ test('two deterministic turns focus the next scene and ending', async ({ page },
   await expect(mainHeading(page)).toBeFocused();
   expect(requests.map((request) => request.sceneId)).toEqual(flow.scenes.map((scene) => scene.id));
   await scanAccessibility(page, testInfo, 'ending');
-  await expect(page.getByRole('button', { name: 'Coneix els protagonistes de la plaça de Sant Joan' })).toBeVisible();
-  await page.getByRole('button', { name: 'ES', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Conoce a los protagonistas de la plaza de Sant Joan' })).toBeVisible();
 });
 
 test('native character dialog traps focus, closes with Escape, and restores its opener', async ({ page }, testInfo) => {
@@ -320,6 +323,9 @@ test('native character dialog traps focus, closes with Escape, and restores its 
   await opener.click();
   const dialog = page.getByRole('dialog', { name: 'Laia' });
   await expect(dialog).toBeVisible();
+  const avatar = dialog.locator('img');
+  await expect(avatar).toHaveAttribute('src', '/art/characters/laia-avatar.webp');
+  await expect.poll(() => avatar.evaluate((image: HTMLImageElement) => image.naturalHeight / image.naturalWidth)).toBe(1);
   await expect(dialog).toHaveAttribute('aria-labelledby', 'character-dialog-title');
   expect(await dialog.evaluate((element) => element.tagName === 'DIALOG' && (element as HTMLDialogElement).open)).toBe(true);
   const close = dialog.getByRole('button', { name: 'Tanca' });

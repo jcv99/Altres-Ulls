@@ -13,7 +13,6 @@ Archive.tar.gz
 /README.md
 /TASKS.md
 /TOOLS.md
-/.github/
 /content/OLD NO USE/
 /*.eml
 /repte hackEPS 2026.pdf
@@ -22,3 +21,23 @@ Archive.tar.gz
 /voice-previews/
 /test-results/
 /playwright-report/
+
+# Local illustration drafts and exports
+/IMPLEMETACIO_ACCESIBILITAT.MD
+/docs/ilustracio/imatges/backgrounds-reference-style/
+/docs/ilustracio/imatges/characters-reference-style/old/
+/docs/ilustracio/imatges/characters-reference-style/NO_*
+/docs/ilustracio/imatges/characters-reference-style/results.json
+/docs/ilustracio/imatges/Vell/laia-retrat*.jpg
+/docs/ilustracio/imatges/Vell/placa-terrassa-laia-estret*.jpg
+/docs/ilustracio/post-lot-05.sh
+/docs/ilustracio/run-lot-05.sh
+/docs/ilustracio/run-lot-06.sh
+/public/art/backgrounds/.exports-*/
+/public/art/illust/
+
+# Local trailer tooling
+/trailer/.agents/
+/trailer/skills-lock.json
+__pycache__/
+*.py[cod]

@@ -1,0 +1,31 @@
+{
+  "name": "altres-ulls-trailer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "studio": "remotion studio index.tsx",
+    "check": "tsc --noEmit",
+    "capture": "node capture.mjs",
+    "preview": "node render-version.mjs preview",
+    "render": "node render-version.mjs render",
+    "thumbnail": "node render-version.mjs thumbnail",
+    "teaser": "node render-version.mjs teaser"
+  },
+  "dependencies": {
+    "@remotion/media": "4.0.547",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@remotion/cli": "4.0.547",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}

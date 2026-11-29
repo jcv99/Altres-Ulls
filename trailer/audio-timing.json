@@ -1,0 +1,28 @@
+{
+  "cues": [
+    {
+      "startFrame": 215,
+      "endFrame": 328,
+      "speaker": "Laia",
+      "text": "Puc anar sola, però necessito un espai on càpiga el caminador."
+    },
+    {
+      "startFrame": 337,
+      "endFrame": 405,
+      "speaker": "Ferran",
+      "text": "Si trec taules, perdo clients."
+    },
+    {
+      "startFrame": 411,
+      "endFrame": 497,
+      "speaker": "Mar",
+      "text": "I nosaltres necessitem aquest racó per assajar."
+    },
+    {
+      "startFrame": 1331,
+      "endFrame": 1415,
+      "speaker": "Joan",
+      "text": "Ja estic despert, ja. Podeu parlar de mi amb mi, eh?"
+    }
+  ]
+}
