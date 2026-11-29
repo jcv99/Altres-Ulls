@@ -1,0 +1,123 @@
+different style of the other images, also find do not create "
+
+|   |
+| - |
+
+Ordre
+
+|   |
+| - |
+
+Imatge
+
+|   |
+| - |
+
+1
+
+|   |
+| - |
+
+Portada principal amb la identitat visual d’Altres Ulls
+
+|   |
+| - |
+
+2
+
+|   |
+| - |
+
+Il·lustració de la plaça de Lleida
+
+|   |
+| - |
+
+3
+
+|   |
+| - |
+
+Galeria dels personatges
+
+|   |
+| - |
+
+4
+
+|   |
+| - |
+
+Selector de les 11 situacions jugables
+
+|   |
+| - |
+
+5
+
+|   |
+| - |
+
+Diàleg amb els personatges
+
+|   |
+| - |
+
+6
+
+|   |
+| - |
+
+Interpretació d’una decisió en text lliure mitjançant IA
+
+|   |
+| - |
+
+7
+
+|   |
+| - |
+
+Confirmació de la decisió i les seves conseqüències
+
+|   |
+| - |
+
+8
+
+|   |
+| - |
+
+Comparació entre diferents desenllaços narratius
+
+|   |
+| - |
+
+9
+
+|   |
+| - |
+
+Configuració d’accessibilitat
+
+|   |
+| - |
+
+10
+
+|   |
+| - |
+
+Interfície en dispositius mòbils
+
+|   |
+| - |
+
+11
+
+|   |
+| - |
+
+Arquitectura tècnica del projecte
+
+"
