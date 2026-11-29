@@ -69,6 +69,7 @@ import './ui/accessibility/support.css';
 type GameSnapshot = { catalog: Catalog; session: SavedSession; outcome: Outcome | null };
 type GameRun = { initial: GameSnapshot; controller: AbortController };
 type Screen = 'welcome' | 'characters' | 'situations' | 'game';
+type ProposalNotice = 'emptyProposal' | 'clarify' | 'lenientNotice' | 'optionsIntro' | 'cancelled' | 'engineRejected';
 
 const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 const localStorage = () => window.localStorage;
@@ -88,7 +89,7 @@ function SkipLink({ label }: { label: string }) {
 type DictationSession = { controller: AbortController; started: boolean; stop?: () => void };
 
 async function fetchCatalog(signal: AbortSignal): Promise<Catalog> {
-  const response = await fetch('/api/catalog', { cache: 'no-store', signal });
+  const response = await fetch('/api/catalog', { signal });
   if (!response.ok) throw new Error(`HTTP_${response.status}`);
   return catalogSchema.parse(await response.json());
 }
@@ -109,14 +110,16 @@ function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const activeRun = useRef<AbortController | null>(null);
   const catalogRequest = useRef<AbortController | null>(null);
+  const catalogRetryRef = useRef<HTMLButtonElement>(null);
+  const situationsHeadingRef = useRef<HTMLHeadingElement>(null);
   const dialogCloseRef = useRef<HTMLButtonElement>(null);
   const replacementCancelRef = useRef<HTMLButtonElement>(null);
   const replacementOpenerRef = useRef<HTMLButtonElement>(null);
   const historyOpenerRef = useRef<HTMLButtonElement>(null);
   const previousScreen = useRef<Screen>('welcome');
   const copy = interfaceMessages[locale];
-  const loadMessage = loadError === 'replacement' ? copy.replacement.loadError
-    : loadError ? copy.welcome.loadError : null;
+  const loadMessage = loading || loadError === null ? null
+    : loadError === 'replacement' ? copy.replacement.loadError : copy.welcome.loadError;
 
   function persist(snapshot: GameSnapshot) {
     setAvailable(snapshot);
@@ -140,10 +143,10 @@ function App() {
     const request = new AbortController();
     catalogRequest.current = request;
     setLoading(true);
-    setLoadError(null);
     try {
       const catalog = await fetchCatalog(request.signal);
       if (request.signal.aborted) return;
+      setLoadError(null);
       setMenu(catalog);
       if (startFresh) {
         if (!findSituation(catalog, situationId)) throw new Error('Selected situation is unavailable');
@@ -159,6 +162,9 @@ function App() {
         if (result.status === 'ready') {
           setAvailable({ catalog, session: result.session, outcome: result.outcome });
           setLocale(result.session.save.locale);
+        }
+        if (document.activeElement === catalogRetryRef.current) {
+          situationsHeadingRef.current?.focus();
         }
       }
     } catch {
@@ -238,6 +244,9 @@ function App() {
     id, name: id.charAt(0).toUpperCase() + id.slice(1), need,
   }));
   const characterAvatar = character && lookFor(character.id, 0).avatar;
+  const { preferences } = useAccessibility();
+  // Omet les imatges amagades abans que el navegador en pugui demanar els fitxers.
+  const showArtwork = !preferences.readerMode && preferences.decorativeImages === 'shown';
   let title: string = copy.titles.welcome;
   if (screen === 'characters') title = copy.titles.characters;
   if (screen === 'situations') title = copy.titles.situations;
@@ -271,7 +280,7 @@ function App() {
         <div className="hero-note"><span className="note-line" /> {copy.welcome.note}</div>
       </section>
       <section className="hero-art" aria-label={copy.welcome.artLabel}>
-        <img src={artFor('placa').image} alt={copy.welcome.artAlt} />
+        {showArtwork && <img src={artFor('placa').image} alt={copy.welcome.artAlt} />}
         <div className="art-stamp"><span>{copy.welcome.artPlace}</span><strong>Sant Joan</strong><span>LLEIDA · 41°37′ N</span></div>
         <div className="art-caption"><span className="caption-number" aria-hidden="true">01</span><span><b>{copy.welcome.artCaption}</b><small>{copy.welcome.artDescription}</small></span></div>
         <span className="art-sparkle sparkle-one" aria-hidden="true">✳</span><span className="art-sparkle sparkle-two" aria-hidden="true">✳</span>
@@ -286,7 +295,7 @@ function App() {
         const expanded = expandedCharacter === id;
         const detailsId = `character-details-${id}`;
         return <article key={id} className={`character-card ${color} ${expanded ? 'selected' : ''}`}>
-          <div className="character-art">{portrait && <img src={portrait} alt="" loading="lazy" />}</div>
+          <div className="character-art">{showArtwork && portrait && <img src={portrait} alt="" loading="lazy" />}</div>
           <div className="character-body">
             {details && <span className="character-role">{details.role[locale]}</span>}
             <h2>{name}</h2><p>{details?.intro[locale] ?? need[locale]}</p>
@@ -305,9 +314,20 @@ function App() {
     </main>}
 
     {screen === 'situations' && <main id="main-content" className="subpage situation-page" tabIndex={-1}>
-      <div className="subpage-heading"><button className="back-link" disabled={loading} onClick={run ? resumeGame : () => setScreen('welcome')}>{run ? copy.replacement.back : copy.common.back}</button><p className="eyebrow">{copy.situations.eyebrow}</p><h1 tabIndex={-1}>{copy.situations.titleFirst}<br /><em>{copy.situations.titleSecond}</em></h1><p className="subhead">{copy.situations.intro}</p></div>
+      <div className="subpage-heading"><button className="back-link" disabled={loading} onClick={run ? resumeGame : () => setScreen('welcome')}>{run ? copy.replacement.back : copy.common.back}</button><p className="eyebrow">{copy.situations.eyebrow}</p><h1 ref={situationsHeadingRef} tabIndex={-1}>{copy.situations.titleFirst}<br /><em>{copy.situations.titleSecond}</em></h1><p className="subhead">{copy.situations.intro}</p></div>
       {loadMessage && <p className="form-error">{loadMessage}</p>}
       {loading && <p>{copy.common.loading}</p>}
+      {!menu && loadError === 'catalog' && <button
+        ref={catalogRetryRef}
+        className="button button-primary"
+        type="button"
+        aria-disabled={loading}
+        onClick={() => {
+          if (loading) return;
+          announce(copy.common.loading);
+          void loadCatalog();
+        }}
+      >{copy.situations.retry}</button>}
       {menu && <div className="character-grid situation-grid">{menu.situations.map((situation, index) => {
         const scenes = situationScenes(menu, situation.id);
         const days = new Set(scenes.map((scene) => scene.day)).size;
@@ -323,6 +343,7 @@ function App() {
       key={run.initial.session.save.runId}
       run={run}
       visible={screen === 'game'}
+      showArtwork={showArtwork && screen === 'game'}
       historyOpen={historyOpen}
       onNewGame={chooseSituation}
       onShowCharacters={() => setScreen('characters')}
@@ -367,7 +388,7 @@ function App() {
     >
       {character && <>
         <button ref={dialogCloseRef} className="modal-close" onClick={() => setActiveCharacter(null)} aria-label={copy.common.close}><span aria-hidden="true">×</span></button>
-        {characterAvatar && <img src={characterAvatar} alt="" />}<p className="eyebrow">{character.role[locale]}</p><h2 id="character-dialog-title">{gallery.find((person) => person.id === character.id)?.name ?? character.id}</h2><p>{character.intro[locale]}</p><div><small>{copy.characters.important}</small><p>{character.need[locale]}</p></div><div><small>{copy.characters.modalExpectation}</small><p>{character.hope[locale]}</p></div><blockquote>“{character.quote[locale]}”</blockquote><button className="button button-primary" onClick={chooseSituation}>{copy.common.startStory} <span>→</span></button>
+        {showArtwork && characterAvatar && <img src={characterAvatar} alt="" />}<p className="eyebrow">{character.role[locale]}</p><h2 id="character-dialog-title">{gallery.find((person) => person.id === character.id)?.name ?? character.id}</h2><p>{character.intro[locale]}</p><div><small>{copy.characters.important}</small><p>{character.need[locale]}</p></div><div><small>{copy.characters.modalExpectation}</small><p>{character.hope[locale]}</p></div><blockquote>“{character.quote[locale]}”</blockquote><button className="button button-primary" onClick={chooseSituation}>{copy.common.startStory} <span>→</span></button>
       </>}
     </AccessibleDialog>
     {storageUnavailable && <div className="storage-toast">{copy.storage}</div>}
@@ -423,6 +444,7 @@ function LanguageSwitch({
 function Game({
   run,
   visible,
+  showArtwork,
   historyOpen,
   onNewGame,
   onShowCharacters,
@@ -431,6 +453,7 @@ function Game({
 }: {
   run: GameRun;
   visible: boolean;
+  showArtwork: boolean;
   historyOpen: boolean;
   onNewGame: () => void;
   onShowCharacters: () => void;
@@ -446,11 +469,10 @@ function Game({
   const proposalSource = session.proposalSource ?? 'gemini';
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [notice, setNotice] = useState<ProposalNotice | null>(null);
   const [failure, setFailure] = useState<InterpretationFailure | null>(null);
-  const [proposalInvalid, setProposalInvalid] = useState(false);
   const [now, setNow] = useState(Date.now);
-  const [proposalReason, setProposalReason] = useState<string | null>(null);
+  const [proposalReason, setProposalReason] = useState<{ text: string; locale: Locale } | null>(null);
   // Els aclariments i les coincidències bloquejades sumen intents només a l’escena actual.
   const [clarifyStreak, setClarifyStreak] = useState(0);
   const [outcome, setOutcome] = useState(initial.outcome);
@@ -600,6 +622,11 @@ function Game({
     setOutcome(nextOutcome);
   }
 
+  function updateProposalText(value: string) {
+    setText(value);
+    setNotice(null);
+  }
+
   // Descarta qualsevol resultat pendent: escena, idioma o partida nous, o proposta enviada.
   function cancelDictation(showNotice = true) {
     const current = dictationSession.current;
@@ -644,7 +671,7 @@ function Game({
         setDictationNotice('listening');
       },
       onText: (final, interim) => {
-        if (isCurrent()) setText(mergeDictation(base, `${final} ${interim}`, PROPOSAL_MAX));
+        if (isCurrent()) updateProposalText(mergeDictation(base, `${final} ${interim}`, PROPOSAL_MAX));
       },
       onError: (error) => {
         if (isCurrent()) setDictationError(error);
@@ -676,9 +703,8 @@ function Game({
     const origin = (current.proposalSource ?? 'gemini') === 'options' ? 'preset' : 'gemini';
     const result = applyDecision(catalog, current.save, save.sceneId, actionId, origin);
     if (!result.ok) {
-      const error = copy.story.engineRejected;
-      setMessage(error);
-      announce(error, 'assertive');
+      setNotice('engineRejected');
+      announce(copy.story.engineRejected, 'assertive');
       return;
     }
     playback.stop();
@@ -688,9 +714,8 @@ function Game({
     );
     setProposalReason(null);
     setClarifyStreak(0);
-    setMessage(null);
     setFailure(null);
-    setText('');
+    updateProposalText('');
   }
 
   function writeSomethingElse() {
@@ -698,7 +723,7 @@ function Game({
     if (runSignal.aborted || current.save !== save || current.proposalActionId === null) return;
     commit({ save: current.save, reading: current.reading, proposalActionId: null });
     setProposalReason(null);
-    setMessage(null);
+    setNotice(null);
     if (blockedReason && showOptions) announce(copy.story.optionsIntro);
     requestAnimationFrame(() => textareaRef.current?.focus());
   }
@@ -711,7 +736,7 @@ function Game({
     cancelInterpretation();
     commit({ ...current, proposalActionId: actionId, proposalSource: 'options' });
     setProposalReason(null);
-    setMessage(null);
+    setNotice(null);
     setFailure(null);
   }
 
@@ -731,9 +756,8 @@ function Game({
     cancelDictation();
     const trimmedText = text.trim();
     if (!trimmedText) {
-      setMessage(copy.story.emptyProposal);
+      setNotice('emptyProposal');
       setFailure(null);
-      setProposalInvalid(true);
       announce(copy.story.emptyProposal, 'assertive');
       textareaRef.current?.focus();
       return;
@@ -752,9 +776,8 @@ function Game({
     };
 
     setSending(true);
-    setMessage(null);
+    setNotice(null);
     setFailure(null);
-    setProposalInvalid(false);
     announce(copy.announcements.interpreting);
     textareaRef.current?.focus();
 
@@ -773,10 +796,10 @@ function Game({
       if (!response.ok) {
         // 429/503/504 no sumen ni reinicien el comptador d'aclariments.
         const receivedAt = Date.now();
-        const nextFailure = interpretationHttpFailure(response, receivedAt, locale);
+        const nextFailure = interpretationHttpFailure(response, receivedAt);
         setNow(receivedAt);
         setFailure(nextFailure);
-        announce(nextFailure.message, 'assertive');
+        announce(copy.story[nextFailure.messageKey], 'assertive');
         return;
       }
 
@@ -795,25 +818,25 @@ function Game({
             proposalActionId: interpretation.actionId,
             proposalSource: mode === 'lenient' ? 'gemini-lenient' : 'gemini',
           });
-          setProposalReason(interpretation.reason);
+          setProposalReason({ text: interpretation.reason, locale: request.locale });
         } else {
           const nextStreak = clarifyStreak + 1;
           setClarifyStreak(nextStreak);
-          const notice = nextStreak >= OPTIONS_AFTER ? copy.story.optionsIntro
-            : nextStreak >= LENIENT_AFTER ? copy.story.lenientNotice
-            : copy.story.clarify;
-          setMessage(notice);
-          announce(notice, 'polite');
+          const nextNotice = nextStreak >= OPTIONS_AFTER ? 'optionsIntro'
+            : nextStreak >= LENIENT_AFTER ? 'lenientNotice'
+            : 'clarify';
+          setNotice(nextNotice);
+          announce(copy.story[nextNotice]);
         }
       } catch {
         if (isCurrent()) {
-          setFailure({ message: copy.story.invalidResponse });
+          setFailure({ messageKey: 'invalidResponse' });
           announce(copy.story.invalidResponse, 'assertive');
         }
       }
     } catch {
       if (isCurrent()) {
-        setFailure({ message: copy.story.connectionError });
+        setFailure({ messageKey: 'connectionError' });
         announce(copy.story.connectionError, 'assertive');
       }
     } finally {
@@ -826,7 +849,7 @@ function Game({
 
   function cancelRequest() {
     cancelInterpretation();
-    setMessage(copy.story.cancelled);
+    setNotice('cancelled');
     announce(copy.story.cancelled);
     textareaRef.current?.focus();
   }
@@ -838,12 +861,12 @@ function Game({
       <Topbar locale={locale} onLocaleChange={setLocale} onNewGame={onNewGame} location={situation.place[locale]} />
       <main id={visible ? 'main-content' : undefined} className="consequence-page" tabIndex={-1} hidden={!visible}>
         <div className="consequence-heading"><span className="day-pill">{moment} · {copy.consequences.label}</span><p className="eyebrow">{action.label[locale]}</p><h1 ref={headingRef} tabIndex={-1}>{copy.consequences.titleFirst}<br /><em>{copy.consequences.titleSecond}</em></h1><p className="consequence-lead">{action.observation[locale]}</p>{outcome.effects.fact && <p className="simulation-note">{copy.consequences.remembered}: {factLabel(catalog, outcome.effects.fact, locale)}</p>}</div>
-        <div className="consequence-art"><img src={art.image} alt="" /><span className="art-caption"><span className="caption-number">✳</span><span><b>{situation.place[locale]}</b><small>{copy.consequences.artCaption}</small></span></span></div>
+        <div className="consequence-art">{showArtwork && <img src={art.image} alt="" />}<span className="art-caption"><span className="caption-number">✳</span><span><b>{situation.place[locale]}</b><small>{copy.consequences.artCaption}</small></span></span></div>
         <section className="reaction-section"><div className="section-title"><p className="eyebrow">{copy.consequences.voices}</p><h2>{copy.consequences.reactions}</h2></div><div className="reaction-grid">{people.map((person) => {
           const { color, avatar, role } = look(person.id);
           const delta = outcome.effects.deltas[person.id] ?? 0;
           const changeText = delta > 0 ? copy.consequences.increase : delta < 0 ? copy.consequences.decrease : copy.consequences.unchanged;
-          return <article className={`reaction-card ${color}`} key={person.id}><div className="reaction-person">{avatar && <img src={avatar} alt="" />}<div><b>{person.name}</b><small>{role?.[locale] ?? ''}</small></div><span className={`effect ${delta > 0 ? 'positive' : delta < 0 ? 'negative' : ''}`}><span>{changeText}</span> {signed(delta)}</span></div><p>{person.need[locale]}</p></article>;
+          return <article className={`reaction-card ${color}`} key={person.id}><div className="reaction-person">{showArtwork && avatar && <img src={avatar} alt="" />}<div><b>{person.name}</b><small>{role?.[locale] ?? ''}</small></div><span className={`effect ${delta > 0 ? 'positive' : delta < 0 ? 'negative' : ''}`}><span>{changeText}</span> {signed(delta)}</span></div><p>{person.need[locale]}</p></article>;
         })}</div><p className="effects-footnote">{copy.consequences.footnote}</p></section>
         <div className="consequence-next"><span className="next-note">{!upcoming ? copy.consequences.end : upcoming.day === scene.day ? copy.consequences.later : copy.consequences.tomorrow}</span><button className="button button-primary" onClick={continueGame}>{!upcoming ? copy.consequences.discoverEnding : upcoming.day === scene.day ? copy.consequences.continue : copy.consequences.seeTomorrow} <span>→</span></button></div>
       </main>
@@ -855,7 +878,7 @@ function Game({
       <SkipLink label={copy.common.skip} />
       <Topbar locale={locale} onLocaleChange={setLocale} onNewGame={onNewGame} />
       <main id={visible ? 'main-content' : undefined} className="ending-page" tabIndex={-1} hidden={!visible}>
-        <div className="ending-art"><img src={art.image} alt="" /><span className="ending-seal">{copy.ending.sealFirst}<br />{copy.ending.sealSecond}</span></div>
+        <div className="ending-art">{showArtwork && <img src={art.image} alt="" />}<span className="ending-seal">{copy.ending.sealFirst}<br />{copy.ending.sealSecond}</span></div>
         <div className="ending-copy"><p className="eyebrow">{copy.ending.epilogue} · {situation.place[locale].toLocaleUpperCase()}</p><h1 ref={headingRef} tabIndex={-1}>{ending.title[locale]}</h1>{ending.text[locale] && <p>{ending.text[locale]}</p>}
           <div className="ending-recap"><span>{copy.ending.recap}</span>{people.map((person) => <div key={person.id}><b>{person.name} <small>{signed(world.satisfaction[person.id] ?? 0)}</small></b><small>{person.need[locale]}</small></div>)}</div>
           <p className="simulation-note">{copy.ending.facts}: {world.facts.map((fact) => factLabel(catalog, fact, locale)).join(' · ')}</p>
@@ -869,7 +892,7 @@ function Game({
   return <>
     <SkipLink label={copy.common.skip} />
     <div className="story-stage">
-      <img className="story-backdrop" src={art.image} alt="" />
+      {showArtwork && <img className="story-backdrop" src={art.image} alt="" />}
       <div className="story-shade" />
       <header className="story-hud">
         <div className="story-brand"><span className="brand-mark" aria-hidden="true">C</span><span>{copy.common.storyBrandName}<br /><i>{copy.common.storyBrandSuffix}</i></span></div>
@@ -908,7 +931,12 @@ function Game({
             const transcript = original?.src && original.paragraphs.join('\n') !== beat.paragraphs.join('\n') ? original.paragraphs : undefined;
             const beatLabel = narrationCopy.beat(index, label);
           return <article className={`dialogue-card ${speaker?.color ?? 'narrator-card'} ${highlighted ? 'narration-highlight' : ''} ${expanded ? 'dialogue-expanded' : ''}`} aria-current={active ? 'true' : undefined} key={key}>
-              <div className="dialogue-card-head">{speaker?.avatar ? <img src={speaker.avatar} alt="" /> : <span className="narrator-mark" aria-hidden="true">{speaker ? label.charAt(0) : '✳'}</span>}<div><b>{label}</b><small>{speaker ? (speaker.role?.[locale] ?? copy.story.neighborhood).toLocaleUpperCase() : copy.story.narratorRole}</small></div></div>
+              <div className="dialogue-card-head">
+                {showArtwork && (speaker?.avatar
+                  ? <img src={speaker.avatar} alt="" />
+                  : <span className="narrator-mark" aria-hidden="true">{speaker ? label.charAt(0) : '✳'}</span>)}
+                <div><b>{label}</b><small>{speaker ? (speaker.role?.[locale] ?? copy.story.neighborhood).toLocaleUpperCase() : copy.story.narratorRole}</small></div>
+              </div>
               <div id={dialogueId} className="dialogue-text">{transcript && <b>{narrationCopy.currentText}</b>}{beat.paragraphs.map((paragraph, paragraphIndex) => <GuidedParagraph key={`${scene.id}-${locale}-${paragraphIndex}`}>{paragraph}</GuidedParagraph>)}</div>
               {beat.paragraphs.length > 1 && <button className="dialogue-toggle" onClick={() => { if (!active) setExpandedDialogue(expanded ? null : key); }} aria-expanded={expanded} aria-disabled={active || undefined} aria-controls={dialogueId}><small>{expanded ? copy.story.closeText : copy.story.readDialogue} <span aria-hidden="true">{expanded ? '−' : '＋'}</span></small></button>}
               {beat.src && <NarrationControls locale={locale} mode="recorded" label={beatLabel} target={index} playback={playback} />}
@@ -925,7 +953,7 @@ function Game({
               <small>{actionOf(proposalActionId).observation[locale]}</small>
               {approxInterpretation && <small>{copy.matched.approxInterpretation}</small>}
               {!fromOptions && <small><b>{verdictLabels[actionOf(proposalActionId).verdict][locale]}</b></small>}
-              {!fromOptions && proposalReason !== null && <small>{copy.matched.reason}: {proposalReason}</small>}
+              {!fromOptions && proposalReason !== null && <small>{copy.matched.reason}: <span lang={proposalReason.locale}>{proposalReason.text}</span></small>}
               {blockedReason && <p className="form-error">{blockedReason}</p>}
             </div>
             {!blockedBy && <button className="button button-primary" onClick={() => confirmProposal(proposalActionId)}>{copy.matched.confirm} <span>→</span></button>}
@@ -933,14 +961,14 @@ function Game({
           </div> : <form className="story-response" onSubmit={handleSubmit} aria-busy={sending}>
             <p id="proposal-instructions" className="proposal-instructions">{copy.story.instructions}</p>
             <label className="sr-only" htmlFor="proposal">{copy.story.proposalLabel(PROPOSAL_MAX)}</label>
-            <textarea id="proposal" ref={textareaRef} value={text} onChange={(event) => { cancelDictation(); setText(event.target.value); setMessage(null); setProposalInvalid(false); }} maxLength={PROPOSAL_MAX} placeholder={copy.story.proposalPlaceholder} readOnly={sending} aria-invalid={proposalInvalid || Boolean(failure)} aria-describedby="proposal-instructions proposal-status proposal-error dictation-error" />
+            <textarea id="proposal" ref={textareaRef} value={text} onChange={(event) => { cancelDictation(); updateProposalText(event.target.value); }} maxLength={PROPOSAL_MAX} placeholder={copy.story.proposalPlaceholder} readOnly={sending} aria-invalid={notice === 'emptyProposal'} aria-describedby="proposal-instructions proposal-status proposal-error dictation-error" />
             <div className="response-actions">
               <span id="proposal-meta" aria-hidden="true">{text.length} / {PROPOSAL_MAX}</span>
               {dictationSupported && <button type="button" className={`response-mic${dictationState === 'listening' ? ' listening' : ''}`} onClick={() => { if (dictationState !== 'stopping') void toggleDictation(); }} disabled={sending} aria-disabled={dictationState === 'stopping' || undefined} aria-describedby="dictation-help dictation-error">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 6 0Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
                 {dictationState === 'starting' ? narrationCopy.cancelDictation : dictationState === 'stopping' ? narrationCopy.finishingDictation : dictationState === 'listening' ? narrationCopy.stopDictation : copy.story.dictate}
               </button>}
-              <button type="button" className="response-clear" onClick={() => { cancelDictation(); setText(''); setMessage(null); textareaRef.current?.focus(); }} disabled={!text || sending}>{copy.story.clear}</button>
+              <button type="button" className="response-clear" onClick={() => { cancelDictation(); updateProposalText(''); textareaRef.current?.focus(); }} disabled={!text || sending}>{copy.story.clear}</button>
               {sending && <button type="button" className="response-clear" onClick={cancelRequest}>{copy.story.cancel}</button>}
               <button type="submit" className="button button-primary response-send" disabled={sending || retrySeconds > 0}>{sending ? <><span className="spinner" aria-hidden="true" /> {copy.story.interpreting}</> : <>{copy.story.submit} <span aria-hidden="true">↑</span></>}</button>
             </div>
@@ -963,8 +991,8 @@ function Game({
               ))}
             </ul>
           </section>}
-          <p id="proposal-status" className="form-notice">{message ?? ''}</p>
-          <p id="proposal-error" className="form-error">{failure?.message ?? ''}</p>
+          <p id="proposal-status" className="form-notice">{notice ? copy.story[notice] : ''}</p>
+          <p id="proposal-error" className="form-error">{failure ? copy.story[failure.messageKey] : ''}</p>
           <p className="story-privacy">{copy.story.privacy}</p>
         </section>
       </main>
