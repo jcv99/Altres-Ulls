@@ -1,0 +1,1 @@
+fes una copia de totes les les imatges i les guardes a ../img
