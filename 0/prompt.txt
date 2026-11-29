@@ -1,0 +1,1 @@
+Si la persona clica a "conservar la partida actual" entra a la partida guardada. Si clica fora es tanca la pestanya, i tambe fica un X per tancarho
