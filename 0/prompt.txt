@@ -1,0 +1,1 @@
+Quan clico fora de el recuadre de accesibilitat vull poder tancar la pestanya
