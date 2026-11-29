@@ -1,0 +1,1 @@
+Check for errors and optimizations, seems laggy, remember to focus on accesibility. After you find all bugs, tell sol to code them, then push it to entire
